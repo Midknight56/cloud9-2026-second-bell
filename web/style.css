@@ -518,6 +518,18 @@ body {
   }
 }
 @media (max-width: 580px) {
+  .ruler:has(em) {
+    display: grid;
+    align-items: center;
+    height: auto;
+    min-height: 38px;
+  }
+  .ruler em {
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: 4px;
+  }
   .lead {
     margin: 18px 0;
   }
@@ -581,5 +593,23 @@ body {
   }
   .queue .item b {
     white-space: nowrap;
+  }
+}
+/* Keep a loose continuation sheet identifiable. The existing first page already has a label. */
+@media print {
+  body:has(.source[data-practice]) {
+    page: second-bell-practice;
+  }
+  @page second-bell-practice {
+    @top-right {
+      content: 'Second Bell  /  PRACTICE · INVENTED DATA';
+      color: #333;
+      font: bold 9pt system-ui;
+    }
+  }
+  @page second-bell-practice:first {
+    @top-right {
+      content: none;
+    }
   }
 }

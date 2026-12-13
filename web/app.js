@@ -25,7 +25,9 @@ function redraw(source) {
     window.scrollTo(x, y);
 }
 function notice() {
-    return ('<span class="source">' +
+    return ('<span class="source"' +
+        (historyMode ? '' : ' data-practice') +
+        '>' +
         (historyMode ? 'Historical study · Local use' : 'Practice · Invented data') +
         '</span>');
 }
@@ -50,15 +52,56 @@ function showRecovery() {
         location.reload();
     });
 }
+// Reject a partial study before a later selection can leave stale, printable evidence.
+function hasCounts(d) {
+    return (!!d &&
+        Number.isInteger(d.n) &&
+        d.n > 0 &&
+        [
+            d.observed,
+            d.hit,
+            d.mixed,
+            d.difference,
+            d.pairs,
+            d.eligible,
+            d.raw,
+            d.anchors,
+            d.singletons,
+        ].every(Number.isFinite) &&
+        Array.isArray(d.games) &&
+        d.games.length > 0 &&
+        d.games.every((g) => g && [g.series, g.number, g.count, g.hit, g.mixed].every(Number.isFinite)));
+}
+function usableStudy(c) {
+    if (!c || !Array.isArray(c.dates) || !c.dates.length || !c.a?.[1] || !c.b?.[1])
+        return false;
+    return ['1', '2', '3', '5'].every((key) => {
+        const d = c.versions?.[key];
+        if (!hasCounts(d) || !d.removed || !Array.isArray(d.examples) || !d.examples.length)
+            return false;
+        return (Object.values(d.removed).every((v) => v === null || hasCounts(v)) &&
+            d.examples.every((v) => v &&
+                typeof v.hit === 'boolean' &&
+                typeof v.mixedHit === 'boolean' &&
+                typeof v.date === 'string' &&
+                [v.series, v.number, v.round, v.at, v.from].every(Number.isFinite) &&
+                Array.isArray(v.b) &&
+                v.b.every(Number.isFinite) &&
+                Array.isArray(v.mixed) &&
+                v.mixed.every(Number.isFinite)));
+    });
+}
 async function boot() {
     try {
         const r = await fetch('/cases', { cache: 'no-store' });
         if (!r.ok)
             return showRecovery();
         const d = await r.json();
-        historyMode = d.kind === 'historical';
-        if (!Array.isArray(d.cards) || !d.cards.length)
+        if (d?.kind !== 'practice' && d?.kind !== 'historical')
             return showRecovery();
+        if (!Array.isArray(d.cards) || !d.cards.length || !d.cards.every(usableStudy))
+            return showRecovery();
+        historyMode = d.kind === 'historical';
         cards = d.cards;
         report = d.report;
         const param = Number(new URLSearchParams(location.search).get('case'));
@@ -66,6 +109,16 @@ async function boot() {
         const g = new URLSearchParams(location.search).get('gap');
         if (g && ['1', '2', '3', '5'].includes(g))
             gap = g;
+        const omit = new URLSearchParams(location.search).get('drop');
+        // Practice links can retain an enabled series omission. Keep historical URL scope unchanged.
+        const available = cards[ix].versions[gap].removed;
+        if (!historyMode &&
+            omit &&
+            /^[1-9][0-9]*$/.test(omit) &&
+            Object.hasOwn(available, omit) &&
+            available[omit]) {
+            dropped = omit;
+        }
         render();
     }
     catch {
@@ -80,6 +133,8 @@ function saveRoute() {
         u.searchParams.set('case', String(ix));
     if (gap !== '2')
         u.searchParams.set('gap', gap);
+    if (!historyMode && dropped)
+        u.searchParams.set('drop', dropped);
     history.replaceState({}, '', u);
 }
 let verifying = false;
@@ -210,6 +265,7 @@ root.addEventListener('change', (e) => {
     }
     if (t.id === 'drop') {
         dropped = t.value;
+        saveRoute();
         kind = 'All';
         chosen.clear();
         shuffled = false;
@@ -252,12 +308,22 @@ root.addEventListener('click', (e) => {
         else
             chosen.add(selected);
     }
+    const removalIndex = d.remove === undefined
+        ? -1
+        : Array.from(root.querySelectorAll('[data-remove]')).indexOf(t);
     if (d.remove !== undefined)
         chosen.delete(+d.remove);
     const pos = el('.rounds')?.scrollTop || 0;
     redraw(t);
-    if (d.remove !== undefined)
-        el('#add')?.focus({ preventScroll: true });
+    if (removalIndex >= 0) {
+        const remaining = root.querySelectorAll('[data-remove]');
+        const next = remaining[Math.min(removalIndex, remaining.length - 1)] ?? el('.queue h2');
+        if (next) {
+            if (!remaining.length)
+                next.tabIndex = -1;
+            next.focus();
+        }
+    }
     if (d.round !== undefined || t.id === 'add' || t.id === 'shuffle')
         el('.rounds').scrollTop = pos;
     if (d.round !== undefined && matchMedia('(max-width: 925px)').matches) {

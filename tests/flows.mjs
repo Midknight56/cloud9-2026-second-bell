@@ -110,8 +110,19 @@ try {
   await select('#gap', '3')
   assert.equal(await page.locator('.item').count(), 0)
   if (await page.locator('#drop option[value="1"]').count()) {
-    await select('#drop', 1)
-    assert.ok((await label('.compare')).includes('rounds'))
+    const enabled = await page.locator('#drop option[value="1"]').isEnabled()
+    if (enabled) {
+      await select('#drop', 1)
+      assert.ok((await label('.compare')).includes('rounds'))
+      assert.equal(new URL(page.url()).searchParams.get('drop'), historical ? null : '1')
+      if (!historical) {
+        const before = await label('.compare')
+        await page.reload()
+        await page.locator('#drop').waitFor()
+        assert.equal(await page.locator('#drop').inputValue(), '1')
+        assert.equal(await label('.compare'), before)
+      }
+    }
   }
   await select('#gap', '2')
   await select('#drop', '')
@@ -142,6 +153,8 @@ try {
       assert.ok(view.y < height && view.y + view.height > 0)
       await click('#add')
       assert.equal(await page.locator('details[open]').count(), 2)
+      await click('[data-remove]')
+      assert.equal(await page.locator('.queue h2:focus').count(), 1)
       await click('#reset')
       assert.equal(await page.locator('details[open]').count(), 0)
     }
@@ -164,6 +177,17 @@ try {
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
     await page.getByText('Offline.', { exact: false }).waitFor({ timeout: 8000 })
     assert.equal(await page.locator('#study').count(), 0)
+  }
+  if (!historical) {
+    const missing = structuredClone(cases)
+    delete missing.cards[1].versions['5'].removed
+    for (const data of [missing, { ...cases, kind: 'unknown' }]) {
+      await page.route('**/cases', (r) => r.fulfill({ json: data }))
+      await page.reload()
+      await page.locator('#retry').waitFor({ timeout: 5000 })
+      assert.equal(await page.locator('#print').count(), 0)
+      await page.unroute('**/cases')
+    }
   }
   assert.deepEqual(errors, [])
   console.log(
