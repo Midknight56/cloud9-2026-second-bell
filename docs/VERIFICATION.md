@@ -1,0 +1,25 @@
+# Second Bell verification
+
+December 13, 2026 · Windows · Local checks
+
+## Practice and interaction
+
+The initial automated read chose the second and sixth rounds in Series 1, Game 1. The first has uses in both lanes and qualifies. In the other the teammate’s use arrives too late. The recorded queue test also selects two examples, one from each filter. An earlier handout labeled the count ambiguously. The sheet now names both uses, the gap and the weighting. The initial card has 19 successes in 27 comparable rounds and 216 cross-round comparisons.
+
+The first implementation was checked in at `1bde904`. Subsequent changes added local context filters, access checks and presentation refinements. The latest candidate has 11 Python tests. The [browser script](../tests/flows.mjs) checks 4 practice cases in a clean headless Chromium page. Browser checks include the main flow, live control changes, five screen widths down to 320 pixels, desktop text at 200%, keyboard focus, retry after a simulated 503, blocked source files, page errors and unexpected external requests. The initial practice view also runs selected WCAG A and AA rules through axe. These checks do not establish full accessibility conformance.
+
+Compare the [desktop screenshot](evidence/desktop.png), [narrow view](evidence/mobile.png) and [A4 handout](evidence/handout.pdf). These files use invented records. The private browser run checks access interruption and never saves match screenshots.
+
+## Historical checks
+
+The starter lists 857 series. Competition filters exclude 562, leaving 295. Six were excluded for invalid sessions or a known map issue and twelve for reversals. Across 277 retained series, the reader kept 13,659 rounds. The opening exclusions include 227 overtime rounds, 143 roster or side problems and 39 short openings. The full archive has 39 flagged series with game rows plus one invalidated series with no game data. Both known multi-session VAL files and the four documented supplement problems are excluded by identifier.
+
+Independent code rebuilt the anchor count, aligned uses, cross-round pairing and signed contrast for all 25 studies. It checked 100 gap views and 436 series-removal results across those views. The historical pool contained 13 VCT and 12 Game Changers cases. A separate reader checked 83 complete rounds from both circuits against the source and agreed on 846 opening times.
+
+Counts in this record document ingestion and testing. No feed, player record, raw replay, downloadable historical study or public match finding is included. A test of a licensed local view does not establish permission to show that view publicly.
+
+## Tools and review
+
+See [workflow evidence](../AI_SHOWCASE.md). The source snapshots used the [Contest inspection profile](../.idea/inspectionProfiles/Contest.xml). WebStorm also emitted HTML and inline style diagnostics at interpolated string boundaries. The browser suite checks the rendered output, with a separate check on each practice page for missing values. A diagnostic is not automatically evidence of a user-visible bug.
+
+The independent readings are automated exercises. The project has no measured human completion time or coaching outcome. No external demo, public upload or contest status follows from these tests.
