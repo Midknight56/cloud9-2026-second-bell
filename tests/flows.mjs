@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import fs from 'node:fs/promises'
+import {chromium} from 'playwright'
+import {createRequire} from 'node:module'
+const require=createRequire(import.meta.url)
+
+const historical=Boolean(process.env.STUDY_SOURCE)
+const port=Number(process.env.TEST_PORT||19721)
+const url='http://127.0.0.1:'+port
+const run=spawn(process.env.PYTHON_EXE||'python',['serve.py','--port',String(port),...(historical?['--source',process.env.STUDY_SOURCE]:[])],{windowsHide:true,stdio:['ignore','pipe','pipe']})
+const done=new Promise(resolve=>run.once('exit',resolve))
+const errors=[]
+const folder='test-results'
+let browser
+try{
+ await fs.mkdir(folder,{recursive:true})
+ await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('Server start timeout')),8000)
+   run.stdout.on('data',data=>{if(data.toString().includes(url)){clearTimeout(timer);resolve()}})
+   run.on('exit',()=>{clearTimeout(timer);reject(Error('Launch failed'))})
+ })
+ assert.equal((await fetch(url+'/serve.py')).status,404)
+ const response=await fetch(url+'/cases')
+ assert.match(response.headers.get('cache-control'),/no-store/)
+ const cases=await response.json()
+ assert.equal(cases.kind,historical?'historical':'practice')
+ browser=await chromium.launch({headless:true,args:['--disable-gpu']})
+ const page=await browser.newPage({viewport:{width:1440,height:950},reducedMotion:'reduce'})
+ page.on('pageerror',e=>errors.push(historical?e.name:e.stack))
+ page.on('request',q=>{if(!q.url().startsWith(url+'/'))errors.push('remote dependency')})
+ if(!historical)await page.addInitScript({path:require.resolve('axe-core/axe.min.js')})
+ await page.goto(url+'/?case=999999')
+ await page.locator('#study').waitFor({timeout:8000})
+ const click=async s=>page.locator(s).click({timeout:4000})
+ const select=async (s,v)=>page.locator(s).selectOption(String(v),{timeout:4000})
+ const label=async s=>(await page.locator(s).innerText()).trim()
+ const snap=async name=>{if(!historical)await page.screenshot({path:folder+'/'+name+'.png',fullPage:true})}
+ const fit=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'Viewport overflow')
+ assert.equal(await page.locator('#study').inputValue(),'0')
+ assert.equal(await page.locator('#study option').count(),cases.cards.length)
+ await fit()
+ await snap('desktop')
+ if(!historical){
+    const checks=await page.evaluate(async()=>{
+      const results=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})
+      return results.violations.map(item=>({rule:item.id,hits:item.nodes.length,selector:item.nodes[0].target,why:item.nodes[0].failureSummary?.slice(0,175)}))
+    })
+    await fs.writeFile(folder+'/accessibility.json',JSON.stringify(checks,null,2))
+    if(checks.length)console.log('Review accessibility findings',checks.map(x=>x.rule).join(','))
+ }
+ await page.evaluate(()=>document.documentElement.style.fontSize='32px')
+ await fit()
+ await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
+ for(let i=0;i<cases.cards.length;i++){
+   await select('#study',i)
+   assert.equal(await page.locator('#study').inputValue(),String(i))
+   assert.ok(!(await label('main')).match(/undefined|NaN|\[object Object\]/))
+   await fit()
+ }
+ await click('#reset')
+ await click('#shuffle')
+ assert.ok(await page.locator('#add').isDisabled())
+ await snap('rotation')
+ await click('#shuffle')
+ const contrast=page.locator('#contrast')
+ if(await contrast.count())await click('#contrast')
+ await click('#filter1')
+ await click('#add')
+ await click('#filter2')
+ await click('#add')
+ assert.equal(await page.locator('.item').count(),2)
+ await snap('queue')
+ await select('#gap','3')
+ assert.equal(await page.locator('.item').count(),0)
+ if(await page.locator('#drop option[value="1"]').count()){
+   await select('#drop',1)
+   assert.ok((await label('.compare')).includes('rounds'))
+ }
+ await select('#gap','2');await select('#drop','');await click('#filter1');await click('#add');await click('#filter2');await click('#add')
+ assert.match(await page.locator('.proof').textContent(),/comparable rounds/)
+ if(!historical)await page.pdf({path:folder+'/handout.pdf',format:'A4',printBackground:false})
+ await click('#reset')
+ for(const [width,height] of [[980,780],[720,910],[390,844],[320,640]]){
+   await page.setViewportSize({width,height});await fit()
+   if(width===390)await snap('mobile')
+ }
+ await page.keyboard.press('Tab')
+ assert.ok(await page.evaluate(()=>document.activeElement!==document.body))
+ await select('#study',1)
+ await page.reload()
+ await page.waitForFunction(()=>document.querySelector('#study')?.value==='1',undefined,{timeout:6000})
+ await page.route('**/cases',route=>route.fulfill({status:503,body:'test'}))
+ await page.reload()
+ await page.locator('#retry').waitFor({timeout:5000})
+ await page.unroute('**/cases')
+ await click('#retry')
+ await page.locator('#study').waitFor({timeout:5000})
+ if(historical){
+   await page.route('**/status',r=>r.abort('failed'))
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+   await page.getByText('Offline.',{exact:false}).waitFor({timeout:8000})
+   assert.equal(await page.locator('#study').count(),0)
+ }
+ assert.deepEqual(errors,[])
+ console.log('PASS', cases.kind, cases.cards.length,'case paths, 5 layouts, 200% desktop text, controls, retry and private file checks')
+}finally{
+ if(browser)await browser.close()
+ run.kill()
+ await done
+}

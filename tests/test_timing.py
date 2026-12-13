@@ -1,0 +1,92 @@
+from datetime import datetime,timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from serve import payload,scope_allowed,outside
+from analysis.sample import sample_cases
+
+
+class ReleaseGate(unittest.TestCase):
+    def test_deadline(self):
+        self.assertTrue(scope_allowed(datetime(2027,2,3,22,59,59,tzinfo=timezone.utc)))
+        self.assertFalse(scope_allowed(datetime(2027,2,3,23,0,tzinfo=timezone.utc)))
+        with self.assertRaises(ValueError):
+            outside("web/study.json")
+
+    def test_withdrawal(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp,patch("serve.scope_allowed",return_value=True):
+            case=Path(tmp)/"example.json"
+            case.write_bytes(b"first")
+            self.assertEqual(payload(case,b"fallback"),b"first")
+            case.with_suffix(".stop").touch()
+            self.assertEqual(payload(case,b"fallback"),b"fallback")
+        self.assertEqual(payload(None,b"fixture"),b"fixture")
+
+from analysis.reader import position
+
+
+class Recording(unittest.TestCase):
+    def test_join_and_boundary(self):
+        event={"game_id":"1","player_id":"p","occurred_at":"2026-01-01T00:00:00Z",
+            "ability":"glow","quality":"ok","interpolated":{"position":{"x":50,"y":100}}}
+        bounds={"min":{"x":0,"y":0},"max":{"x":100,"y":100}}
+        def pos(s):
+            return position(s,"1","p",1767225600000,"glow",bounds)
+        self.assertEqual(pos(event),([.5,1],"ok"))
+        self.assertEqual(pos(None)[1],"unmatched")
+        self.assertEqual(pos({**event,"player_id":"q"})[1],"join conflict")
+        self.assertEqual(pos({**event,"quality":"gap_exceeded"})[1],"poor position")
+        event["interpolated"]["position"]["y"]=100.01
+        self.assertEqual(pos(event)[1],"out of bounds")
+
+from analysis.timing import follows,contrast
+
+
+def example(a,b,g="one"):
+    return [{"a":t,"b":u,"date":"2026-01-01","game":g,"number":1,"series":1,"round":i}
+            for i,(t,u) in enumerate(zip(a,b,strict=True))]
+
+
+class Timing(unittest.TestCase):
+    def test_mixed_comparison(self):
+        records=example([1000,4000,7000,9000],[[2000],[5000],[8000],[]])
+        c=contrast(records,2000)
+        self.assertEqual((c["hit"],c["n"],c["pairs"],c["mixed"]),(3,4,12,0))
+        self.assertTrue(all(v["round"]!=v["from"] for v in c["examples"]))
+
+    def test_consistent_clock(self):
+        c=contrast(example([1000]*4,[[2000]]*4),2000)
+        self.assertEqual((c["difference"],c["mixed"]),(0,100))
+
+    def test_multiple_uses_and_edges(self):
+        self.assertTrue(follows(1000,[500,1000,3000,2000],2000))
+        self.assertFalse(follows(1000,[0,500,1000,3001],2000))
+        self.assertFalse(follows(1000,[],2000))
+        self.assertIsNone(contrast(example([50],[[60]]),2000))
+        with self.assertRaises(ValueError):
+            contrast([],1999)
+
+    def test_equal_anchor_weight(self):
+        s=example([1000,1000],[[1500],[1500]])+example([1000]*4,[[]]*4,"two")+example([2000],[[]],"three")
+        c=contrast(s,2000)
+        self.assertEqual((c["mixed"],c["singletons"],c["n"]),(33.3,1,6))
+
+    def test_reversal_and_missing_series(self):
+        cards=sample_cases()
+        self.assertTrue(any(r["versions"]["2"]["difference"]<0 for r in cards))
+        self.assertIsNone(cards[-1]["versions"]["2"]["removed"]["1"])
+        self.assertEqual(cards[0]["versions"]["2"]["eligible"],30)
+
+    def test_independent(self):
+        from random import Random
+        rng=Random(61)
+        for n in range(2,24):
+            a=[rng.randrange(10000) for _ in range(n)]
+            b=[[rng.randrange(15000) for _ in range(rng.randrange(4))] for _ in a]
+            for gap in (1000,2000,3000,5000):
+                c=contrast(example(a,b),gap)
+                pairs=sum(any(v>t and v<=t+gap for v in bs) for i,t in enumerate(a)
+                          for j,bs in enumerate(b) if i!=j)
+                self.assertAlmostEqual(c["mixed"],pairs*100/(n*(n-1)),delta=.051)
