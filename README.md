@@ -62,7 +62,7 @@ npm.cmd run test:browser
 npm.cmd run demo
 ```
 
-The demo archive in `dist/` contains an explicit list of web assets and a fresh practice study. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9281 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9281/). It has no private mode. Do not serve the project or data directory with a general web server.
+The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9281 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9281/). It has no private mode. Do not serve the project or data directory with a general web server.
 
 ## Prepare an authorized local study
 

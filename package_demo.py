@@ -17,6 +17,11 @@ def build():
     folder.mkdir(exist_ok=True)
     output = folder / (info["name"] + "-" + info["version"] + "-practice.zip")
     items = {name: (PROJECT / "web" / name).read_bytes() for name in FILES}
+    items["LICENSE"] = (PROJECT / "LICENSE").read_bytes()
+    notices = (PROJECT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")
+    items["THIRD-PARTY-NOTICES.md"] = notices.replace(
+        "(web/mark.svg)", "(mark.svg)"
+    ).encode("utf-8")
     items["cases"] = json.dumps(
         {"kind": "practice", "cards": sample_cases(), "report": {}},
         separators=(",", ":"),
