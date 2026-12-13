@@ -132,6 +132,19 @@ try {
     await page.setViewportSize({ width, height })
     await fit()
     if (width === 390) await snap('mobile')
+    if (!historical && width <= 390) {
+      await page.locator('.evidence summary').click()
+      await page.locator('.method summary').click()
+      await click('#filter2')
+      await page.locator('[data-round="5"]').click()
+      assert.equal(await page.locator('.viewer:focus').count(), 1)
+      const view = await page.locator('.viewer').boundingBox()
+      assert.ok(view.y < height && view.y + view.height > 0)
+      await click('#add')
+      assert.equal(await page.locator('details[open]').count(), 2)
+      await click('#reset')
+      assert.equal(await page.locator('details[open]').count(), 0)
+    }
   }
   await page.keyboard.press('Tab')
   assert.ok(await page.evaluate(() => document.activeElement !== document.body))

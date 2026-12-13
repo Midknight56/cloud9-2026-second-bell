@@ -13,7 +13,13 @@ let cards = [], historyMode = false, report = {}, ix = 0;
 function redraw(source) {
     const oldId = source?.id || document.activeElement?.id;
     const x = window.scrollX, y = window.scrollY;
+    const keepDetails = !['study', 'contrast', 'reset'].includes(oldId || '');
+    const expanded = keepDetails
+        ? ['.evidence', '.method'].filter((selector) => el(selector)?.hasAttribute('open'))
+        : [];
     render();
+    for (const selector of expanded)
+        el(selector)?.setAttribute('open', '');
     if (oldId)
         document.getElementById(oldId)?.focus({ preventScroll: true });
     window.scrollTo(x, y);
@@ -254,5 +260,14 @@ root.addEventListener('click', (e) => {
         el('#add')?.focus({ preventScroll: true });
     if (d.round !== undefined || t.id === 'add' || t.id === 'shuffle')
         el('.rounds').scrollTop = pos;
+    if (d.round !== undefined && matchMedia('(max-width: 925px)').matches) {
+        const viewer = el('.viewer');
+        if (viewer) {
+            viewer.tabIndex = -1;
+            viewer.setAttribute('aria-label', 'Selected round');
+            viewer.focus({ preventScroll: true });
+            viewer.scrollIntoView({ block: viewer.offsetHeight > innerHeight ? 'start' : 'center' });
+        }
+    }
 });
 void boot();
