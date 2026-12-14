@@ -21,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results/0.2.0'
+const folder = 'test-results/0.3.0'
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })

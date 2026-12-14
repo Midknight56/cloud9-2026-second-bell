@@ -1,30 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 832" fill="none" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 832" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <pattern id="grain" width="13" height="13" patternUnits="userSpaceOnUse">
-      <path d="m0 13 13-13" stroke="#345665" stroke-width="5"/>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#78909b"/><stop offset=".12" stop-color="#fff1ce"/>
+      <stop offset=".28" stop-color="#d7e6df"/><stop offset=".36" stop-color="#fffbed"/>
+      <stop offset=".48" stop-color="#829ba7"/><stop offset=".62" stop-color="#254157"/>
+      <stop offset=".85" stop-color="#081e2b"/><stop offset="1" stop-color="#a5895e"/>
+    </linearGradient>
+    <linearGradient id="housing" x1="0" x2=".35" y2="1">
+      <stop stop-color="#b4c7c9"/><stop offset=".48" stop-color="#698691"/><stop offset="1" stop-color="#243e50"/>
+    </linearGradient>
+    <linearGradient id="brass" x1=".3" y1=".1" x2=".7" y2=".94">
+      <stop stop-color="#f7e9c2"/><stop offset=".21" stop-color="#ce8f37"/><stop offset=".46" stop-color="#70451b"/>
+      <stop offset=".67" stop-color="#f4c46d"/><stop offset="1" stop-color="#815326"/>
+    </linearGradient>
+    <linearGradient id="lift" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#ffbd46"/><stop offset=".17" stop-color="#ed8c22"/>
+      <stop offset=".32" stop-color="#ffd459"/><stop offset=".39" stop-color="#ffe49b"/>
+      <stop offset=".53" stop-color="#ec8d27"/><stop offset=".66" stop-color="#ffbd33"/><stop offset="1" stop-color="#ffca56"/>
+    </linearGradient>
+    <linearGradient id="lower" x2="0" y2="1"><stop stop-color="#62ebde"/><stop offset=".7" stop-color="#29d9d5"/><stop offset="1" stop-color="#18baca"/></linearGradient>
+    <pattern id="cast" width="21" height="21" patternUnits="userSpaceOnUse">
+      <path d="m1 12 8-8m3 17 9-9" stroke="#d3e0df" stroke-width="4"/>
     </pattern>
-    <g id="wheel" stroke="#061823" stroke-width="9">
-      <path d="M-67-19v48q67 51 134 0v-48" fill="#4a6b7d"/>
-      <ellipse cy="-19" rx="67" ry="26" fill="#ddede7"/>
-      <ellipse cy="-18" rx="25" ry="9" fill="#0c1824"/>
-      <path d="M-39 10v22M-27 13v22" stroke="#90b6c4" stroke-width="5"/>
+    <g id="spoke">
+      <path d="M-26-33Q-11-82-27-163L26-163Q10-80 26-33Z" fill="url(#brass)" stroke="#ffe7aa" stroke-width="4"/>
+      <path d="M-13-53Q-6-108-16-146" stroke="#fff4cf" stroke-width="4"/>
     </g>
+    <g id="bolt" fill="#132a37" stroke="#eef4df" stroke-width="5">
+      <circle r="16"/><path d="m-7 5 14-10"/>
+    </g>
+    <!-- Both rows of perforations follow the same sweep as the stock. -->
+    <mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="1216" height="832">
+      <path fill="white" d="M0 0h1216v832H0z"/>
+      <path stroke="black" stroke-width="17" stroke-dasharray=".1 47" d="M41 385C235 385 241 119 430 119S603 426 823 426H1191M41 493C235 493 241 227 430 227S603 534 823 534H1191M41 643H1191M41 744H1191"/>
+    </mask>
   </defs>
-  <g stroke="#081922" stroke-width="13">
-    <path d="m70 594 645-273 433 105-6 103-615 289L65 689Z" fill="#285263"/>
-    <path d="m527 735 620-295-5 89-615 289Z" fill="url(#grain)"/>
-    <path d="m67 587 622-282 460 115-620 300Z" fill="#93bacc"/>
-    <path d="m113 582 584-254 396 100-575 264Z" fill="#112b37"/>
-    <path d="m21 608 795-363 189 48L223 662Z" fill="#64e5e3"/>
-    <path d="m38 617 802-364m-648 399 786-366" stroke="#092d38" stroke-width="14" stroke-dasharray="22 14"/>
-    <path d="m71 642 148 41 7-22L22 607Z" fill="#208284"/>
-    <path d="m867 351 164 38c-52-139 56-183 165-207l-152-87C909 84 820 187 867 351Z" fill="#bf6f37"/>
-    <path d="M324 667c254-149-1-477 379-526 146-19 262-10 342-47l150 88c-181 59-465-31-482 148-14 139 49 255-188 390Z" fill="#ffc480"/>
-    <path d="M360 664c208-138-3-463 346-501 144-15 275-4 362-58M489 707C713 558 637 484 680 313c51-202 312-95 481-147" stroke="#472d24" stroke-width="18" stroke-dasharray="28 20"/>
-    <path d="m340 667 175 47" stroke="#ffe3b5" stroke-width="10"/>
+
+  <!-- Die-cast base, upper gate and broad polished take-up roller. -->
+  <g stroke="#061924" stroke-width="12">
+    <path fill="#0b2331" d="M242 762h99v40h-99zM840 762h99v40h-99z"/>
+    <path fill="url(#housing)" d="M213 749V386l55-51h388l27-62h168l106 148v328l-25 31H241Z"/>
+    <path fill="url(#cast)" opacity=".46" d="M220 390h611v362H220z" stroke="none"/>
+    <path fill="#244759" d="M839 357l118 64v328l-25 31h-93z"/>
+    <rect x="513" y="275" width="341" height="91" rx="26" fill="url(#metal)"/>
+    <path fill="#243e4a" d="M195 309h395v43H195z"/>
+    <rect x="284" y="254" width="275" height="145" rx="22" fill="url(#metal)"/>
+    <rect x="245" y="276" width="49" height="116" rx="10" fill="url(#metal)"/>
+    <rect x="531" y="270" width="37" height="113" rx="8" fill="url(#metal)"/>
+    <path d="M312 292h188" stroke="#ffffe8" stroke-width="11"/>
+    <path d="M280 558h493v62H280z" fill="#102f40"/>
+    <path d="M294 572h367" stroke="#b3ccc9" stroke-width="7"/>
   </g>
-  <use href="#wheel" x="197" y="481"/>
-  <use href="#wheel" x="695" y="235"/>
-  <use href="#wheel" x="1020" y="432"/>
-  <use href="#wheel" x="779" y="559"/>
+  <use href="#bolt" x="259" y="539"/><use href="#bolt" x="797" y="584"/>
+
+  <!-- Five broad spokes expose the wound film below the silver rim. -->
+  <g transform="translate(930 215)">
+    <circle r="194" fill="#553319" stroke="#091c29" stroke-width="13"/>
+    <circle r="183" fill="url(#brass)" stroke="url(#metal)" stroke-width="20"/>
+    <g stroke="#311f17" stroke-width="7" opacity=".88">
+      <circle r="151"/><circle r="137"/><circle r="123"/><circle r="109"/><circle r="95"/><circle r="81"/>
+    </g>
+    <path d="M-123 97A157 157 0 0 1 24-155M134 84A159 159 0 0 1 21 157" stroke="#ffe9ae" stroke-width="8"/>
+    <use href="#spoke"/><use href="#spoke" transform="rotate(72)"/><use href="#spoke" transform="rotate(144)"/>
+    <use href="#spoke" transform="rotate(216)"/><use href="#spoke" transform="rotate(288)"/>
+    <circle r="61" fill="url(#metal)" stroke="#f8e1b8" stroke-width="7"/>
+    <circle r="25" fill="#132e3c" stroke="#d6a15a" stroke-width="9"/>
+    <circle r="10" fill="#fcf4d8"/>
+    <path d="M-182-21A183 183 0 0 1 121-139" stroke="#fff8d9" stroke-width="8"/>
+  </g>
+
+  <!-- A separate lower run stays seated while the upper stock lifts clear. -->
+  <path d="M24 378C218 378 241 109 430 109S603 419 823 419H1192V571H823C603 571 619 265 430 265S218 530 24 530Z" fill="#081827" opacity=".74"/>
+  <g mask="url(#holes)">
+    <path d="M24 363C218 363 241 97 430 97S603 404 823 404H1192V556H823C603 556 619 249 430 249S218 515 24 515Z" fill="url(#lift)" stroke="#ffc555" stroke-width="4"/>
+    <path d="M25 365C218 365 241 99 430 99S603 406 823 406H1191" stroke="#fff2b0" stroke-width="8"/>
+    <path d="M25 512C218 512 241 246 430 246S603 553 823 553H1191" stroke="#c76c18" stroke-width="7"/>
+    <path fill="url(#lower)" d="M24 622H1192V765H24Z"/>
+    <path d="M25 623H1191" stroke="#c4fff0" stroke-width="8"/>
+    <path d="M24 766H1192" stroke="#1288a1" stroke-width="8"/>
+  </g>
 </svg>

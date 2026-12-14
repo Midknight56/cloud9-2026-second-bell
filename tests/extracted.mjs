@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import fs from 'node:fs/promises'
+import { checkIllustration } from './illustration.mjs'
 
 const origin = 'http://127.0.0.1:' + process.argv[2]
 const out = process.argv[3]
@@ -29,6 +31,9 @@ try {
     assert.match(await page.locator('.source').innerText(), /invented data/i)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1))
   }
+  const artFolder = out+'/extracted-art'
+  await fs.mkdir(artFolder,{recursive:true})
+  await checkIllustration(page,origin,artFolder)
   await page.locator('#reset').click()
   await page.locator('#shuffle').click()
   assert.ok(await page.locator('#add').isDisabled())
@@ -50,7 +55,7 @@ try {
   await page.locator('#retry').click()
   await study.waitFor({timeout:5000})
   assert.deepEqual(errors,[])
-  console.log(data.cards.length+' extracted presets, print and recovery passed')
+  console.log(data.cards.length+' extracted presets, illustration, print and recovery passed')
 } finally {
   await browser.close()
 }

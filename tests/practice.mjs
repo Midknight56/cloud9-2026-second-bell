@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkIllustration } from './illustration.mjs'
 import fs from 'node:fs/promises'
 
 // Use the invented response throughout. Never record a restricted screen.
@@ -131,6 +132,7 @@ export async function checkPractice(args) {
   const round = async (n) => click('[data-round="' + (n-1) + '"]')
   await page.setViewportSize({width:1440, height:950})
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await checkIllustration(page, url, folder)
   await verifyArt(page, url, 'light-table.svg')
   assert.match(await field('.score').innerText(), /\+54\.6 pp/)
   assert.ok(await page.evaluate(() => {
