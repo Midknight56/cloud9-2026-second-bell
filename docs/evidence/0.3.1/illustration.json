@@ -1,0 +1,62 @@
+[
+  {
+    "width": 1440,
+    "status": 404,
+    "pixels": {
+      "size": 41160,
+      "changed": 23863,
+      "warm": 7240,
+      "cool": 6092
+    }
+  },
+  {
+    "width": 390,
+    "status": 404,
+    "pixels": {
+      "size": 10248,
+      "changed": 6043,
+      "warm": 1787,
+      "cool": 1490
+    }
+  },
+  {
+    "width": 320,
+    "status": 404,
+    "pixels": {
+      "size": 6664,
+      "changed": 4028,
+      "warm": 1149,
+      "cool": 956
+    }
+  },
+  {
+    "width": 1440,
+    "status": 200,
+    "pixels": {
+      "size": 41160,
+      "changed": 23863,
+      "warm": 7240,
+      "cool": 6092
+    }
+  },
+  {
+    "width": 390,
+    "status": 200,
+    "pixels": {
+      "size": 10248,
+      "changed": 6043,
+      "warm": 1787,
+      "cool": 1490
+    }
+  },
+  {
+    "width": 320,
+    "status": 200,
+    "pixels": {
+      "size": 6664,
+      "changed": 4028,
+      "warm": 1149,
+      "cool": 956
+    }
+  }
+]

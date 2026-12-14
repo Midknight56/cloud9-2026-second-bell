@@ -174,6 +174,8 @@ export async function checkPractice(args) {
   await page.emulateMedia({ reducedMotion:'reduce' })
   await click('.method summary')
   await click('.evidence summary')
+  assert.doesNotMatch(await field('.manual').innerText(), /archive|labeled contrast case/i)
+  assert.doesNotMatch(await field('footer').innerText(), /historical/i)
   await round(2)
   assert.deepEqual(await field('.strip strong').allTextContents(),['3s','3s · 4s · 6s'])
   await field('#add').focus()

@@ -83,7 +83,71 @@ const counts = (values) => !!values && typeof values === 'object' && !Array.isAr
 // displayed difference rounds to zero. A game contributes pairs / (count - 1).
 const rounded = (shown, exact) => Number.isFinite(shown) && Number.isInteger(shown * 10) && Math.abs(shown - exact) <= 0.050000001;
 const gameId = (g) => g.series + '/' + g.number;
-function hasCounts(d, examples) {
+// Displayed timestamps are floored. Same-band ordering and an event in
+// the last band depend on fractions of a second that the viewer never gets.
+function bandResult(at, timeline, gap) {
+    let possible = false;
+    for (const second of timeline) {
+        const delta = second - at;
+        if (delta > 0 && delta < gap)
+            return 'certain';
+        if (delta === 0 || delta === gap)
+            possible = true;
+    }
+    return possible ? 'possible' : 'outside';
+}
+function feasible(rows, gap, pairs) {
+    let lower = 0, upper = 0;
+    for (const [i, r] of rows.entries()) {
+        for (const [j, other] of rows.entries()) {
+            const outcome = bandResult(r.at, other.b, gap);
+            if (j === i || j === (i + 1) % rows.length) {
+                const hit = i === j ? r.hit : r.mixedHit;
+                if (hit ? outcome === 'outside' : outcome === 'certain')
+                    return false;
+                if (i !== j && hit) {
+                    lower++;
+                    upper++;
+                }
+            }
+            else {
+                if (outcome === 'certain')
+                    lower++;
+                if (outcome !== 'outside')
+                    upper++;
+            }
+        }
+    }
+    return lower <= pairs && pairs <= upper;
+}
+function expands(previous, next) {
+    return previous.eligible === next.eligible && previous.anchors === next.anchors &&
+        previous.n === next.n && previous.raw - previous.hit <= next.raw - next.hit &&
+        previous.games.every((prior, i) => {
+            const current = next.games[i];
+            return current && gameId(prior) === gameId(current) && prior.count === current.count &&
+                prior.pairs <= current.pairs;
+        });
+}
+function sameStudy(previous, next) {
+    if (!expands(previous, next) ||
+        Object.keys(previous.removed).length !== Object.keys(next.removed).length)
+        return false;
+    for (const [series, prior] of Object.entries(previous.removed)) {
+        const current = next.removed[series];
+        if (prior ? !current || !expands(prior, current) : current !== null)
+            return false;
+    }
+    return previous.examples.every((before, i) => {
+        const after = next.examples[i];
+        // The borrowed bands are checked against the next real round in hasCounts.
+        return gameId(before) === gameId(after) && before.round === after.round &&
+            before.from === after.from && before.at === after.at && before.date === after.date &&
+            before.b.length === after.b.length && before.b.every((t, j) => t === after.b[j]) &&
+            (!before.hit || after.hit) && (!before.mixedHit || after.mixedHit);
+    });
+}
+function hasCounts(d, examples, gap) {
     if (!d || ![d.n, d.hit, d.pairs, d.eligible, d.raw, d.anchors, d.singletons].every(count) ||
         d.n < 2 || d.n !== examples.length || d.anchors !== d.n + d.singletons ||
         d.anchors > d.eligible || d.raw < d.hit || d.raw - d.hit > d.singletons ||
@@ -106,6 +170,9 @@ function hasCounts(d, examples) {
         if (!rows || rows.length !== g.count || g.count < 2 ||
             rows.filter(r => r.hit).length !== g.hit ||
             rows.filter(r => r.mixedHit).length !== g.rotation)
+            return false;
+        // Omissions reuse the same whole games, with their checked pair totals.
+        if (gap !== undefined && !feasible(rows, gap, g.pairs))
             return false;
         groups.delete(id);
         const possible = g.count * (g.count - 1);
@@ -173,7 +240,8 @@ function usableStudy(c) {
         (c.rosters !== undefined && (!count(c.rosters) || c.rosters < 1)) ||
         !c.versions || typeof c.versions !== 'object' || Array.isArray(c.versions))
         return false;
-    return ['1', '2', '3', '5'].every((key) => {
+    const windows = ['1', '2', '3', '5'];
+    return windows.every((key, i) => {
         const d = c.versions[key];
         if (!d ||
             (d.consistent !== undefined && typeof d.consistent !== 'boolean') ||
@@ -185,11 +253,12 @@ function usableStudy(c) {
             typeof v.mixedHit === 'boolean' &&
             label(v.date) &&
             [v.series, v.number, v.round, v.at, v.from].every(count) &&
-            v.at < 10 && v.from !== v.round && (!v.hit || v.b.length > 0) && (!v.mixedHit || v.mixed.length > 0) &&
+            v.at < 10 && v.from !== v.round &&
             Array.isArray(v.b) &&
-            v.b.every((t) => count(t) && t < 15) &&
+            v.b.every((t, j) => count(t) && t < 15 && (!j || v.b[j - 1] <= t)) &&
             Array.isArray(v.mixed) &&
-            v.mixed.every((t) => count(t) && t < 15)) && hasCounts(d, d.examples) && validOmissions(d));
+            v.mixed.every((t) => count(t) && t < 15)) && hasCounts(d, d.examples, Number(key)) && validOmissions(d) &&
+            (i === 0 || sameStudy(c.versions[windows[i - 1]], d)));
     });
 }
 async function boot() {
@@ -408,7 +477,11 @@ function render() {
  <p>The control keeps the same game and side, pairing each first use with every other eligible round’s second timeline, including absences. The mixed rate was <b>${data.mixed}%</b> across ${data.pairs} different-round pairings, weighted equally per starting round. The gap was ${gapLabel('percentage points')}. Rates and differences round separately. Timing alone does not prove intent.</p>
  <p>${dropped ? 'Series S' + esc(dropped) + ' removed. ' : ''}S = series in this study, G = game, R = round. Times count from freeze end and round down to the start of each one-second band. The test uses full precision. Absent means no use in the first 15 seconds.</p>
  <h3>Review notes</h3><div class="ruled"></div></div></section>
- ${method('The first use in [0, 10) seconds is the anchor. Any strictly later matching teammate use within the chosen gap counts once. For each anchor, the mixed rate checks every other anchor round in the same game on the same side, then averages equally over anchors. pp means percentage points. Within each circuit, cases are chosen by usable anchor count. Opponents that faced Cloud9 in the archive appear first. Rates and differences round separately. The separately labeled contrast case illustrates hits and misses.')}`;
+ ${method('The first use in [0, 10) seconds is the anchor. Any strictly later matching teammate use within the chosen gap counts once. For each anchor, the mixed rate checks every other anchor round in the same game on the same side, then averages equally over anchors. pp means percentage points. Rates and differences round separately. ' +
+        (historyMode
+            ? 'Within each circuit, cases are chosen by usable anchor count. Opponents that faced Cloud9 in the archive appear first.' +
+                (cards.some(card => card.example) ? ' A contrast case illustrates hits and misses.' : '')
+            : 'When a gap has both outcomes, queue a followed round and an exception to compare them.'))}`;
 }
 onStudy('change', (e) => {
     const t = e.target;

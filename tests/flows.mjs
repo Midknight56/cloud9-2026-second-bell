@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
@@ -21,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results/0.3.0'
+const folder = 'test-results/0.3.1'
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })
@@ -251,6 +251,28 @@ try {
       assert.ok((await page.locator('#app').textContent()).includes(print))
       await page.unroute('**/cases')
     }
+    // The same pair of displayed second bands can represent either outcome.
+    const bandCases = JSON.parse(execFileSync(process.env.PYTHON_EXE || 'python',
+      ['tests/band_cases.py'], {windowsHide:true,encoding:'utf8'}))
+    await page.route('**/cases', r=>r.fulfill({json:bandCases}))
+    await page.goto(url+'/?gap=1')
+    await page.locator('#study').waitFor({timeout:5000})
+    for (const [i, expected] of [false,true,true,false].entries()) {
+      await click('#r'+i)
+      assert.deepEqual(await page.locator('.strip strong').allTextContents(),['0s',i<2?'0s':'1s'])
+      assert.equal((await label('.viewer .status')).startsWith('Followed'), expected)
+    }
+    await click('#r1')
+    await click('#shuffle')
+    assert.match(await label('.viewer .status'), /No follow-up/)
+    await select('#gap',2)
+    await click('#r1')
+    await click('#shuffle')
+    assert.match(await label('.viewer .status'), /Followed/)
+    await select('#gap',5)
+    await click('#r4')
+    assert.match(await label('.viewer .status'), /Followed/)
+    await page.unroute('**/cases')
     const missing = structuredClone(cases)
     delete missing.cards[1].versions['5'].removed
       const malformed = structuredClone(cases)
@@ -271,7 +293,23 @@ try {
         change(broken.cards[0].versions['2'])
         return broken
       })
-      for (const data of [malformed, missing, ...corrupt, { ...cases, kind: 'unknown' }]) {
+      const contradictory = [
+        v => { v['2'].examples[0].at = 9 },
+        v => { v['2'] = v['1'] },
+        v => { v['2'].examples[0].at = 1 },
+        v => { v['2'].examples[0].date = '2026-04-11' },
+        v => { v['2'].examples[0].b = [2,2]; v['2'].examples[8].mixed = [2,2] },
+        v => { for (const d of Object.values(v)) d.examples[0].at = 9 },
+        v => { v['3'].examples[0].mixedHit = false; v['3'].examples[2].mixedHit = true },
+        v => { v['5'].examples[3].mixedHit = true; v['5'].examples[5].mixedHit = false },
+        v => { v['2'].examples[4].hit = false; v['2'].examples[5].hit = true },
+        v => { v['2'].eligible++; v['2'].removed['1'].eligible++; v['2'].removed['2'].eligible++ },
+      ].map(change => {
+        const broken = structuredClone(cases)
+        change(broken.cards[0].versions)
+        return broken
+      })
+      for (const data of [malformed, missing, ...corrupt, ...contradictory, { ...cases, kind: 'unknown' }]) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
         await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
