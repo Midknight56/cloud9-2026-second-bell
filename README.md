@@ -37,6 +37,8 @@ python serve.py
 
 Use the first recorded use of A before 10 seconds from freeze end. B must be a different teammate’s named ability, strictly later than A, within the selected gap of 1, 2, 3 or 5 seconds. An exact upper boundary counts. A simultaneous event does not. Repeated B uses still produce one yes or no. The display rounds down to whole-second bands. Scoring uses milliseconds.
 
+The viewer checks calendar dates, round identity and displayed timelines across the four windows. A new follow-up at two seconds after a one-second miss needs a displayed difference of one or two seconds. Two uses in the same second can never first qualify at two seconds. This check applies to real and borrowed timelines.
+
 ### Keep the game clock
 
 For an eligible group of n starting rounds, there are n × (n − 1) ordered cross-round pairs. For each starting time, try all other B timelines in that game on that side. An absent B stays absent. Average those yes/no results within the starting round, then weight all starting rounds equally. Pooling the pairs directly would give larger groups extra weight. Isolated starts are shown separately. The rotation in the viewer illustrates one pairing.
