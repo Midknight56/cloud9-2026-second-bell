@@ -2,6 +2,12 @@
 
 December 13, 2026 · Windows · Local checks
 
+## Judging review of 9e156a6
+
+The timing calculation keeps its exact sign through the screen and print views. In a 22-round control the expected count is 5/9 + 5/11 against one observed follow. The gap rounds to zero at one decimal place, but still points down. The complementary control points up. A true tie still reads as a tie.
+
+All 18 Python tests passed. The browser checked all three directions, the four practice studies and a separate local historical run. The recorded film predates the small-gap display change.
+
 ## Independent review of `fc18e3e` and follow-up tests
 
 The original event, date range and roster count are now labeled as the full sample after a series is removed. The separate result note names the omitted series on screen and in print. The contrast shortcut appears only if that time window and circuit have a suitable comparison.

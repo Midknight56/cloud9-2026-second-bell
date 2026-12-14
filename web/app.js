@@ -79,6 +79,7 @@ function hasCounts(d) {
         d.n > 0 &&
         d.hit <= d.n &&
         [d.observed, d.mixed, d.difference].every(Number.isFinite) &&
+        [-1, 0, 1].includes(d.sign) && (d.difference === 0 || Math.sign(d.difference) === d.sign) &&
         Array.isArray(d.games) &&
         d.games.length > 0 &&
         d.games.every((g) => g && [g.series, g.number, g.count, g.hit].every(count) && Number.isFinite(g.mixed)));
@@ -220,7 +221,11 @@ function render() {
     if (!list.some(({ i }) => i === selected))
         selected = list[0]?.i ?? -1;
     const ex = base.examples[selected];
-    const diff = data.difference, direction = diff === 0 ? 'No difference' : diff > 0 ? 'More often together' : 'Less often together';
+    // The exact sign survives rounding. A sub-tenth gap still has a direction.
+    const direction = data.sign === 0 ? 'No difference' : data.sign > 0 ? 'More often together' : 'Less often together';
+    const gapLabel = (unit) => data.difference === 0 && data.sign !== 0
+        ? '&lt;0.1 ' + unit + (data.sign > 0 ? ' higher' : ' lower')
+        : (data.sign > 0 ? '+' : '') + data.difference.toFixed(1) + ' ' + unit;
     const other = cards.findIndex((t) => t.circuit === c.circuit && t.versions[gap].hit > 0 && t.versions[gap].hit < t.versions[gap].n);
     const queued = indexed.filter(({ i }) => chosen.has(i));
     const strip = (label, times, cls) => `<div class="strip ${cls}"><span>${label}</span><div class="ruler">${times.map((t) => `<b style="left:${(t * 100) / 15}%" title="Second ${t}"></b>`).join('')}${!times.length ? '<em>No matching use in first 15 seconds</em>' : ''}</div><strong>${times.length ? times.map((n) => n + 's').join(' · ') : '—'}</strong></div>`;
@@ -253,7 +258,7 @@ function render() {
         .join('')}</select></label></div>
  <div class="lead"><div><div class="eyebrow">${esc(context.join(' / '))}</div>
  <h1>${title}</h1><p>Does <b>${word(c.b[1])}</b> follow <b>${word(c.a[1])}</b> within ${gap}s more often than the clock alone suggests?</p>${notes.length ? `<small>${esc(notes.join(' · '))}</small>` : ''}</div>
- <div class="score"><small>Actual minus mixed</small><strong>${diff > 0 ? '+' : ''}${diff.toFixed(1)} pp</strong>${direction}</div></div>
+ <div class="score"><small>Actual minus mixed</small><strong>${gapLabel('pp')}</strong>${direction}</div></div>
  <div class="layout"><div class="panel"><section class="compare">
  ${[
         ['Actual rounds', data.observed, data.hit + ' of ' + data.n + ' followed in time'],
@@ -287,7 +292,7 @@ function render() {
  ${queued.map(({ r, i }) => `<div class="row item"><b>${identity(r)}</b> ${esc(r.date)} · ${word(c.a[0])} ${r.at}s · ${word(c.b[0])} ${r.b.map((k) => k + 's').join(', ') || 'absent'} · ${r.hit ? 'followed' : 'exception'}<button class="push" data-remove="${i}">Remove</button></div>`).join('') || '<small>Choose actual rounds above. Try one of each type.</small>'}
  <div class="print-only proof"><h3>What to check on film</h3>
  <p><b>${data.hit} of ${data.n} comparable rounds (${data.observed}%)</b> had ${word(c.b[1])} after ${word(c.a[1])} within ${gap}s. The first use must start before 10s. Simultaneous uses do not count.</p>
- <p>The mixed rate was <b>${data.mixed}%</b> across ${data.pairs} different-round pairings, weighted equally per starting round. The gap was ${diff > 0 ? '+' : ''}${diff.toFixed(1)} percentage points. Rates and differences round separately. Timing alone does not prove intent.</p>
+ <p>The mixed rate was <b>${data.mixed}%</b> across ${data.pairs} different-round pairings, weighted equally per starting round. The gap was ${gapLabel('percentage points')}. Rates and differences round separately. Timing alone does not prove intent.</p>
  <p>${dropped ? 'Series S' + esc(dropped) + ' removed. ' : ''}S = series in this study, G = game, R = round. Times count from freeze end and round down to the start of each one-second band. The test uses full precision. Absent means no use in the first 15 seconds.</p>
  <h3>Review notes</h3><div class="ruled"></div></div></section>
  ${method('The first use in [0, 10) seconds is the anchor. Any strictly later matching teammate use within the chosen gap counts once. For each anchor, the mixed rate checks every other anchor round in the same game on the same side, then averages equally over anchors. pp means percentage points. Within each circuit, cases are chosen by usable anchor count. Opponents that faced Cloud9 in the archive appear first. Rates and differences round separately. The separately labeled contrast case illustrates hits and misses.')}`;

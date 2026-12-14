@@ -84,6 +84,19 @@ class Timing(unittest.TestCase):
         self.assertEqual((c["hit"], c["n"], c["pairs"], c["mixed"]), (3, 4, 12, 0))
         self.assertTrue(all(v["round"] != v["from"] for v in c["examples"]))
 
+    def test_tiny_signed_difference(self):
+        # One hit in 22 against (5/9 + 5/11) expected hits. Both gaps round to zero.
+        records = []
+        for size in (10, 12):
+            a = [500 if i in range(1, 6) or (size == 10 and i == 0) else 9500 for i in range(size)]
+            records.extend(example(a, [[1500]] + [[]] * (size - 1), str(size)))
+        lower = contrast(records, 2000)
+        self.assertEqual((lower["hit"], lower["difference"], lower["sign"]), (1, 0, -1))
+        for r in records:
+            r["b"] = [10500] if r["b"] else [1500, 10500]
+        higher = contrast(records, 2000)
+        self.assertEqual((higher["hit"], higher["difference"], higher["sign"]), (21, 0, 1))
+
     def test_consistent_clock(self):
         c = contrast(example([1000] * 4, [[2000]] * 4), 2000)
         self.assertEqual((c["difference"], c["mixed"]), (0, 100))

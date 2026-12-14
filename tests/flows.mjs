@@ -209,6 +209,22 @@ try {
       await select('#study', 1)
       await page.locator('#retry').waitFor({ timeout: 5000 })
       assert.equal(await page.locator('#study, #print, .queue, .proof').count(), 0)
+    for (const [sign, score, direction, print] of [
+      [-1, '<0.1 pp lower', 'Less often together', '<0.1 percentage points lower'],
+      [1, '<0.1 pp higher', 'More often together', '<0.1 percentage points higher'],
+      [0, '0.0 pp', 'No difference', '0.0 percentage points'],
+    ]) {
+      const small = structuredClone(cases)
+      Object.assign(small.cards[0].versions['2'], { difference: 0, sign })
+      await page.route('**/cases', (r) => r.fulfill({ json: small }))
+      await page.goto(url)
+      await page.locator('#add').waitFor()
+      const text = await page.locator('.score').textContent()
+      assert.ok(text.includes(score) && text.includes(direction))
+      await click('#add')
+      assert.ok((await page.locator('#app').textContent()).includes(print))
+      await page.unroute('**/cases')
+    }
     const missing = structuredClone(cases)
     delete missing.cards[1].versions['5'].removed
       const malformed = structuredClone(cases)

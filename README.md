@@ -41,7 +41,7 @@ Use the first recorded use of A before 10 seconds from freeze end. B must be a d
 
 For an eligible group of n starting rounds, there are n × (n − 1) ordered cross-round pairs. For each starting time, try all other B timelines in that game on that side. An absent B stays absent. Average those yes/no results within the starting round, then weight all starting rounds equally. Pooling the pairs directly would give larger groups extra weight. Isolated starts are shown separately. The rotation in the viewer illustrates one pairing.
 
-The signed difference in percentage points uses the original fractions. It can differ by 0.1 from subtracting the two displayed rates. A direction label requires 20 comparable starts over three series and the same nonzero sign after removing each series in turn. Neither a high rate nor a positive difference proves a call, intent or a better outcome.
+The signed difference in percentage points uses the original fractions. It can differ by 0.1 from subtracting the two displayed rates. The headline shows the sign even when the gap rounds to zero. The note “Direction held after excluding each series” requires 20 comparable starts over three series and the same nonzero sign after removing each series in turn. Neither a high rate nor a positive difference proves a call, intent or a better outcome.
 
 ### Choose a case
 
