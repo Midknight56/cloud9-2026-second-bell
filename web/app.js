@@ -45,6 +45,10 @@ function method(text) {
         '</details>');
 }
 function showRecovery() {
+    cards = [];
+    historyMode = false;
+    report = {};
+    chosen.clear();
     root.innerHTML =
         '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>';
     el('#retry')?.addEventListener('click', (event) => {
@@ -52,43 +56,60 @@ function showRecovery() {
         location.reload();
     });
 }
+// A failed selection or redraw must never leave another study's print action available.
+function onStudy(type, handle) {
+    root.addEventListener(type, (event) => {
+        if (!cards[ix])
+            return;
+        try {
+            handle(event);
+        }
+        catch {
+            showRecovery();
+        }
+    });
+}
+const label = (value) => typeof value === 'string' && value.trim().length > 0;
+const count = (n) => Number.isSafeInteger(n) && n >= 0;
+const counts = (values) => !!values && typeof values === 'object' && !Array.isArray(values) && Object.values(values).every(count);
 // Reject a partial study before a later selection can leave stale, printable evidence.
 function hasCounts(d) {
     return (!!d &&
-        Number.isInteger(d.n) &&
+        [d.n, d.hit, d.pairs, d.eligible, d.raw, d.anchors, d.singletons].every(count) &&
         d.n > 0 &&
-        [
-            d.observed,
-            d.hit,
-            d.mixed,
-            d.difference,
-            d.pairs,
-            d.eligible,
-            d.raw,
-            d.anchors,
-            d.singletons,
-        ].every(Number.isFinite) &&
+        d.hit <= d.n &&
+        [d.observed, d.mixed, d.difference].every(Number.isFinite) &&
         Array.isArray(d.games) &&
         d.games.length > 0 &&
-        d.games.every((g) => g && [g.series, g.number, g.count, g.hit, g.mixed].every(Number.isFinite)));
+        d.games.every((g) => g && [g.series, g.number, g.count, g.hit].every(count) && Number.isFinite(g.mixed)));
 }
 function usableStudy(c) {
-    if (!c || !Array.isArray(c.dates) || !c.dates.length || !c.a?.[1] || !c.b?.[1])
+    if (!c ||
+        ![c.team, c.map, c.side, c.circuit, c.patch, c.event].every(label) ||
+        ![c.a, c.b, c.dates].every((v) => Array.isArray(v) && v.length === 2 && v.every(label)) ||
+        typeof c.example !== 'boolean' ||
+        typeof c.faced !== 'boolean' ||
+        (c.rosters !== undefined && (!count(c.rosters) || c.rosters < 1)) ||
+        !c.versions || typeof c.versions !== 'object' || Array.isArray(c.versions))
         return false;
     return ['1', '2', '3', '5'].every((key) => {
-        const d = c.versions?.[key];
-        if (!hasCounts(d) || !d.removed || !Array.isArray(d.examples) || !d.examples.length)
+        const d = c.versions[key];
+        if (!hasCounts(d) ||
+            (d.consistent !== undefined && typeof d.consistent !== 'boolean') ||
+            !d.removed || typeof d.removed !== 'object' || Array.isArray(d.removed) ||
+            !Array.isArray(d.examples) || d.examples.length !== d.n)
             return false;
-        return (Object.values(d.removed).every((v) => v === null || hasCounts(v)) &&
+        return (d.games.every((g) => Object.hasOwn(d.removed, g.series)) &&
+            Object.entries(d.removed).every(([series, v]) => /^[1-9][0-9]*$/.test(series) && (v === null || hasCounts(v))) &&
             d.examples.every((v) => v &&
                 typeof v.hit === 'boolean' &&
                 typeof v.mixedHit === 'boolean' &&
-                typeof v.date === 'string' &&
-                [v.series, v.number, v.round, v.at, v.from].every(Number.isFinite) &&
+                label(v.date) &&
+                [v.series, v.number, v.round, v.at, v.from].every(count) &&
                 Array.isArray(v.b) &&
-                v.b.every(Number.isFinite) &&
+                v.b.every(count) &&
                 Array.isArray(v.mixed) &&
-                v.mixed.every(Number.isFinite)));
+                v.mixed.every(count)));
     });
 }
 async function boot() {
@@ -99,11 +120,13 @@ async function boot() {
         const d = await r.json();
         if (d?.kind !== 'practice' && d?.kind !== 'historical')
             return showRecovery();
+        if (d.kind === 'historical' && !counts(d.report))
+            return showRecovery();
         if (!Array.isArray(d.cards) || !d.cards.length || !d.cards.every(usableStudy))
             return showRecovery();
         historyMode = d.kind === 'historical';
         cards = d.cards;
-        report = d.report;
+        report = d.report ?? {};
         const param = Number(new URLSearchParams(location.search).get('case'));
         ix = Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0;
         const g = new URLSearchParams(location.search).get('gap');
@@ -202,6 +225,23 @@ function render() {
     const queued = indexed.filter(({ i }) => chosen.has(i));
     const strip = (label, times, cls) => `<div class="strip ${cls}"><span>${label}</span><div class="ruler">${times.map((t) => `<b style="left:${(t * 100) / 15}%" title="Second ${t}"></b>`).join('')}${!times.length ? '<em>No matching use in first 15 seconds</em>' : ''}</div><strong>${times.length ? times.map((n) => n + 's').join(' · ') : '—'}</strong></div>`;
     const title = `${esc(c.team)} · ${esc(c.map)} · ${esc(c.side)}`;
+    const roster = c.rosters === undefined
+        ? 'Roster count unavailable'
+        : `${c.rosters} roster${c.rosters === 1 ? '' : 's'}`;
+    const context = [c.circuit, c.event, c.patch, c.dates.join(' to ')];
+    const notes = [];
+    if (dropped) {
+        context.unshift('Full original sample');
+        context.push(roster);
+        notes.push('Results exclude S' + dropped);
+    }
+    else if (historyMode)
+        notes.push(roster);
+    if (historyMode) {
+        notes.push(c.faced ? 'Faced Cloud9 in this archive' : 'Circuit comparison');
+        if (c.example)
+            notes.push('Contrast case');
+    }
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Second Bell</div>${notice()}<button id="reset">Reset study</button></header>
  <div class="toolbar">
  <label><small>Recorded setup</small><select id="study">${cards.map((t, i) => option(i, [t.circuit, t.team, t.map, t.side, t.patch, t.a[1], t.b[1]].join(' / '), ix)).join('')}</select></label>
@@ -211,8 +251,8 @@ function render() {
         ? option(n, 'Without S' + n, dropped)
         : `<option disabled>Only series S${n}</option>`)
         .join('')}</select></label></div>
- <div class="lead"><div><div class="eyebrow">${esc(c.circuit)} / ${esc(c.event)} / ${esc(c.patch)} / ${esc(c.dates.join(' to '))}</div>
- <h1>${title}</h1><p>Does <b>${word(c.b[1])}</b> follow <b>${word(c.a[1])}</b> within ${gap}s more often than the clock alone suggests?</p>${historyMode ? `<small>${c.rosters || 1} roster${c.rosters === 1 ? '' : 's'} · ${c.faced ? 'Faced Cloud9 in this archive' : 'Circuit comparison'}${c.example ? ' · Contrast case' : ''}</small>` : ''}</div>
+ <div class="lead"><div><div class="eyebrow">${esc(context.join(' / '))}</div>
+ <h1>${title}</h1><p>Does <b>${word(c.b[1])}</b> follow <b>${word(c.a[1])}</b> within ${gap}s more often than the clock alone suggests?</p>${notes.length ? `<small>${esc(notes.join(' · '))}</small>` : ''}</div>
  <div class="score"><small>Actual minus mixed</small><strong>${diff > 0 ? '+' : ''}${diff.toFixed(1)} pp</strong>${direction}</div></div>
  <div class="layout"><div class="panel"><section class="compare">
  ${[
@@ -252,7 +292,7 @@ function render() {
  <h3>Review notes</h3><div class="ruled"></div></div></section>
  ${method('The first use in [0, 10) seconds is the anchor. Any strictly later matching teammate use within the chosen gap counts once. For each anchor, the mixed rate checks every other anchor round in the same game on the same side, then averages equally over anchors. pp means percentage points. Within each circuit, cases are chosen by usable anchor count. Opponents that faced Cloud9 in the archive appear first. Rates and differences round separately. The separately labeled contrast case illustrates hits and misses.')}`;
 }
-root.addEventListener('change', (e) => {
+onStudy('change', (e) => {
     const t = e.target;
     if (t.id === 'study')
         selectCase(+t.value);
@@ -272,9 +312,9 @@ root.addEventListener('change', (e) => {
     }
     redraw(t);
 });
-root.addEventListener('click', (e) => {
+onStudy('click', (e) => {
     const t = e.target.closest('button');
-    if (!t || !cards[ix])
+    if (!t)
         return;
     const d = t.dataset;
     if (t.id === 'print') {

@@ -45,7 +45,7 @@ The signed difference in percentage points uses the original fractions. It can d
 
 ### Choose a case
 
-Within each circuit the program considers different characters observed on the same team, map, side and patch. Coverage is measured before examining the signed difference. Opponents that faced Cloud9 in the archive are listed first. Event labels, dates and the number of observed rosters expose the sample boundaries. A separate contrast example is available when a case has only one outcome. A link restores its local study number and time window. Practice links also restore an enabled series exclusion. Print your review queue before changing settings or reloading. The queue stays on the current page.
+Within each circuit the program considers different characters observed on the same team, map, side and patch. Coverage is measured before examining the signed difference. Opponents that faced Cloud9 in the archive are listed first. Event labels, dates and roster counts describe the full original sample, including any series you remove from the comparison. A one-sided result offers a contrast case when the same circuit and time window contain a study with both outcomes. In practice, try the two-second window to see both outcomes. A link restores the local study number and time window. Practice links also restore an enabled series exclusion. Print your review queue before changing settings or reloading. The queue stays on the current page.
 
 ## Reproduce the build
 

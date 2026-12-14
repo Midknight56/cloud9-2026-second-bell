@@ -2,11 +2,19 @@
 
 December 13, 2026 · Windows · Local checks
 
+## Independent review of `fc18e3e` and follow-up tests
+
+The original event, date range and roster count are now labeled as the full sample after a series is removed. The separate result note names the omitted series on screen and in print. The contrast shortcut appears only if that time window and circuit have a suitable comparison.
+
+The reader checks that team identities match the sides, each side has five distinct active players and agents, and map identities agree. A feed restart in the opening window invalidates the round. Six new tests exercise these conditions. Rereading all 295 selected series retained the same 13,659 rounds.
+
+A malformed later study could leave an earlier handout available to print. The app now checks each card before showing the first one. A failed redraw clears the view and offers Retry. Browser tests exercised both failures and the successful recovery. The tests covered 4 invented cases, five layouts and doubled desktop text. The private historical view also passed a separate local run. The recorded demo predates these corrections.
+
 ## Practice and interaction
 
 The initial automated read chose the second and sixth rounds in Series 1, Game 1. The first has uses in both lanes and qualifies. In the other the teammate’s use arrives too late. The recorded queue test also selects two examples, one from each filter. An earlier handout labeled the count ambiguously. The sheet now names both uses, the gap and the weighting. The initial card has 19 successes in 27 comparable rounds and 216 cross-round comparisons.
 
-The first implementation was checked in at `1bde904`. Subsequent changes added local context filters, access checks and presentation refinements. The latest candidate has 11 Python tests. An additional review found that sharing a practice address after removing a series restored the full study. The link now preserves a valid practice omission. The suite tests restoring it, keeping omissions out of historical links, rejecting an incomplete study and maintaining keyboard focus after a queue removal. A continuation page carries its own practice label. The [browser script](../tests/flows.mjs) checks 4 practice cases in a clean headless Chromium page. Browser checks include the main flow, live control changes, five screen widths down to 320 pixels, desktop text at 200%, keyboard focus, retry after a simulated 503, blocked source files, page errors and unexpected external requests. The initial practice view also runs selected WCAG A and AA rules through axe. These checks do not establish full accessibility conformance.
+The first implementation was checked in at `1bde904`. Subsequent changes added local context filters, access checks and presentation refinements. The reviewed build passed 17 Python tests. An additional review found that sharing a practice address after removing a series restored the full study. The link now preserves a valid practice omission. The suite tests restoring it, keeping omissions out of historical links, rejecting an incomplete study and maintaining keyboard focus after a queue removal. A continuation page carries its own practice label. The [browser script](../tests/flows.mjs) checks 4 practice cases in a clean headless Chromium page. Browser checks include the main flow, live control changes, five screen widths down to 320 pixels, desktop text at 200%, keyboard focus, retry after a simulated 503, blocked source files, page errors and unexpected external requests. The initial practice view also runs selected WCAG A and AA rules through axe. These checks do not establish full accessibility conformance.
 
 Compare the [desktop screenshot](evidence/desktop.png), [narrow view](evidence/mobile.png) and [A4 handout](evidence/handout.pdf). These files use invented records. The private browser run checks access interruption and never saves match screenshots.
 

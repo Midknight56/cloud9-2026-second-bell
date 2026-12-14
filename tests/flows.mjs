@@ -115,6 +115,19 @@ try {
       await select('#drop', 1)
       assert.ok((await label('.compare')).includes('rounds'))
       assert.equal(new URL(page.url()).searchParams.get('drop'), historical ? null : '1')
+      const original = cases.cards[Number(await page.locator('#study').inputValue())]
+      for (const media of ['screen', 'print']) {
+        await page.emulateMedia({ media })
+        const context = page.locator('.lead .eyebrow')
+        assert.ok(await context.isVisible())
+        const text = await context.textContent()
+        assert.ok(/Full original sample/i.test(text))
+        assert.ok(text.includes(original.event) && text.includes(original.dates.join(' to ')))
+        assert.ok(text.includes(original.rosters + ' roster'))
+        assert.ok(/Results exclude S1/i.test(await label('.lead .eyebrow ~ small')))
+      }
+      assert.ok(/Series S1 removed/i.test(await label('.proof')))
+      await page.emulateMedia({ media: 'screen' })
       if (!historical) {
         const before = await label('.compare')
         await page.reload()
@@ -126,6 +139,7 @@ try {
   }
   await select('#gap', '2')
   await select('#drop', '')
+    assert.ok(!/Full original sample|Results exclude/i.test(await label('.lead')))
   await click('#filter1')
   await click('#add')
   await click('#filter2')
@@ -179,15 +193,35 @@ try {
     assert.equal(await page.locator('#study').count(), 0)
   }
   if (!historical) {
+      await page.goto(url)
+      await click('#add')
+      assert.ok(await page.locator('#print').isEnabled())
+      // Fail one redraw after validation, with a printable study already on screen.
+      await page.locator('#app').evaluate((root) => {
+        Object.defineProperty(root, 'innerHTML', {
+          configurable: true,
+          set() {
+            delete this.innerHTML
+            throw new Error('Simulated render failure')
+          },
+        })
+      })
+      await select('#study', 1)
+      await page.locator('#retry').waitFor({ timeout: 5000 })
+      assert.equal(await page.locator('#study, #print, .queue, .proof').count(), 0)
     const missing = structuredClone(cases)
     delete missing.cards[1].versions['5'].removed
-    for (const data of [missing, { ...cases, kind: 'unknown' }]) {
+      const malformed = structuredClone(cases)
+      malformed.cards[1].a[1] = 42
+      for (const data of [malformed, missing, { ...cases, kind: 'unknown' }]) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
-      await page.reload()
+        await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
-      assert.equal(await page.locator('#print').count(), 0)
+        assert.equal(await page.locator('#study, #print, .queue, .proof').count(), 0)
       await page.unroute('**/cases')
     }
+      await click('#retry')
+      await page.locator('#study').waitFor({ timeout: 5000 })
   }
   assert.deepEqual(errors, [])
   console.log(

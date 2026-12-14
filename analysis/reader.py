@@ -119,6 +119,46 @@ def position(cast, gid, pid, when, ability, bounds):
     return coords, "ok"
 
 
+def freeze_roster(game, segment):
+    """Match the two sides by team ID and require one owner per character per team."""
+    sides = {t.get("id"): t.get("side") for t in segment["teams"]}
+    if (
+        len(segment["teams"]) != 2
+        or len(game["teams"]) != 2
+        or set(sides.values()) != {"attacker", "defender"}
+        or set(sides) != {t.get("id") for t in game["teams"]}
+    ):
+        return None
+    people = {}
+    teams = []
+    for team in game["teams"]:
+        tid = team.get("id")
+        players = [p for p in team["players"] if p.get("character")]
+        if not tid or len(players) != 5:
+            return None
+        roster = [p.get("id") for p in players]
+        agents = [p["character"].get("name") for p in players]
+        if (
+            not all(roster)
+            or len(set(roster)) != 5
+            or any(pid in people for pid in roster)
+            or any(not isinstance(a, str) or not a.strip() for a in agents)
+            or len({a.strip().casefold() for a in agents}) != 5
+        ):
+            return None
+        people.update({pid: (tid, agent) for pid, agent in zip(roster, agents)})
+        teams.append(
+            {
+                "id": tid,
+                "name": team["name"],
+                "side": sides[tid],
+                "roster": sorted(roster),
+                "agents": sorted(agents),
+            }
+        )
+    return people, teams
+
+
 def series(s, spatial=False):
     """Project only stable per-round identities from full states and append discrete uses.
 
@@ -154,6 +194,10 @@ def series(s, spatial=False):
         now = stamp(batch["occurredAt"])
         for e in batch["events"]:
             kind = e["type"]
+            if kind in ("grid-started-feed", "grid-ended-feed"):
+                if active and 0 <= now - start < 20000:
+                    active["bad"] = True
+                continue
             if not any(
                 key in kind
                 for key in (
@@ -212,34 +256,11 @@ def series(s, spatial=False):
                 if num > 24:
                     counts["overtime"] += 1
                     continue
-                sides = {t["id"]: t["side"] for t in seg["teams"]}
-                people = {}
-                teams = []
-                for team in g["teams"]:
-                    tid = team["id"]
-                    players = {
-                        p["id"]: p["character"]["name"]
-                        for p in team["players"]
-                        if p.get("character")
-                    }
-                    people.update({pid: (tid, char) for pid, char in players.items()})
-                    teams.append(
-                        {
-                            "id": tid,
-                            "name": team["name"],
-                            "side": sides.get(tid),
-                            "roster": sorted(players),
-                            "agents": sorted(players.values()),
-                        }
-                    )
-                if (
-                    len(people) != 10
-                    or len(teams) != 2
-                    or any(len(t["agents"]) != 5 for t in teams)
-                    or set(sides.values()) != {"attacker", "defender"}
-                ):
+                roster = freeze_roster(g, seg)
+                if roster is None:
                     counts["roster or side"] += 1
                     continue
+                people, teams = roster
                 active = {
                     "sid": sid,
                     "gid": gid,
@@ -270,6 +291,8 @@ def series(s, spatial=False):
                     or not ability
                     or len(games) != 1
                     or games[0]["id"] != active["gid"]
+                    or (games[0].get("map") or {}).get("name", active["map"])
+                    != active["map"]
                 ):
                     active["bad"] = True
                     continue
@@ -307,9 +330,13 @@ def series(s, spatial=False):
                     ended = [
                         v for v in e["seriesState"]["games"] if v["id"] == active["gid"]
                     ]
-                    if len(ended) == 1 and any(
-                        r["id"] == active["rid"] and r["finished"]
-                        for r in ended[0]["segments"]
+                    if (
+                        len(ended) == 1
+                        and (ended[0].get("map") or {}).get("name") == active["map"]
+                        and any(
+                            r["id"] == active["rid"] and r["finished"]
+                            for r in ended[0]["segments"]
+                        )
                     ):
                         rounds.append(active)
                     else:
