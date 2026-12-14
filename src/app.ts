@@ -87,6 +87,14 @@ function onStudy(type: 'click' | 'change', handle: (event: Event) => void) {
 
 const label = (value: unknown) => typeof value === 'string' && value.trim().length > 0
 const count = (n: number) => Number.isSafeInteger(n) && n >= 0
+function calendarDate(value: string) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false
+  const t = Date.parse(value)
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === value
+}
+function dateRange(dates: string[]) {
+  return Array.isArray(dates) && dates.length === 2 && dates.every(calendarDate) && dates[0] <= dates[1]
+}
 const counts = (values: Record<string, number>) =>
   !!values && typeof values === 'object' && !Array.isArray(values) && Object.values(values).every(count)
 
@@ -135,7 +143,13 @@ function expands(previous: Comparison, next: Comparison) {
     })
 }
 
-function sameStudy(previous: Comparison, next: Comparison) {
+function sameStudy(previous: Comparison, next: Comparison, oldGap: number, newGap: number) {
+  // A newly counted use lies strictly after the earlier cutoff and at or
+  // before the new one. Flooring both timestamps makes both end bands possible.
+  function fitsChange(before: boolean, after: boolean, at: number, timeline: number[]) {
+    if (before) return after
+    return !after || timeline.some(t => t - at >= oldGap && t - at <= newGap)
+  }
   if (!expands(previous, next) ||
       Object.keys(previous.removed).length !== Object.keys(next.removed).length) return false
   for (const [series, prior] of Object.entries(previous.removed)) {
@@ -148,7 +162,8 @@ function sameStudy(previous: Comparison, next: Comparison) {
     return gameId(before) === gameId(after) && before.round === after.round &&
       before.from === after.from && before.at === after.at && before.date === after.date &&
       before.b.length === after.b.length && before.b.every((t, j) => t === after.b[j]) &&
-      (!before.hit || after.hit) && (!before.mixedHit || after.mixedHit)
+      fitsChange(before.hit, after.hit, after.at, after.b) &&
+      fitsChange(before.mixedHit, after.mixedHit, after.at, after.mixed)
   })
 }
 
@@ -186,7 +201,7 @@ function hasCounts(d: Comparison, examples: Example[], gap?: number) {
     pairs += possible
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i], next = rows[(i + 1) % rows.length]
-      if ((i > 0 && rows[i - 1].round >= r.round) || r.from !== next.round ||
+      if (r.date !== rows[0].date || (i > 0 && rows[i - 1].round >= r.round) || r.from !== next.round ||
           r.mixed.length !== next.b.length || r.mixed.some((t, j) => t !== next.b[j])) return false
     }
   }
@@ -231,7 +246,7 @@ function usableStudy(c: Card) {
   if (
     !c ||
     ![c.team, c.map, c.side, c.circuit, c.patch, c.event].every(label) ||
-    ![c.a, c.b, c.dates].every((v) => Array.isArray(v) && v.length === 2 && v.every(label)) ||
+    !dateRange(c.dates) || ![c.a, c.b].every((v) => Array.isArray(v) && v.length === 2 && v.every(label)) ||
     typeof c.example !== 'boolean' ||
     typeof c.faced !== 'boolean' ||
     (c.rosters !== undefined && (!count(c.rosters) || c.rosters < 1)) ||
@@ -252,7 +267,7 @@ function usableStudy(c: Card) {
           v &&
           typeof v.hit === 'boolean' &&
           typeof v.mixedHit === 'boolean' &&
-          label(v.date) &&
+          calendarDate(v.date) && v.date >= c.dates[0] && v.date <= c.dates[1] &&
           [v.series, v.number, v.round, v.at, v.from].every(count) &&
           v.at < 10 && v.from !== v.round &&
           Array.isArray(v.b) &&
@@ -260,7 +275,7 @@ function usableStudy(c: Card) {
           Array.isArray(v.mixed) &&
           v.mixed.every((t) => count(t) && t < 15),
       ) && hasCounts(d, d.examples, Number(key)) && validOmissions(d) &&
-      (i === 0 || sameStudy(c.versions[windows[i - 1]], d))
+      (i === 0 || sameStudy(c.versions[windows[i - 1]], d, Number(windows[i - 1]), Number(key)))
     )
   })
 }

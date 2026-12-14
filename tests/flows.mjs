@@ -293,7 +293,32 @@ try {
         change(broken.cards[0].versions['2'])
         return broken
       })
+      const mixedJump = structuredClone(bandCases)
+      for (const d of Object.values(mixedJump.cards[0].versions)) {
+        // The real round stays a hit at every gap. The borrowed lane goes from
+        // a miss to a hit at 2s, which a 0s -> 0s pair rules out.
+        d.examples[2].b = [0]
+        d.examples[1].mixed = [0]
+      }
+      const badDates = [
+        c => { c.dates.reverse() },
+        c => { c.dates[1] = '2026-04-31' },
+        c => { c.dates[0] = '2026-02-29' },
+        c => { for (const d of Object.values(c.versions)) d.examples[0].date = '2026-04-09' },
+        c => { for (const d of Object.values(c.versions)) d.examples[0].date = '2026-04-13' },
+        c => { for (const d of Object.values(c.versions)) d.examples[0].date = '2026-04-11' },
+      ].map(change => {
+        const broken = structuredClone(cases)
+        change(broken.cards[0])
+        return broken
+      })
       const contradictory = [
+        v => {
+          for (const d of Object.values(v)) {
+            d.examples[0].b = [0]
+            d.examples[8].mixed = [0]
+          }
+        },
         v => { v['2'].examples[0].at = 9 },
         v => { v['2'] = v['1'] },
         v => { v['2'].examples[0].at = 1 },
@@ -309,7 +334,7 @@ try {
         change(broken.cards[0].versions)
         return broken
       })
-      for (const data of [malformed, missing, ...corrupt, ...contradictory, { ...cases, kind: 'unknown' }]) {
+      for (const data of [malformed, missing, mixedJump, ...badDates, ...corrupt, ...contradictory, { ...cases, kind: 'unknown' }]) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
         await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
