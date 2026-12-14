@@ -1,6 +1,6 @@
 # Source and rights
 
-The license at the root covers only the original work in Second Bell. The logo is an original geometric mark in [mark.svg](web/mark.svg). The interface uses operating system fonts. It has no game art, replay footage, copied champion or character art, music, web fonts, advertising or tracking service. Names and events in the practice exercise are illustrative. References to organizations, competition titles or products do not grant rights in their trademarks.
+The license at the root covers only the original work in Second Bell. The logo is an original geometric mark in [mark.svg](web/mark.svg). The film editor in [light-table.svg](web/light-table.svg) is an original hand-coded SVG. The interface uses operating system fonts. It has no game art, replay footage, copied champion or character art, music, web fonts, advertising or tracking service. Names and events in the practice exercise are illustrative. References to organizations, competition titles or products do not grant rights in their trademarks.
 
 ## Processing and development dependencies
 

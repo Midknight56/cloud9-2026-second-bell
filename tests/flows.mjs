@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
+import { checkPractice, checkAccess } from './practice.mjs'
 const require = createRequire(import.meta.url)
 
 const historical = Boolean(process.env.STUDY_SOURCE)
@@ -20,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results'
+const folder = 'test-results/0.2.0'
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })
@@ -107,6 +108,7 @@ try {
   await click('#add')
   assert.equal(await page.locator('.item').count(), 2)
   await snap('queue')
+  page.once('dialog', (dialog) => dialog.accept())
   await select('#gap', '3')
   assert.equal(await page.locator('.item').count(), 0)
   if (await page.locator('#drop option[value="1"]').count()) {
@@ -145,8 +147,12 @@ try {
   await click('#filter2')
   await click('#add')
   assert.match(await page.locator('.proof').textContent(), /comparable rounds/)
-  if (!historical)
-    await page.pdf({ path: folder + '/handout.pdf', format: 'A4', printBackground: false })
+  if (!historical) {
+    await page.emulateMedia({media: 'print'})
+    await page.pdf({ path: folder + '/filter-pair.pdf', format: 'A4', printBackground: false })
+    await page.emulateMedia({media: 'screen'})
+  }
+  page.once('dialog', (dialog) => dialog.accept())
   await click('#reset')
   for (const [width, height] of [
     [980, 780],
@@ -206,6 +212,7 @@ try {
           },
         })
       })
+      page.once('dialog', (dialog) => dialog.accept())
       await select('#study', 1)
       await page.locator('#retry').waitFor({ timeout: 5000 })
       assert.equal(await page.locator('#study, #print, .queue, .proof').count(), 0)
@@ -215,7 +222,26 @@ try {
       [0, '0.0 pp', 'No difference', '0.0 percentage points'],
     ]) {
       const small = structuredClone(cases)
-      Object.assign(small.cards[0].versions['2'], { difference: 0, sign })
+      // 47 invented openings. One actual hit, with 45, 46 or 47 mixed hits
+      // out of 47 * 46. The exact difference is smaller than 0.05 points.
+      const n = 47
+      const examples = Array.from({ length: n }, (_, i) => ({
+        series: 1, number: 1, date: '2026-04-10', round: i + 1, at: i === n - 1 ? 5 : 0,
+        b: [...(i === 0 ? [1] : []), ...(i < 1 - sign ? [6] : [])], hit: i === 0,
+      }))
+      for (const [i, example] of examples.entries()) {
+        const next = examples[(i + 1) % n]
+        Object.assign(example, { from: next.round, mixed: next.b, mixedHit: example.at === 5 && next.b.includes(6) })
+      }
+      const pairs = n * (n - 1)
+      const mixed = Math.round((46 - sign) * 1000 / pairs) / 10
+      for (const version of Object.values(small.cards[0].versions)) {
+        Object.assign(version, {
+          examples, n, raw: 1, hit: 1, anchors: n, eligible: n, pairs, singletons: 0,
+          difference: 0, sign, observed: 2.1, mixed, consistent: false, removed: {1: null},
+          games: [{series: 1, number: 1, count: n, hit: 1, mixed, pairs: 46 - sign, rotation: Number(sign !== 1)}],
+        })
+      }
       await page.route('**/cases', (r) => r.fulfill({ json: small }))
       await page.goto(url)
       await page.locator('#add').waitFor()
@@ -229,7 +255,23 @@ try {
     delete missing.cards[1].versions['5'].removed
       const malformed = structuredClone(cases)
       malformed.cards[1].a[1] = 42
-      for (const data of [malformed, missing, { ...cases, kind: 'unknown' }]) {
+      const corrupt = [
+        d => { d.hit = 0 },
+        d => { d.anchors = d.eligible + 1 },
+        d => { d.games[0].hit-- },
+        d => { d.games[0].rotation++ },
+        d => { d.pairs-- },
+        d => { d.mixed += 1 },
+        d => { d.removed['1'].games[0].hit-- },
+        d => { d.removed['2'].eligible++ },
+        d => { d.removed['3'] = null },
+        d => { d.consistent = !d.consistent },
+      ].map(change => {
+        const broken = structuredClone(cases)
+        change(broken.cards[0].versions['2'])
+        return broken
+      })
+      for (const data of [malformed, missing, ...corrupt, { ...cases, kind: 'unknown' }]) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
         await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
@@ -238,6 +280,10 @@ try {
     }
       await click('#retry')
       await page.locator('#study').waitFor({ timeout: 5000 })
+  }
+  if (!historical) {
+    await checkPractice({ page, cases, url, folder, browser })
+    await checkAccess({ page, cases, url })
   }
   assert.deepEqual(errors, [])
   console.log(

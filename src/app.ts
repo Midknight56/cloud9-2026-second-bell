@@ -1,4 +1,9 @@
 const root = document.querySelector<HTMLElement>('#app')!
+// This node stays mounted while the study rerenders.
+const updates = document.querySelector<HTMLElement>('#updates')!
+function announce(text: string) {
+  updates.textContent = text
+}
 const esc = (v: unknown) =>
   String(v).replace(
     /[&<>"']/g,
@@ -41,7 +46,7 @@ function notice() {
 }
 function method(text: string) {
   return (
-    '<details class="method"><summary>How to read this study</summary><p>' +
+    '<details class="method"><summary>How to read this study</summary><div class="manual"><p>' +
     text +
     '</p>' +
     (historyMode
@@ -51,16 +56,18 @@ function method(text: string) {
           .join('') +
         '</ul>'
       : '<p>Names and events in practice mode are invented. This exercise demonstrates the calculation. It does not describe a real match.</p>') +
-    '</details>'
+    '</div></details>'
   )
 }
 function showRecovery() {
+  announce('')
   cards = []
   historyMode = false
   report = {}
   chosen.clear()
   root.innerHTML =
     '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
+  el('#retry')?.focus()
   el('#retry')?.addEventListener('click', (event) => {
     event.stopPropagation()
     location.reload()
@@ -83,19 +90,82 @@ const count = (n: number) => Number.isSafeInteger(n) && n >= 0
 const counts = (values: Record<string, number>) =>
   !!values && typeof values === 'object' && !Array.isArray(values) && Object.values(values).every(count)
 
-// Reject a partial study before a later selection can leave stale, printable evidence.
-function hasCounts(d: Comparison) {
-  return (
-    !!d &&
-    [d.n, d.hit, d.pairs, d.eligible, d.raw, d.anchors, d.singletons].every(count) &&
-    d.n > 0 &&
-    d.hit <= d.n &&
-    [d.observed, d.mixed, d.difference].every(Number.isFinite) &&
-    [-1, 0, 1].includes(d.sign) && (d.difference === 0 || Math.sign(d.difference) === d.sign) &&
-    Array.isArray(d.games) &&
-    d.games.length > 0 &&
-    d.games.every((g) => g && [g.series, g.number, g.count, g.hit].every(count) && Number.isFinite(g.mixed))
-  )
+// Percentages are rounded independently. Preserve the exact sign even when the
+// displayed difference rounds to zero. A game contributes pairs / (count - 1).
+const rounded = (shown: number, exact: number) =>
+  Number.isFinite(shown) && Number.isInteger(shown * 10) && Math.abs(shown - exact) <= 0.050000001
+const gameId = (g: { series: number; number: number }) => g.series + '/' + g.number
+function hasCounts(d: Comparison, examples: Example[]) {
+  if (!d || ![d.n, d.hit, d.pairs, d.eligible, d.raw, d.anchors, d.singletons].every(count) ||
+      d.n < 2 || d.n !== examples.length || d.anchors !== d.n + d.singletons ||
+      d.anchors > d.eligible || d.raw < d.hit || d.raw - d.hit > d.singletons ||
+      !Array.isArray(d.games) || !d.games.length) return false
+  const groups = new Map<string, Example[]>()
+  for (const r of examples) {
+    const id = gameId(r)
+    if (!groups.has(id)) groups.set(id, [])
+    groups.get(id)!.push(r)
+  }
+  let hits = 0, pairs = 0, estimated = 0
+  let numerator = 0n, denominator = 1n
+  for (const g of d.games) {
+    if (!g || ![g.series, g.number, g.count, g.hit, g.pairs, g.rotation].every(count)) return false
+    const id = gameId(g)
+    const rows = groups.get(id)
+    if (!rows || rows.length !== g.count || g.count < 2 ||
+        rows.filter(r => r.hit).length !== g.hit ||
+        rows.filter(r => r.mixedHit).length !== g.rotation) return false
+    groups.delete(id)
+    const possible = g.count * (g.count - 1)
+    if (g.pairs < g.rotation || g.pairs > possible - (g.count - g.rotation) ||
+        !rounded(g.mixed, g.pairs * 100 / possible)) return false
+    const divisor = BigInt(g.count - 1)
+    numerator = numerator * divisor + BigInt(g.pairs) * denominator
+    denominator *= divisor
+    estimated += g.pairs / (g.count - 1)
+    hits += g.hit
+    pairs += possible
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i], next = rows[(i + 1) % rows.length]
+      if ((i > 0 && rows[i - 1].round >= r.round) || r.from !== next.round ||
+          r.mixed.length !== next.b.length || r.mixed.some((t, j) => t !== next.b[j])) return false
+    }
+  }
+  const diff = BigInt(hits) * denominator - numerator
+  return !groups.size && d.hit === hits && d.pairs === pairs &&
+    d.sign === (diff > 0n ? 1 : diff < 0n ? -1 : 0) &&
+    rounded(d.observed, hits * 100 / d.n) && rounded(d.mixed, estimated * 100 / d.n) &&
+    rounded(d.difference, (hits - estimated) * 100 / d.n)
+}
+
+function validOmissions(d: Comparison) {
+  const labels = Object.keys(d.removed)
+  if (!d.games.every(g => Object.hasOwn(d.removed, g.series)) ||
+      !labels.every((label, i) => +label === i + 1)) return false
+  let eligible = 0, anchors = 0, raw = 0
+  let complete = true
+  for (const label of labels) {
+    const remaining = d.examples.filter(r => r.series !== +label)
+    const sub = d.removed[label]
+    if (!remaining.length) {
+      if (sub !== null) return false
+      complete = false
+      continue
+    }
+    if (!sub || !hasCounts(sub, remaining) || !Array.isArray(sub.examples) || sub.examples.length ||
+        sub.eligible >= d.eligible || sub.anchors > d.anchors || sub.singletons > d.singletons ||
+        sub.raw > d.raw || d.anchors - sub.anchors > d.eligible - sub.eligible ||
+        d.raw - sub.raw > d.anchors - sub.anchors ||
+        !sub.games.every(g => d.games.some(original => gameId(g) === gameId(original) &&
+          g.pairs === original.pairs))) return false
+    eligible += d.eligible - sub.eligible
+    anchors += d.anchors - sub.anchors
+    raw += d.raw - sub.raw
+  }
+  if (complete && (eligible !== d.eligible || anchors !== d.anchors || raw !== d.raw)) return false
+  const consistent = new Set(d.games.map(g => g.series)).size >= 3 && d.n >= 20 &&
+    d.sign !== 0 && Object.values(d.removed).every(sub => sub?.sign === d.sign)
+  return d.consistent === consistent
 }
 
 function usableStudy(c: Card) {
@@ -111,16 +181,12 @@ function usableStudy(c: Card) {
   return ['1', '2', '3', '5'].every((key) => {
     const d = c.versions[key]
     if (
-      !hasCounts(d) ||
+      !d ||
       (d.consistent !== undefined && typeof d.consistent !== 'boolean') ||
       !d.removed || typeof d.removed !== 'object' || Array.isArray(d.removed) ||
       !Array.isArray(d.examples) || d.examples.length !== d.n
     ) return false
     return (
-      d.games.every((g) => Object.hasOwn(d.removed, g.series)) &&
-      Object.entries(d.removed).every(
-        ([series, v]) => /^[1-9][0-9]*$/.test(series) && (v === null || hasCounts(v)),
-      ) &&
       d.examples.every(
         (v) =>
           v &&
@@ -128,18 +194,19 @@ function usableStudy(c: Card) {
           typeof v.mixedHit === 'boolean' &&
           label(v.date) &&
           [v.series, v.number, v.round, v.at, v.from].every(count) &&
+          v.at < 10 && v.from !== v.round && (!v.hit || v.b.length > 0) && (!v.mixedHit || v.mixed.length > 0) &&
           Array.isArray(v.b) &&
-          v.b.every(count) &&
+          v.b.every((t) => count(t) && t < 15) &&
           Array.isArray(v.mixed) &&
-          v.mixed.every(count),
-      )
+          v.mixed.every((t) => count(t) && t < 15),
+      ) && hasCounts(d, d.examples) && validOmissions(d)
     )
   })
 }
 
 async function boot() {
   try {
-    const r = await fetch('/cases', { cache: 'no-store' })
+    const r = await fetch('/cases', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
     if (!r.ok) return showRecovery()
     const d = await r.json()
     if (d?.kind !== 'practice' && d?.kind !== 'historical') return showRecovery()
@@ -188,11 +255,13 @@ async function refreshPermission() {
     if (!r.ok || (await r.json()).kind !== 'historical') {
       cards = []
       historyMode = false
+      announce('')
       root.replaceChildren()
       location.reload()
     }
   } catch {
-    root.innerHTML = '<p>Offline. Reload to check study access.</p>'
+    announce('')
+    root.innerHTML = '<p role="alert">Offline. <a href="">Reload to check study access.</a></p>'
     cards = []
     historyMode = false
   } finally {
@@ -235,7 +304,7 @@ type Comparison = {
   singletons: number
   consistent?: boolean
   removed: Record<string, Comparison | null>
-  games: { series: number; number: number; count: number; hit: number; mixed: number }[]
+  games: { series: number; number: number; count: number; hit: number; mixed: number; pairs: number; rotation: number }[]
   examples: Example[]
 }
 type Card = {
@@ -259,6 +328,18 @@ let gap = '2',
   selected = 0,
   kind = 'All',
   chosen = new Set<number>()
+function mayDiscard(trigger: HTMLElement, previous?: string) {
+  if (!chosen.size || confirm('Discard the current review queue? Cancel to keep it and print first.')) return true
+  if (trigger instanceof HTMLSelectElement && previous !== undefined) trigger.value = previous
+  trigger.focus({ preventScroll: true })
+  return false
+}
+function showViewer() {
+  const viewer = el('.viewer')
+  if (!viewer) return
+  viewer.focus({ preventScroll: true })
+  viewer.scrollIntoView({ block: viewer.offsetHeight > innerHeight ? 'start' : 'center' })
+}
 function selectCase(next: number) {
   ix = next
   dropped = ''
@@ -295,8 +376,21 @@ function render() {
       t.circuit === c.circuit && t.versions[gap].hit > 0 && t.versions[gap].hit < t.versions[gap].n,
   )
   const queued = indexed.filter(({ i }) => chosen.has(i))
-  const strip = (label: string, times: number[], cls: string) =>
-    `<div class="strip ${cls}"><span>${label}</span><div class="ruler">${times.map((t) => `<b style="left:${(t * 100) / 15}%" title="Second ${t}"></b>`).join('')}${!times.length ? '<em>No matching use in first 15 seconds</em>' : ''}</div><strong>${times.length ? times.map((n) => n + 's').join(' · ') : '—'}</strong></div>`
+  const strip = (label: string, times: number[], cls: string) => {
+    // Multiple uses can occupy the same one-second band. Never hide their multiplicity.
+    const bands = new Map<number, number>()
+    for (const time of times) bands.set(time, (bands.get(time) ?? 0) + 1)
+    const marks = Array.from(bands, ([time, count]) =>
+      `<b style="left:${time * 100 / 15}%" title="${count} at second ${time}" aria-hidden="true">${count > 1 ? count : ''}</b>`,
+    ).join('')
+    const detail = times.map((t) => t + 's').join(' · ')
+    return `<div class="strip ${cls}"><span>${label}</span><div class="ruler">${marks || '<em>No matching use in first 15 seconds</em>'}</div><strong>${detail || '—'}</strong></div>`
+  }
+  const question = (r: Example) => r.hit
+    ? `What changed before ${word(c.b[1])} followed the opening?`
+    : r.b.length
+      ? `Why did ${word(c.b[1])} fall outside the chosen window?`
+      : `What happened instead of ${word(c.b[1])} in the first 15 seconds?`
   const title = `${esc(c.team)} · ${esc(c.map)} · ${esc(c.side)}`
   const roster = c.rosters === undefined
     ? 'Roster count unavailable'
@@ -312,9 +406,9 @@ function render() {
     notes.push(c.faced ? 'Faced Cloud9 in this archive' : 'Circuit comparison')
     if (c.example) notes.push('Contrast case')
   }
-  root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Second Bell</div>${notice()}<button id="reset">Reset study</button></header>
- <div class="toolbar">
- <label><small>Recorded setup</small><select id="study">${cards.map((t, i) => option(i, [t.circuit, t.team, t.map, t.side, t.patch, t.a[1], t.b[1]].join(' / '), ix)).join('')}</select></label>
+  root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Second Bell</div>${notice()}<button id="reset">Reset study</button><button id="toViewer" class="jump">Round viewer ↓</button></header>
+ <div class="toolbar" aria-label="Study setup" role="group">
+ <label><small>Recorded setup</small><select id="study" aria-describedby="selected-setup">${cards.map((t, i) => option(i, [t.circuit, t.team, t.map, t.side, t.patch, t.a[1], t.b[1]].join(' / '), ix)).join('')}</select></label>
  <label><small>Gap after first use</small><select id="gap">${[1, 2, 3, 5].map((n) => option(String(n), n + ' second' + (n > 1 ? 's' : ''), gap)).join('')}</select></label>
  <label><small>Remove a series</small><select id="drop">${option('', 'Keep all', dropped)}${Object.keys(
    base.removed,
@@ -325,8 +419,10 @@ function render() {
        : `<option disabled>Only series S${n}</option>`,
    )
    .join('')}</select></label></div>
+ <div id="selected-setup" class="setup-detail screen-only">${esc([c.circuit, c.team, c.map, c.side, c.patch, c.a[1], c.b[1]].join(' / '))}</div>
  <div class="lead"><div><div class="eyebrow">${esc(context.join(' / '))}</div>
  <h1>${title}</h1><p>Does <b>${word(c.b[1])}</b> follow <b>${word(c.a[1])}</b> within ${gap}s more often than the clock alone suggests?</p>${notes.length ? `<small>${esc(notes.join(' · '))}</small>` : ''}</div>
+ <div class="editor-art screen-only" aria-hidden="true"></div>
  <div class="score"><small>Actual minus mixed</small><strong>${gapLabel('pp')}</strong>${direction}</div></div>
  <div class="layout"><div class="panel"><section class="compare">
  ${[
@@ -339,40 +435,44 @@ function render() {
    )
    .join('')}
  <p class="muted">${!dropped && data.consistent ? 'Direction held after excluding each series.' : 'Descriptive only. Limited or variable evidence.'} Mixed pairs use the same game and side, pairing the first use with a different round’s timeline. No claim about intent.</p></section>
- <section class="viewer">
+ <section class="viewer" tabindex="-1" aria-label="Selected round">
  <div class="row"><div><span class="eyebrow">Round viewer</span><h2>${ex ? identity(ex) : 'No matching rounds'}</h2></div><button class="push" id="shuffle" aria-pressed="${shuffled}">${shuffled ? 'Restore real timing' : 'Shuffle rounds'}</button></div>
  ${
    ex
      ? `<p class="muted">${esc(ex.date)} · ${shuffled ? 'Second timeline borrowed from R' + ex.from : 'Both timelines from the same round'}</p>
- <div class="timing"><div class="scale">${[0, 3, 6, 9, 12, 15].map((x) => `<span>${x}s</span>`).join('')}</div>
+ <div class="timing"><div class="scale">${[0, 3, 6, 9, 12, 15].map((x) => `<span style="left:${x * 100 / 15}%">${x}s</span>`).join('')}</div>
  ${strip(word(c.a[0]), [ex.at], 'a') + strip(word(c.b[0]), shuffled ? ex.mixed : ex.b, 'b')}</div>
  <div class="row"><b class="status">${(shuffled ? ex.mixedHit : ex.hit) ? 'Followed within ' + gap + 's' : 'No follow-up within ' + gap + 's'}</b>
  <button class="primary push" id="add" ${shuffled ? 'disabled' : ''}>${chosen.has(selected) ? 'Remove from queue' : 'Add to queue'}</button></div>
- <p class="muted">One-second bands from the end of freeze time. Scored at full precision. ${shuffled ? 'This rotation is illustrative. The rate above uses every other round.' : ''}</p>`
+ <p class="muted">One-second bands from the end of freeze time. Scored at full precision. ${shuffled ? '<b>Queue locked.</b> Restore real timing to add a round. This preview borrows one strip. The mixed rate uses every eligible pairing.' : ''}</p>`
      : ''
  }
  </section>
  <details class="evidence"><summary>Coverage and per-game evidence</summary>
- <p>${data.eligible} rounds with both characters. ${data.eligible - data.anchors} without the first use in the first 10 seconds. ${data.singletons} isolated anchors excluded. Raw rate ${data.raw}/${data.anchors}.</p>
+ <p>${data.eligible} rounds with both characters. ${data.eligible - data.anchors} without the first use in the first 10 seconds. ${data.singletons} isolated anchors excluded. Raw rate ${data.raw}/${data.anchors}. Only rounds with an early first use can start a comparison.</p>
  <table><thead><tr><th>Series / game</th><th>Actual</th><th>Mixed</th></tr></thead><tbody>${data.games.map((k) => `<tr><td>S${k.series} / G${k.number}</td><td>${k.hit}/${k.count}</td><td>${k.mixed}%</td></tr>`).join('')}</tbody></table></details>
  </div>
  <aside class="panel list"><div class="row"><h2>Round index</h2><small class="push">${list.length} rounds</small></div>
  <div class="filters">${['All', 'Followed', 'Exceptions'].map((k, i) => `<button id="filter${i}" data-filter="${k}" ${(i === 1 && !data.hit) || (i === 2 && data.hit === data.n) ? 'disabled' : ''} aria-pressed="${kind === k}">${k}</button>`).join('')}</div>
+ ${!data.hit || data.hit === data.n ? `<small>${!data.hit ? 'No follow-up fits this gap.' : 'Every comparable round has a follow-up.'} Try another gap or study to see both outcomes.</small>` : ''}
  <div class="rounds">${list.map(({ r, i }) => `<button class="tab" id="r${i}" data-round="${i}" aria-pressed="${i === selected}"><span>${chosen.has(i) ? '✓ ' : ''}${identity(r)}</span><span>${r.hit ? 'Followed' : 'Exception'}</span></button>`).join('') || '<p>No rounds in this group.</p>'}</div>
  ${(data.hit === 0 || data.hit === data.n) && other >= 0 ? '<button id="contrast">Open a case with both outcomes</button>' : ''}
  </aside></div>
  <section class="queue"><div class="row"><h2>Review queue · ${queued.length} of ${data.n}</h2><button id="print" class="push" ${queued.length ? '' : 'disabled'}>Print review sheet</button></div>
  <p>On ${esc(c.map)}, what changes just before ${word(c.a[1])} in rounds with and without the follow-up?</p>
- ${queued.map(({ r, i }) => `<div class="row item"><b>${identity(r)}</b> ${esc(r.date)} · ${word(c.a[0])} ${r.at}s · ${word(c.b[0])} ${r.b.map((k) => k + 's').join(', ') || 'absent'} · ${r.hit ? 'followed' : 'exception'}<button class="push" data-remove="${i}">Remove</button></div>`).join('') || '<small>Choose actual rounds above. Try one of each type.</small>'}
+ ${queued.map(({ r, i }) => `<div class="row item" data-item="${i}"><b>${identity(r)}</b> ${esc(r.date)} · ${word(c.a[0])} ${r.at}s · ${word(c.b[0])} ${r.b.map((k) => k + 's').join(', ') || 'absent'} · ${r.hit ? 'followed' : 'exception'}<button class="push" data-remove="${i}" aria-label="Remove ${identity(r)}">Remove</button><span class="review-prompt">${question(r)}</span></div>`).join('') || '<small>Choose actual rounds above. Try one of each type.</small>'}
+ <small class="screen-only">The queue is local to this page. Print before reloading.</small>
  <div class="print-only proof"><h3>What to check on film</h3>
- <p><b>${data.hit} of ${data.n} comparable rounds (${data.observed}%)</b> had ${word(c.b[1])} after ${word(c.a[1])} within ${gap}s. The first use must start before 10s. Simultaneous uses do not count.</p>
- <p>The mixed rate was <b>${data.mixed}%</b> across ${data.pairs} different-round pairings, weighted equally per starting round. The gap was ${gapLabel('percentage points')}. Rates and differences round separately. Timing alone does not prove intent.</p>
+ <p><b>${data.hit} of ${data.n} comparable rounds (${data.observed}%)</b> had ${word(c.b[1])} after ${word(c.a[1])} within ${gap}s. The first use must start before 10s. Simultaneous uses do not count. Of ${data.eligible} eligible rounds, ${data.eligible - data.anchors} lack an early first use. ${data.singletons} isolated starts were excluded.</p>
+ <p>The control keeps the same game and side, pairing each first use with every other eligible round’s second timeline, including absences. The mixed rate was <b>${data.mixed}%</b> across ${data.pairs} different-round pairings, weighted equally per starting round. The gap was ${gapLabel('percentage points')}. Rates and differences round separately. Timing alone does not prove intent.</p>
  <p>${dropped ? 'Series S' + esc(dropped) + ' removed. ' : ''}S = series in this study, G = game, R = round. Times count from freeze end and round down to the start of each one-second band. The test uses full precision. Absent means no use in the first 15 seconds.</p>
  <h3>Review notes</h3><div class="ruled"></div></div></section>
  ${method('The first use in [0, 10) seconds is the anchor. Any strictly later matching teammate use within the chosen gap counts once. For each anchor, the mixed rate checks every other anchor round in the same game on the same side, then averages equally over anchors. pp means percentage points. Within each circuit, cases are chosen by usable anchor count. Opponents that faced Cloud9 in the archive appear first. Rates and differences round separately. The separately labeled contrast case illustrates hits and misses.')}`
 }
 onStudy('change', (e) => {
   const t = e.target as HTMLSelectElement
+  const previous = t.id === 'study' ? String(ix) : t.id === 'gap' ? gap : dropped
+  if (t.value === previous || !mayDiscard(t, previous)) return
   if (t.id === 'study') selectCase(+t.value)
   if (t.id === 'gap') {
     gap = t.value
@@ -389,6 +489,7 @@ onStudy('change', (e) => {
     shuffled = false
   }
   redraw(t)
+  announce(`Study updated. ${el('.score')?.innerText}. Queue empty.`)
 })
 onStudy('click', (e) => {
   const t = (e.target as HTMLElement).closest('button')
@@ -398,6 +499,11 @@ onStudy('click', (e) => {
     window.print()
     return
   }
+  if (t.id === 'toViewer') {
+    showViewer()
+    return
+  }
+  if ((t.id === 'reset' || t.id === 'contrast') && !mayDiscard(t)) return
   if (t.id === 'reset') {
     gap = '2'
     selectCase(0)
@@ -431,6 +537,19 @@ onStudy('click', (e) => {
   if (d.remove !== undefined) chosen.delete(+d.remove)
   const pos = el('.rounds')?.scrollTop || 0
   redraw(t)
+  if (t.id === 'shuffle') {
+    el('.strip.b')?.classList.add('exchanged')
+    announce(`${el('.viewer .muted')?.textContent}. ${el('.status')?.textContent}. ${shuffled ? 'Queue locked until real timing is restored.' : 'Queue unlocked.'}`)
+  } else if (t.id === 'add' || removalIndex >= 0) {
+    const added = t.id === 'add' && chosen.has(selected)
+    if (added) el(`[data-item="${selected}"]`)?.classList.add('added')
+    announce(`${added ? 'Added to' : 'Removed from'} review queue. ${chosen.size} selected.`)
+  } else if (d.filter || d.round !== undefined) {
+    announce(`${el('.viewer h2')?.innerText}. ${el('.status')?.innerText ?? 'No matching rounds.'}`)
+  } else if (t.id === 'reset' || t.id === 'contrast') {
+    if (t.id === 'contrast') showViewer()
+    announce(`${el('h1')?.innerText}. Queue empty.`)
+  }
   if (removalIndex >= 0) {
     const remaining = root.querySelectorAll<HTMLButtonElement>('[data-remove]')
     const next = remaining[Math.min(removalIndex, remaining.length - 1)] ?? el('.queue h2')
@@ -440,15 +559,7 @@ onStudy('click', (e) => {
     }
   }
   if (d.round !== undefined || t.id === 'add' || t.id === 'shuffle') el('.rounds')!.scrollTop = pos
-  if (d.round !== undefined && matchMedia('(max-width: 925px)').matches) {
-    const viewer = el('.viewer')
-    if (viewer) {
-      viewer.tabIndex = -1
-      viewer.setAttribute('aria-label', 'Selected round')
-      viewer.focus({ preventScroll: true })
-      viewer.scrollIntoView({ block: viewer.offsetHeight > innerHeight ? 'start' : 'center' })
-    }
-  }
+  if (d.round !== undefined && matchMedia('(max-width: 925px)').matches) showViewer()
 })
 
 void boot()

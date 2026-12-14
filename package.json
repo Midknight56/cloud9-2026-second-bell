@@ -1,6 +1,6 @@
 {
   "name": "second-bell",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "test": "npm run build && python -m unittest discover -s tests",
     "start": "python serve.py",
     "test:browser": "node tests/flows.mjs",
+    "test:package": "python tests/check_archive.py",
     "demo": "npm run build && python package_demo.py"
   },
   "devDependencies": {

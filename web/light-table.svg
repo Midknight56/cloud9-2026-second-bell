@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 832" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="grain" width="13" height="13" patternUnits="userSpaceOnUse">
+      <path d="m0 13 13-13" stroke="#345665" stroke-width="5"/>
+    </pattern>
+    <g id="wheel" stroke="#061823" stroke-width="9">
+      <path d="M-67-19v48q67 51 134 0v-48" fill="#4a6b7d"/>
+      <ellipse cy="-19" rx="67" ry="26" fill="#ddede7"/>
+      <ellipse cy="-18" rx="25" ry="9" fill="#0c1824"/>
+      <path d="M-39 10v22M-27 13v22" stroke="#90b6c4" stroke-width="5"/>
+    </g>
+  </defs>
+  <g stroke="#081922" stroke-width="13">
+    <path d="m70 594 645-273 433 105-6 103-615 289L65 689Z" fill="#285263"/>
+    <path d="m527 735 620-295-5 89-615 289Z" fill="url(#grain)"/>
+    <path d="m67 587 622-282 460 115-620 300Z" fill="#93bacc"/>
+    <path d="m113 582 584-254 396 100-575 264Z" fill="#112b37"/>
+    <path d="m21 608 795-363 189 48L223 662Z" fill="#64e5e3"/>
+    <path d="m38 617 802-364m-648 399 786-366" stroke="#092d38" stroke-width="14" stroke-dasharray="22 14"/>
+    <path d="m71 642 148 41 7-22L22 607Z" fill="#208284"/>
+    <path d="m867 351 164 38c-52-139 56-183 165-207l-152-87C909 84 820 187 867 351Z" fill="#bf6f37"/>
+    <path d="M324 667c254-149-1-477 379-526 146-19 262-10 342-47l150 88c-181 59-465-31-482 148-14 139 49 255-188 390Z" fill="#ffc480"/>
+    <path d="M360 664c208-138-3-463 346-501 144-15 275-4 362-58M489 707C713 558 637 484 680 313c51-202 312-95 481-147" stroke="#472d24" stroke-width="18" stroke-dasharray="28 20"/>
+    <path d="m340 667 175 47" stroke="#ffe3b5" stroke-width="10"/>
+  </g>
+  <use href="#wheel" x="197" y="481"/>
+  <use href="#wheel" x="695" y="235"/>
+  <use href="#wheel" x="1020" y="432"/>
+  <use href="#wheel" x="779" y="559"/>
+</svg>

@@ -122,6 +122,8 @@ def run():
         raise SystemExit("Compile the app first with npm run build.")
 
     class Handler(SimpleHTTPRequestHandler):
+        extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".svg": "image/svg+xml"}
+
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(WEB), **kw)
 
@@ -163,7 +165,14 @@ def run():
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
-            elif path in ("/", "/index.html", "/app.js", "/style.css", "/mark.svg"):
+            elif path in (
+                "/",
+                "/index.html",
+                "/app.js",
+                "/style.css",
+                "/light-table.svg",
+                "/mark.svg",
+            ):
                 super().do_GET()
             else:
                 self.send_error(404)

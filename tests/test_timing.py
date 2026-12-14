@@ -59,7 +59,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(pos(event)[1], "out of bounds")
 
 
-from analysis.timing import contrast, follows
+from analysis.timing import case, contrast, follows
 
 
 def example(a, b, g="one"):
@@ -142,3 +142,34 @@ class Timing(unittest.TestCase):
                 self.assertAlmostEqual(
                     c["mixed"], pairs * 100 / (n * (n - 1)), delta=0.051
                 )
+
+    def test_rotation_and_first_use_boundary(self):
+        for n in (2, 3, 4, 5):
+            other = [[i * 1000, i * 1000] if i else [] for i in range(n)]
+            examples = contrast(example([0] * n, other), 2000)["examples"]
+            self.assertEqual([x["from"] for x in examples], [*range(1, n), 0])
+            self.assertEqual(examples[-1]["mixed"], [])
+            self.assertEqual(examples[0]["mixed"], [1, 1])
+        a, b = ("Kite", "pulse"), ("Iris", "cloud")
+        rows = [
+            dict(sid="1", gid="1", teamName="A", round=i, number=1,
+                 event="Demo", date="2026-01-01", timeline={a: [t], b: [t+2000]})
+            for i, t in enumerate((0, 9999, 10000))
+        ]
+        result = case(("GC", "A", "Demo", "attacker", "1", a, b), rows)["versions"]["2"]
+        self.assertEqual((result["eligible"], result["hit"], result["n"]), (3, 2, 2))
+        self.assertEqual(result["pairs"], 2)
+        self.assertFalse(result["consistent"])
+
+    def test_default_pair_and_series_exclusion(self):
+        studies = sample_cases()
+        full = studies[0]["versions"]["2"]
+        self.assertEqual((full["n"], full["pairs"], full["hit"]), (27, 216, 19))
+        self.assertTrue(full["consistent"])
+        self.assertEqual((full["mixed"], full["difference"]), (15.7, 54.6))
+        self.assertTrue(full["examples"][1]["hit"])
+        self.assertFalse(full["examples"][5]["hit"])
+        reduced = full["removed"]["2"]
+        self.assertEqual((reduced["n"], reduced["pairs"], reduced["hit"]), (18, 144, 12))
+        self.assertEqual(studies[1]["versions"]["2"]["difference"], 0)
+        self.assertFalse(studies[3]["versions"]["2"]["consistent"])

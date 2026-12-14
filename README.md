@@ -14,9 +14,9 @@
 
 Before scheduling a film review, check whether a second opening ability follows a teammate’s cue more often than it would on the same round clock. Pick a follow-up and a counterexample, then print their clocks and round references together.
 
-For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/handout.pdf).
+For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [0.2.0 checks](docs/RELEASE-0.2.0.md) and [print example](docs/evidence/0.2.0/handout.pdf).
 
-![Second Bell practice study](docs/evidence/desktop.png)
+![Second Bell practice study](docs/evidence/0.2.0/desktop.png)
 
 ## One minute with the coach
 
@@ -26,10 +26,10 @@ On Windows with Python 3.12 installed, double-click **run.cmd** or run the comma
 python serve.py
 ```
 
-1. Start with Northwind on Estuary. The invented two-second example has 19 follow-ups in 27 comparable rounds. The mixed rate is 15.7% across 216 pairings.
+1. Start with Northwind on Estuary. The invented two-second example has 19 follow-ups in 27 comparable rounds. The mixed rate is 15.7% across 216 pairings. The difference is +54.6 percentage points before rounding the rates for display.
 2. Click **Shuffle rounds**. The second strip borrows a different timeline. Click **Restore real timing**. Only actual rounds can be queued.
 3. Select S1 · G1 · R2 and **Add to queue**. Choose **Exceptions**, then S1 · G1 · R6. Add the second round and **Print review sheet**.
-4. Open Juniper on Atrium for the counterexample. Both rates reach 100%. The shared clock explains that result. **Reset study** restores the first case.
+4. Switch to Juniper on Atrium. Cancel once to keep your queue, then confirm to clear it. Both rates reach 100%. The shared clock explains that result. **Reset study** restores the first case.
 
 ## How it works
 
@@ -60,7 +60,10 @@ npx.cmd playwright install chromium
 npm.cmd test
 npm.cmd run test:browser
 npm.cmd run demo
+npm.cmd run test:package
 ```
+
+The package check rebuilds `dist/second-bell-0.2.0-practice.zip`, checks its contents and opens every invented case from an extracted copy on loopback. Stop any other server on port 9281 before the check.
 
 The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9281 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9281/). It has no private mode. Do not serve the project or data directory with a general web server.
 
