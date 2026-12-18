@@ -18,7 +18,9 @@ import {
 } from './model.js'
 import { parseHash, visibleTells, writeHash } from './state.js'
 import type { QueueItem, State } from './state.js'
+import { queueFromJson } from './queue-parts.js'
 import { renderDetail } from './view-detail.js'
+import { renderMethod, renderQueue, renderSheet } from './view-queue.js'
 
 const root = document.querySelector<HTMLElement>('#app')!
 const updates = document.querySelector<HTMLElement>('#updates')!
@@ -46,6 +48,15 @@ function selectedTeam(data: Data, current: State['team'], fallback: Group): Stat
 
 function firstIndex(group: Group | undefined, current: State): number | null {
   return group && visibleTells(group, current).length ? 0 : null
+}
+
+function storedQueue(): State['queue'] {
+  try {
+    return Object.fromEntries(queueFromJson(sessionStorage.getItem('second-bell-queue') ?? '[]')
+      .map((item) => [item.key, item]))
+  } catch {
+    return {}
+  }
 }
 
 function mapForTeam(data: Data, team: State['team']): string | null {
@@ -83,7 +94,7 @@ function initialState(data: Data): State {
     minGrade: hasHash ? parsed.minGrade : 'likely',
     kind: hasHash ? parsed.kind : 'all',
     selected: null,
-    queue: {},
+    queue: storedQueue(),
   }
   const group = groupFor(data, team!.team, team!.circuit, map)
   const list = group ? visibleTells(group, next) : []
@@ -195,7 +206,10 @@ function render(): void {
   <div class="work-area">
     ${listMarkup(group)}
     <div id="detail">${renderDetail(state, data)}</div>
-  </div>`
+    ${renderQueue(state, data)}
+  </div>
+  ${renderMethod(data)}
+  ${renderSheet(state, data)}`
 }
 
 function announce(): void {
@@ -235,10 +249,12 @@ root.addEventListener('change', (event) => {
     if (control.checked) queue[key] = queueItem(group, tell, row)
     else delete queue[key]
     state = { ...state, queue }
+    persistQueue()
+    refreshQueueViews()
     updateQueueCheckboxes()
     updates.textContent = control.checked
-      ? 'Added 1 rounds to the review queue'
-      : 'Removed 1 round from the review queue'
+      ? `Added round ${row.round} to the review queue`
+      : `Removed round ${row.round}`
   } else if (control.id === 'team') {
     let selected: [string, string]
     try {
@@ -290,6 +306,21 @@ function queueItem(group: Group, tell: Tell, row: Row): QueueItem {
   }
 }
 
+function persistQueue(): void {
+  try {
+    sessionStorage.setItem('second-bell-queue', JSON.stringify(Object.values(state.queue)))
+  } catch {
+    // Storage can be blocked by the browser.
+  }
+}
+
+function refreshQueueViews(): void {
+  const queue = root.querySelector<HTMLElement>('#queue')
+  const sheet = root.querySelector<HTMLElement>('#sheet')
+  if (queue) queue.outerHTML = renderQueue(state, data)
+  if (sheet) sheet.outerHTML = renderSheet(state, data)
+}
+
 function updateQueueCheckboxes(): void {
   root.querySelectorAll<HTMLInputElement>('input[data-queue]').forEach((input) => {
     input.checked = Boolean(state.queue[input.dataset.queue ?? ''])
@@ -308,14 +339,50 @@ function addRowsToQueue(rows: Row[]): void {
     queue[item.key] = item
   }
   state = { ...state, queue }
+  persistQueue()
+  refreshQueueViews()
   updateQueueCheckboxes()
-  updates.textContent = `Added ${added} rounds to the review queue`
+  updates.textContent = `Added ${added} ${added === 1 ? 'round' : 'rounds'} to the review queue`
+}
+
+function removeQueuedItem(button: HTMLButtonElement): void {
+  const key = button.dataset.unqueue
+  const item = key !== undefined && Object.hasOwn(state.queue, key) ? state.queue[key] : undefined
+  if (key === undefined || !item) return
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-unqueue]')]
+  const index = buttons.indexOf(button)
+  const queue = { ...state.queue }
+  delete queue[key]
+  state = { ...state, queue }
+  persistQueue()
+  refreshQueueViews()
+  updateQueueCheckboxes()
+  updates.textContent = `Removed round ${item.round}`
+  const nextButtons = root.querySelectorAll<HTMLButtonElement>('button[data-unqueue]')
+  const next = nextButtons[Math.min(index, nextButtons.length - 1)]
+  const focusTarget = next ?? root.querySelector<HTMLElement>('#queue-heading')
+  focusTarget?.focus({ preventScroll: true })
+}
+
+function clearQueue(): void {
+  state = { ...state, queue: {} }
+  persistQueue()
+  refreshQueueViews()
+  updateQueueCheckboxes()
+  updates.textContent = 'Queue cleared'
+  root.querySelector<HTMLElement>('#queue-heading')?.focus({ preventScroll: true })
 }
 
 root.addEventListener('click', (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button')
   if (!button) return
-  if (button.id === 'queue-misses' || button.id === 'queue-all') {
+  if (button.dataset.unqueue !== undefined) {
+    removeQueuedItem(button)
+  } else if (button.id === 'clear-queue') {
+    clearQueue()
+  } else if (button.id === 'print-sheet') {
+    window.print()
+  } else if (button.id === 'queue-misses' || button.id === 'queue-all') {
     const tell = selectedTell()
     if (!tell) return
     const { hits, misses } = rowsByHit(tell)
