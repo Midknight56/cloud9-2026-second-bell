@@ -1,0 +1,289 @@
+{
+ "repo": "second-bell",
+ "checked": [
+  {
+   "sid": "2748746",
+   "teams": "NRG vs Cloud9",
+   "date": "2025-01-18",
+   "vlr": "https://www.vlr.gg/427993",
+   "games": [
+    {
+     "game": 1,
+     "map": "fracture",
+     "rounds": 24,
+     "winner": 24,
+     "side": 24,
+     "type": 24,
+     "plant": 24
+    },
+    {
+     "game": 2,
+     "map": "lotus",
+     "rounds": 23,
+     "winner": 23,
+     "side": 23,
+     "type": 23,
+     "plant": 23
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2748750",
+   "teams": "Cloud9 vs G2 Esports",
+   "date": "2025-01-20",
+   "vlr": "https://www.vlr.gg/427997",
+   "games": [
+    {
+     "game": 1,
+     "map": "lotus",
+     "rounds": 19,
+     "winner": 19,
+     "side": 19,
+     "type": 19,
+     "plant": 19
+    },
+    {
+     "game": 2,
+     "map": "abyss",
+     "rounds": 21,
+     "winner": 21,
+     "side": 21,
+     "type": 21,
+     "plant": 21
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2775970",
+   "teams": "Cloud9 vs MIBR",
+   "date": "2025-04-07",
+   "vlr": "https://www.vlr.gg/459534",
+   "games": [
+    {
+     "game": 1,
+     "map": "pearl",
+     "rounds": 22,
+     "winner": 22,
+     "side": 22,
+     "type": 22,
+     "plant": 22
+    },
+    {
+     "game": 2,
+     "map": "lotus",
+     "rounds": 24,
+     "winner": 24,
+     "side": 24,
+     "type": 24,
+     "plant": 24
+    },
+    {
+     "game": 3,
+     "map": "haven",
+     "rounds": 24,
+     "winner": 24,
+     "side": 24,
+     "type": 24,
+     "plant": 24
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2819676",
+   "teams": "Cloud9 vs FURIA",
+   "date": "2025-07-18",
+   "vlr": "https://www.vlr.gg/509801",
+   "games": [
+    {
+     "game": 1,
+     "map": "haven",
+     "rounds": 17,
+     "winner": 17,
+     "side": 17,
+     "type": 14,
+     "plant": 15
+    },
+    {
+     "game": 2,
+     "map": "bind",
+     "rounds": 17,
+     "winner": 17,
+     "side": 17,
+     "type": 17,
+     "plant": 17
+    }
+   ],
+   "mismatches": [
+    "game 1 round 1: winner True side True type True plant False (ours timeExpired furia, vlr timeExpired furia)",
+    "game 1 round 14: winner True side True type False plant True (ours bombDefused cloud9, vlr opponentEliminated cloud9)",
+    "game 1 round 15: winner True side True type False plant False (ours opponentEliminated cloud9, vlr bombDefused cloud9)",
+    "game 1 round 16: winner True side True type False plant True (ours bombDefused cloud9, vlr opponentEliminated cloud9)",
+    "game 1 round 19: no fact or no vlr round"
+   ]
+  },
+  {
+   "sid": "2819686",
+   "teams": "Cloud9 vs Evil Geniuses (1)",
+   "date": "2025-07-27",
+   "vlr": "https://www.vlr.gg/509811",
+   "games": [
+    {
+     "game": 1,
+     "map": "lotus",
+     "rounds": 20,
+     "winner": 20,
+     "side": 20,
+     "type": 20,
+     "plant": 20
+    },
+    {
+     "game": 2,
+     "map": "haven",
+     "rounds": 23,
+     "winner": 23,
+     "side": 23,
+     "type": 23,
+     "plant": 23
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2819694",
+   "teams": "Cloud9 vs 2GAME eSports",
+   "date": "2025-08-08",
+   "vlr": "https://www.vlr.gg/509819",
+   "games": [
+    {
+     "game": 1,
+     "map": "bind",
+     "rounds": 14,
+     "winner": 14,
+     "side": 14,
+     "type": 14,
+     "plant": 14
+    },
+    {
+     "game": 2,
+     "map": "lotus",
+     "rounds": 19,
+     "winner": 19,
+     "side": 19,
+     "type": 19,
+     "plant": 19
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2819704",
+   "teams": "G2 Esports vs Cloud9",
+   "date": "2025-08-17",
+   "vlr": "https://www.vlr.gg/509830",
+   "games": [
+    {
+     "game": 1,
+     "map": "ascent",
+     "rounds": 21,
+     "winner": 21,
+     "side": 21,
+     "type": 21,
+     "plant": 21
+    },
+    {
+     "game": 2,
+     "map": "lotus",
+     "rounds": 22,
+     "winner": 22,
+     "side": 22,
+     "type": 22,
+     "plant": 22
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2843066",
+   "teams": "Cloud9 vs 100 Thieves",
+   "date": "2025-08-25",
+   "vlr": "https://www.vlr.gg/530909",
+   "games": [
+    {
+     "game": 1,
+     "map": "haven",
+     "rounds": 22,
+     "winner": 22,
+     "side": 22,
+     "type": 22,
+     "plant": 22
+    },
+    {
+     "game": 2,
+     "map": "icebox",
+     "rounds": 24,
+     "winner": 24,
+     "side": 24,
+     "type": 24,
+     "plant": 24
+    }
+   ],
+   "mismatches": []
+  },
+  {
+   "sid": "2843069",
+   "teams": "Cloud9 vs NRG",
+   "date": "2025-08-30",
+   "vlr": "https://www.vlr.gg/530911",
+   "games": [
+    {
+     "game": 1,
+     "map": "haven",
+     "rounds": 23,
+     "winner": 23,
+     "side": 23,
+     "type": 23,
+     "plant": 23
+    },
+    {
+     "game": 2,
+     "map": "corrode",
+     "rounds": 15,
+     "winner": 15,
+     "side": 15,
+     "type": 15,
+     "plant": 15
+    },
+    {
+     "game": 3,
+     "map": "lotus",
+     "rounds": 23,
+     "winner": 23,
+     "side": 23,
+     "type": 23,
+     "plant": 23
+    }
+   ],
+   "mismatches": [],
+   "orderNotes": [
+    "our game 1 (haven) is vlr game 3",
+    "our game 2 (corrode) is vlr game 1",
+    "our game 3 (lotus) is vlr game 2"
+   ]
+  }
+ ],
+ "totals": {
+  "series": 9,
+  "games": 20,
+  "rounds": 417,
+  "round_winner_match": 417,
+  "side_match": 417,
+  "type_match": 414,
+  "plant_consistent": 415,
+  "maps_match": 20,
+  "agents_match": 20,
+  "agents_checked": 20
+ }
+}
