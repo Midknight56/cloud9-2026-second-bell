@@ -42,7 +42,7 @@ await beat('Usually Teevee picks A in 51 percent of rounds. With this signal it 
 await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await show(film, '#strips', 1200); await moveTo(film, '.strip-fig >> nth=0', 1000, 0, 40) })
 await beat('Each line on the strip is an ability use. The bright one is <b>Neon\'s Fast Lane</b>.', async () => { await moveTo(film, '.strip-legend li.signal >> nth=0', 1100) })
 await beat('The map shows every plant on Lotus, coloured by site. A is on the right.', async () => { await show(film, 'section#map', 1200, 90); await moveTo(film, '.map-site-label >> nth=0', 1200) })
-await beat('Every dot is a real plant, from 277 series of pro play on this map and others.', async () => { await moveTo(film, 'section#map svg', 1200, 80, 40) })
+await beat('Every dot is a real plant by any team on this map, from 277 series of pro play.', async () => { await moveTo(film, 'section#map svg', 1200, 80, 40) })
 await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1200 }) })
 await beat('The coach prints one sheet, with a question for each round.', async () => {
   await show(film, '#queue', 1000, 100); await sleep(1.2)
@@ -50,19 +50,18 @@ await beat('The coach prints one sheet, with a question for each round.', async 
   await page.emulateMedia({ media: 'screen' }); await top(film, 800)
 }, 7.5)
 await beat('Now our own team. Press <b>Our tells: Cloud9</b> to see what an opponent could read.', async () => { await top(film, 600); await click(film, '#self-0', { ms: 1200 }); await show(film, '#tells', 1000, 40) })
-await beat('Cloud9 has tells too. The strongest here: Omen\'s Dark Cover from C Lobby, <b>10 times in 12</b>.', async () => { await moveTo(film, '.tell-list li:first-child .tell', 1100, 0, 30) })
+await beat('Cloud9 has tells too. A strong one: Omen\'s Dark Cover from C Lobby, <b>10 times in 12</b>.', async () => { await moveTo(film, '.tell-list li:first-child .tell', 1100, 0, 30) })
 await beat('Filter by <b>when</b> a signal happens, or where the cast starts.', async () => { await click(film, '#kind label:has(#kind-when)', { ms: 1000 }) })
-await beat('Strong and up keeps only tells that hold when any one series is removed.', async () => { await click(film, '#grade label:has(#grade-proven)', { ms: 1000 }) })
-await beat('Is it real? We shuffle the plant sites 200 times. <b>30 tells</b> are this strong. Chance gives less than one.', async () => {
+await beat('Is it real? We shuffle the plant sites 200 times. Time tells this strong: <b>4</b> in the data, about half of one by chance.', async () => {
   await show(film, 'details.method', 900, 80); await click(film, 'details.method summary', { ms: 900 }); await sleep(0.6); await show(film, 'details.method table', 1000, 160)
 })
 await beat('We checked <b>417 rounds</b> against public match pages. Every winner and side matched. Three round endings differ, and are listed.', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=24&what=' + encodeURIComponent('public match pages, written by others')))
   await sleep(0.5)
 })
-await beat('<b>Junie</b>, JetBrains\' coding agent, wrote each piece from a task file, test first.', async () => {
+await beat('<b>Junie</b>, JetBrains\' coding agent, wrote the pieces from task files. The log marks fixes done by hand.', async () => {
   await page.goto(viewer('docs/tasks/03-tells.md', '&from=1&to=22&what=' + encodeURIComponent('one task file')))
-}, 5.2)
+}, 7.4)
 await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} reviews.`, async () => {
   await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=26&what=' + encodeURIComponent('the tool log')))
 }, 4.8)
