@@ -16,7 +16,8 @@ __pycache__/
 .idea/httpRequests/
 .idea/usage.statistics.xml
 .air/
-.junie/
+.junie/*
+!.junie/guidelines.md
 private/
 test-results/
 playwright-report/

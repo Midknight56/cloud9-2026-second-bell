@@ -13,7 +13,17 @@ import {
   type Tell,
 } from './model.js'
 import { visibleTells, type State } from './state.js'
-import { nearestSite, plantColour, siteBars, stripMarkers, zoneRect, type SiteCentre } from './detail-parts.js'
+import {
+  legendItems,
+  nearestSite,
+  placeLabels,
+  plantColour,
+  siteBars,
+  stripMarkers,
+  zoneRect,
+  type MapPoint,
+  type SiteCentre,
+} from './detail-parts.js'
 
 const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
@@ -46,8 +56,9 @@ function siteSplit(group: Group, tell: Tell): string {
 }
 
 function strip(example: Example, tell: Tell, held: boolean): string {
-  const markers = stripMarkers(example, tell).map((marker) => `<span class="use${marker.signal ? ' signal' : ''}${marker.left > 62 ? ' end' : marker.left < 14 ? ' begin' : ''}" style="left:${marker.left}%;--label-row:${marker.row}" aria-label="${esc(marker.label)} at ${marker.left}%">
-      <span class="use-label">${esc(marker.label)}</span><i aria-hidden="true"></i></span>`).join('')
+  const markers = stripMarkers(example, tell).map((marker) => `<span class="use${marker.signal ? ' signal' : ''}${marker.left > 62 ? ' end' : marker.left < 14 ? ' begin' : ''}" style="left:${marker.left}%;--label-row:${marker.row}" role="img" aria-label="${esc(marker.label)} at ${marker.left}%">
+      <i aria-hidden="true"></i></span>`).join('')
+  const legend = legendItems(example, tell).map((item) => `<li${item.signal ? ' class="signal"' : ''}>${esc(item.text)}</li>`).join('')
   const band = tell.kind === 'band'
     ? `<i class="band-shade ${tell.band === 'mid' ? 'mid' : 'early'}" aria-hidden="true"></i><i class="eight-second-mark" aria-hidden="true"></i>`
     : ''
@@ -57,6 +68,7 @@ function strip(example: Example, tell: Tell, held: boolean): string {
     <div class="strip-stage" aria-label="Ability timeline from 0 to 20 seconds">
       <div class="strip-track">${band}${ticks}${markers}</div>
     </div>
+    <ol class="strip-legend">${legend}</ol>
     <figcaption>${esc(example.date)} against ${esc(example.opp)} · game ${esc(example.number)}, round ${esc(example.round)} · planted at ${esc(example.site)}</figcaption>
   </figure>`
 }
@@ -111,19 +123,76 @@ function siteCentres(group: Group, data: Data, map: MapEntry | undefined): SiteC
   }))
 }
 
+type LabelBox = { x: number; y: number; width: number; height: number }
+
+function boxesIntersect(a: LabelBox, b: LabelBox): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+function spawnCallouts(map: MapEntry, dots: MapPoint[], sites: ReturnType<typeof placeLabels>): string {
+  const accepted: LabelBox[] = sites.map(({ labelX, labelY }) => ({
+    x: labelX - 13,
+    y: labelY - 13,
+    width: 26,
+    height: 26,
+  }))
+  const output: string[] = []
+
+  for (const callout of map.callouts.filter((item) => item.region.trim().toLowerCase() === 'spawn')) {
+    const textWidth = 6.4 * callout.name.length
+    const width = textWidth + 2
+    const height = 14
+    const x = Math.max(6, Math.min(474 - width, callout.ny * 480))
+    const originY = (1 - callout.nx) * 480
+    const clampY = (y: number) => Math.max(height / 2, Math.min(480 - height / 2, y))
+    const offsets = [0, ...Array.from({ length: 6 }, (_, index) => [-(index + 1) * 14, (index + 1) * 14]).flat()]
+    let label: { y: number; box: LabelBox } | undefined
+
+    for (const offset of offsets) {
+      const y = clampY(originY + offset)
+      const box = { x, y: y - height / 2, width, height }
+      const clearOfDots = dots.every((dot) => {
+        const dx = Math.max(box.x - dot.x, 0, dot.x - (box.x + box.width))
+        const dy = Math.max(box.y - dot.y, 0, dot.y - (box.y + box.height))
+        return dx ** 2 + dy ** 2 >= 2.4 ** 2
+      })
+      if (clearOfDots && accepted.every((other) => !boxesIntersect(box, other))) {
+        label = { y, box }
+        break
+      }
+    }
+
+    if (!label) continue
+    accepted.push(label.box)
+    output.push(`<text class="map-callout" x="${x}" y="${label.y}" text-anchor="start" dominant-baseline="central">${esc(callout.name)}</text>`)
+  }
+
+  return output.join('')
+}
+
 function mapSection(group: Group, tell: Tell, data: Data): string {
   const map = data.maps[group.map]
   if (!map) return `<section id="map" class="detail-section"><h3>Plant spots on ${esc(title(group.map))}</h3><p class="note">Map layout unavailable.</p></section>`
   const centres = siteCentres(group, data, map)
+  const dots = map.plants.map(([nx, ny]) => ({ x: ny * 480, y: (1 - nx) * 480 }))
   const plants = map.plants.map(([nx, ny]) => {
     const site = nearestSite([nx, ny], centres)
     return `<circle class="plant-dot" cx="${ny * 480}" cy="${(1 - nx) * 480}" r="2.4" fill="${plantColour(site)}"/>`
   }).join('')
-  const siteLabels = centres.map((centre) => `<text class="map-site-label" x="${centre.ny * 480}" y="${(1 - centre.nx) * 480}" fill="${plantColour(centre.letter)}">${esc(centre.letter)}</text>`).join('')
-  const callouts = map.callouts
-    .filter((callout) => /^(site|spawn)$/i.test(callout.region.trim()))
-    .map((callout) => `<text class="map-callout" x="${callout.ny * 480}" y="${(1 - callout.nx) * 480}" text-anchor="middle">${esc(callout.name)}</text>`)
+  const siteLabels = placeLabels(centres.map((centre) => ({
+    letter: centre.letter,
+    x: centre.ny * 480,
+    y: (1 - centre.nx) * 480,
+  })), dots, 480)
+  const leaders = siteLabels
+    .filter((label) => Math.hypot(label.x - label.labelX, label.y - label.labelY) > 20)
+    .map((label) => `<line class="map-site-leader" x1="${label.x}" y1="${label.y}" x2="${label.labelX}" y2="${label.labelY}"/>`)
     .join('')
+  const siteBadges = siteLabels.map((label) => `<g class="map-site-label" role="img" aria-label="Site ${esc(label.letter)}">
+      <circle cx="${label.labelX}" cy="${label.labelY}" r="13" fill="${plantColour(label.letter)}"/>
+      <text x="${label.labelX}" y="${label.labelY}" text-anchor="middle" dominant-baseline="central">${esc(label.letter)}</text>
+    </g>`).join('')
+  const callouts = spawnCallouts(map, dots, siteLabels)
   const area = tell.kind === 'zone' && tell.zone
     ? (() => {
       const rect = zoneRect(tell.zone)
@@ -136,7 +205,7 @@ function mapSection(group: Group, tell: Tell, data: Data): string {
     <h3 id="map-heading">Plant spots on ${esc(title(group.map))}</h3>
     <figure class="map-figure"><svg class="plant-map" viewBox="0 0 480 480" role="img" aria-label="Plant locations on ${esc(title(group.map))}">
       <rect class="map-background" width="480" height="480"/>
-      ${densityRects(map)}${area}${callouts}${plants}${siteLabels}
+      ${densityRects(map)}${area}${plants}${leaders}${siteBadges}${callouts}
     </svg><figcaption>${esc(caption)}</figcaption></figure>
     <div class="map-legend" aria-label="Site colours">${sites}</div>
   </section>`

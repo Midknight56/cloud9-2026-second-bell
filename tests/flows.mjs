@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19731)
 const url = `http://127.0.0.1:${port}`
-const folder = 'test-results/0.4.0'
+const folder = 'test-results/0.4.1'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 const errors = []
@@ -96,6 +96,58 @@ try {
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
     await phone.close()
+  }
+
+  // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
+  const tellsFile = await (await fetch(url + '/public-data/tells.json')).json()
+  const firstGroupPerMap = new Map()
+  for (const g of tellsFile.groups) if (g.tells.length && !firstGroupPerMap.has(g.map)) firstGroupPerMap.set(g.map, g)
+  assert.ok(firstGroupPerMap.size >= 8, 'several maps have tells')
+  for (const width of [1440, 390]) {
+    const labelPage = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await labelPage.goto(url + '/#team=Teevee&circuit=GC&map=lotus&tell=1&grade=likely&kind=all')
+    await labelPage.waitForSelector('.strip-fig')
+    const faults = await labelPage.evaluate(() => {
+      const out = []
+      for (const fig of document.querySelectorAll('.strip-fig')) {
+        const f = fig.getBoundingClientRect()
+        const items = [...fig.querySelectorAll('.use-label, .strip-legend li')].map((e) => ({ t: e.textContent.trim().slice(0, 30), r: e.getBoundingClientRect() }))
+        if (!items.length) out.push('strip has no labels')
+        for (const a of items) if (a.r.left < f.left - 1 || a.r.right > f.right + 1 || a.r.top < f.top - 1 || a.r.bottom > f.bottom + 1) out.push('cut: ' + a.t)
+        for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+          const a = items[i].r, b = items[j].r
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push('overlap: ' + items[i].t + ' / ' + items[j].t)
+        }
+      }
+      return out
+    })
+    assert.deepEqual(faults, [], `strip labels at ${width}px: ${faults.slice(0, 4).join(' | ')}`)
+    for (const [map, g] of firstGroupPerMap) {
+      await labelPage.goto('about:blank')
+      await labelPage.goto(`${url}/#team=${encodeURIComponent(g.team)}&circuit=${g.circuit}&map=${map}&tell=0&grade=watch&kind=all`)
+      await labelPage.waitForSelector('svg.plant-map')
+      const mapFaults = await labelPage.evaluate(() => {
+        const svg = document.querySelector('svg.plant-map')
+        const dots = [...svg.querySelectorAll('.plant-dot')].map((c) => ({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }))
+        const labels = [...svg.querySelectorAll('.map-site-label, .map-callout')].map((e) => ({ e, t: e.textContent.trim(), b: e.getBBox(), site: e.classList.contains('map-site-label') }))
+        const out = []
+        for (const l of labels) {
+          if (l.b.x < 0 || l.b.y < 0 || l.b.x + l.b.width > 480 || l.b.y + l.b.height > 480) out.push('outside the map: ' + l.t)
+          for (const d of dots) {
+            const cx = Math.max(l.b.x, Math.min(d.x, l.b.x + l.b.width)), cy = Math.max(l.b.y, Math.min(d.y, l.b.y + l.b.height))
+            if ((cx - d.x) ** 2 + (cy - d.y) ** 2 < d.r ** 2) { out.push('on a plant dot: ' + l.t); break }
+          }
+        }
+        for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+          const a = labels[i].b, b = labels[j].b
+          if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height) out.push('overlap: ' + labels[i].t + ' / ' + labels[j].t)
+        }
+        if (!labels.some((l) => l.site)) out.push('no site label')
+        return out
+      })
+      assert.deepEqual(mapFaults, [], `map labels on ${map} at ${width}px: ${mapFaults.join(' | ')}`)
+    }
+    await labelPage.close()
   }
 
   // Accessibility
