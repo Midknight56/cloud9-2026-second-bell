@@ -839,9 +839,6 @@ footer {
 .use.end .use-label {
   transform: translateX(-100%);
 }
-.strip-stage {
-  min-height: 130px;
-}
 .use.begin .use-label {
   transform: none;
 }
@@ -1082,4 +1079,61 @@ footer {
 
 .tell[aria-pressed="true"] .grade.g-strict {
   color: var(--on);
+}
+
+.strip-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+  min-width: 0;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.76rem;
+}
+
+.strip-legend li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.strip-legend li.signal {
+  color: var(--accent);
+}
+
+.map-site-leader {
+  stroke: var(--quiet);
+  stroke-width: 1;
+}
+
+.map-site-label {
+  stroke: none;
+}
+
+.map-site-label circle {
+  stroke: none;
+}
+
+.map-site-label text {
+  fill: var(--on);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 0.5px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.map-callout {
+  stroke-width: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.strip-stage {
+  height: 76px;
+  min-height: 0;
+}
+.strip-track {
+  top: 8px;
 }

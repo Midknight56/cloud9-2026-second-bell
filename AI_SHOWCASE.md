@@ -27,6 +27,8 @@ The detail panel passed its own tests but a screenshot showed no styles. Junie h
 - Junie's review of the plant reader asked for a kept test of the feed path guard. The test is in `tests/test_plants.py`.
 - The first totals did not match the research probe. The probe had measured cast zones on values already scaled to 0 to 1. [The real data check](docs/REAL-DATA-CHECK.md) shows both sets of numbers.
 
+- The lead found overlapping strip labels and site letters on top of plant dots in 0.4.0. The flow test now measures every label box on every map with tells; the first run failed, then Junie reworked the strips and the label placement. The first version of the test only changed the link hash, so the page did not reload and it checked one map; it now reloads for each map.
+
 ## What to check
 
 [Tells and shuffle test](analysis/tells.py), [its tests](tests/test_tells.py), [browser flow on the real data](tests/flows.mjs), [outside check](docs/OUTSIDE-CHECK.md), [JetBrains inspection index](docs/INSPECTIONS.json).

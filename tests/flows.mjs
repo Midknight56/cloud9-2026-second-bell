@@ -123,6 +123,7 @@ try {
     })
     assert.deepEqual(faults, [], `strip labels at ${width}px: ${faults.slice(0, 4).join(' | ')}`)
     for (const [map, g] of firstGroupPerMap) {
+      await labelPage.goto('about:blank')
       await labelPage.goto(`${url}/#team=${encodeURIComponent(g.team)}&circuit=${g.circuit}&map=${map}&tell=0&grade=watch&kind=all`)
       await labelPage.waitForSelector('svg.plant-map')
       const mapFaults = await labelPage.evaluate(() => {

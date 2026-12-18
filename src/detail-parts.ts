@@ -1,6 +1,9 @@
 import { stripPercent, title, type Example, type Group, type Tell } from './model.js'
 
 export type SiteCentre = { letter: string; nx: number; ny: number }
+export type MapPoint = { x: number; y: number }
+export type MapSiteCentre = MapPoint & { letter: string }
+export type PlacedSiteLabel = MapSiteCentre & { labelX: number; labelY: number }
 
 export function siteBars(group: Group, tell: Tell) {
   return Object.entries(group.siteSplit)
@@ -25,6 +28,72 @@ export function stripMarkers(example: Example, tell: Tell) {
     row: index % 3,
     signal: use.agent === tell.agent && use.ability === tell.ability,
   }))
+}
+
+export function legendItems(example: Example, tell: Tell) {
+  return example.uses
+    .map((use, index) => ({ use, index }))
+    .sort((a, b) => a.use.ms - b.use.ms || a.index - b.index)
+    .map(({ use }, index) => {
+      const n = index + 1
+      const seconds = (use.ms / 1000).toFixed(1).replace(/\.0$/, '')
+      return {
+        n,
+        text: `${n}. ${title(use.agent)}'s ${title(use.ability)} at ${seconds} s`,
+        signal: use.agent === tell.agent && use.ability === tell.ability,
+      }
+    })
+}
+
+const labelRings = [30, 44, 58, 72]
+const labelDirections: [number, number][] = [
+  [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1],
+]
+
+export function placeLabels(centres: MapSiteCentre[], dots: MapPoint[], size: number): PlacedSiteLabel[] {
+  const radius = 13
+  const min = 14 + radius
+  const max = size - 14 - radius
+  const placed: PlacedSiteLabel[] = []
+
+  for (const centre of centres) {
+    const towardX = size / 2 - centre.x
+    const towardY = size / 2 - centre.y
+    const directions = [...labelDirections].sort((a, b) => {
+      const score = ([x, y]: [number, number]) => (x * towardX + y * towardY) / Math.hypot(x, y)
+      return score(b) - score(a)
+    })
+    let firstInBounds: MapPoint | undefined
+    let position: MapPoint | undefined
+
+    for (const ring of labelRings) {
+      for (const [dx, dy] of directions) {
+        const candidate = { x: centre.x + dx * ring, y: centre.y + dy * ring }
+        if (candidate.x < min || candidate.x > max || candidate.y < min || candidate.y > max) continue
+        firstInBounds ??= candidate
+        const clearOfDots = dots.every((dot) => {
+          const dx = Math.max(candidate.x - radius - dot.x, 0, dot.x - (candidate.x + radius))
+          const dy = Math.max(candidate.y - radius - dot.y, 0, dot.y - (candidate.y + radius))
+          return Math.hypot(dot.x - candidate.x, dot.y - candidate.y) >= 16 && dx ** 2 + dy ** 2 >= 2.4 ** 2
+        })
+        const clearOfLabels = placed.every((label) =>
+          Math.abs(label.labelX - candidate.x) >= radius * 2 || Math.abs(label.labelY - candidate.y) >= radius * 2)
+        if (clearOfDots && clearOfLabels) {
+          position = candidate
+          break
+        }
+      }
+      if (position) break
+    }
+
+    position ??= firstInBounds ?? {
+      x: Math.max(min, Math.min(max, centre.x)),
+      y: Math.max(min, Math.min(max, centre.y)),
+    }
+    placed.push({ ...centre, labelX: position.x, labelY: position.y })
+  }
+
+  return placed
 }
 
 export function nearestSite(point: [number, number], centres: SiteCentre[]): string {

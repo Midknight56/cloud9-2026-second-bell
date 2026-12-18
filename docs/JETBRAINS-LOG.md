@@ -25,3 +25,6 @@
 | 2026-12-18 13:30 | lane lead, by hand | removed the dead old screen function WebStorm listed as unused; one commit message made plain | task/release | done | - |
 | 2026-12-18 13:30 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, final code | task/release | 0 problems | - |
 | 2026-12-18 13:30 | WebStorm 2026.3.1 inspect (src) | Contest profile, final code | task/release | 62 findings: template string parse noise and exports used by tests; no defect left | - |
+| 2026-12-18 13:44 | Junie task (Junie Lite) | sb-11-labels | task/labels | finished | 10.6 |
+| 2026-12-18 13:50 | Junie review (Junie Lite) | sb-11-labels-review | task/labels | finished | 3.4 |
+| 2026-12-18 13:55 | lane lead, by hand | gap under the strips (stage height); flow test reloads the page for each map; version 0.4.1; .junie/guidelines.md and .gitignore exception | task/labels | done | - |
