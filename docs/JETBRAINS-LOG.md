@@ -17,3 +17,11 @@
 | 2026-12-18 12:44 | Junie task (Junie Lite) | sb-08-detail | task/screen2 | finished | 8.5 |
 | 2026-12-18 12:55 | Junie task (Junie Lite) | sb-09-queue | task/screen3 | finished | 8.8 |
 | 2026-12-18 13:01 | Junie review (Junie Lite) | sb-09-queue-review | task/screen3 | finished | 3.8 |
+| 2026-12-18 13:20 | Junie task (Junie Lite) | sb-10-release | task/release | finished | 16.8 |
+| 2026-12-18 13:30 | lane lead, by hand | serve.py rewrite (old options gone, serves public-data); removed the pair study modules, their tests and old checks | task/model | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | shuffle test without zone signals; chance line that compares a time tell with time signals; stylesheet repair (detail rules sat inside a disabled media block); strip label and contrast fixes | task/screen2 | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | tests/flows.mjs: browser flow on the real public data, three phone widths, print, accessibility | task/screen3 | pass | - |
+| 2026-12-18 13:30 | lane lead, by hand | tools/outside_check.py and docs/OUTSIDE-CHECK.md: 417 rounds against public match pages | task/release | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | removed the dead old screen function WebStorm listed as unused; one commit message made plain | task/release | done | - |
+| 2026-12-18 13:30 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, final code | task/release | 0 problems | - |
+| 2026-12-18 13:30 | WebStorm 2026.3.1 inspect (src) | Contest profile, final code | task/release | 62 findings: template string parse noise and exports used by tests; no defect left | - |
