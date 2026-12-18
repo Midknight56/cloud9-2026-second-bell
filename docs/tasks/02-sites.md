@@ -12,7 +12,7 @@ Add `analysis/sites.py`. It turns the bomb plant positions of one map into 2 or 
 - New: `public-data/DATA-NOTICE.md` (text given below)
 - Change nothing else.
 
-The callout table to copy is `valorant-callouts.json`. Shape: `{"source","fetched","note","maps":{"<map name lower case>":{"callouts":[{"region":"Site","super":"A","x":6309.0,"y":-9226.0}, ...]}}}`. A "Site" callout has `region == "Site"` and `super` is the site letter. Coordinates are game units, the same frame as the feed positions.
+The callout table to copy is the lead's callout table (names and positions from valorant-api.com). Shape: `{"source","fetched","note","maps":{"<map name lower case>":{"callouts":[{"region":"Site","super":"A","x":6309.0,"y":-9226.0}, ...]}}}`. A "Site" callout has `region == "Site"` and `super` is the site letter. Coordinates are game units, the same frame as the feed positions.
 
 DATA-NOTICE.md text (write exactly this, then stop; the lead will extend it later):
 ```
