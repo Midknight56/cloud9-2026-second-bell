@@ -8,3 +8,4 @@
 | 2026-12-18 11:45 | Junie review (Junie Lite) | sb-02-sites-review | task/sites | finished | 1.8 |
 | 2026-12-18 11:50 | Junie task (Junie Lite) | sb-03-tells | task/tells | finished | 5.1 |
 | 2026-12-18 11:55 | Junie review (Junie Lite) | sb-03-tells-review | task/tells | finished | 1.8 |
+| 2026-12-18 11:59 | Junie task (Junie Lite) | sb-04-collect | task/collect | finished | 4.4 |
