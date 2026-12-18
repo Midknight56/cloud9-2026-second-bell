@@ -168,6 +168,16 @@ class PlantFactsTests(unittest.TestCase):
         self.assertEqual(facts[("game-1", "round-1")]["plantMs"], 42500)
         self.assertEqual(facts[("game-1", "round-1")]["winner"], "team-b")
 
+    def test_series_plants_refuses_a_path_outside_the_starter(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            starter = Path(temporary) / "starter"
+            (starter / "val").mkdir(parents=True)
+            (starter / "val" / "series.csv").write_text("file\n", encoding="utf-8")
+            (Path(temporary) / "outside.jsonl.zst").write_bytes(b"")
+            with patch.dict(os.environ, {"STL_DATA_DIR": str(starter)}):
+                with self.assertRaises(ValueError):
+                    series_plants({"file": "../outside.jsonl.zst"})
+
 
 if __name__ == "__main__":
     unittest.main()
