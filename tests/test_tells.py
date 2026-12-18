@@ -9,6 +9,7 @@ from analysis.tells import (
     find_tells,
     raw_tell_count,
     shuffle_test,
+    shuffle_without_zones,
 )
 
 
@@ -253,6 +254,43 @@ class TellTests(unittest.TestCase):
         json.dumps(result)
         self.assertEqual(len(result["groups"]), 1)
         self.assertEqual(len(result["groups"][0]["tells"]), 1)
+
+
+    def test_shuffle_without_zones_drops_only_zone_signals(self):
+        signal_indices = (0, 1, 2, 8, 9, 10, 16, 17, 18, 24, 25, 26, 32, 33)
+        signal_set = set(signal_indices)
+        a_sites = set(signal_indices[:13])
+        a_sites.update([i for i in range(40) if i not in signal_set][:7])
+        rounds = []
+        plants = {}
+        for index in range(40):
+            uses = []
+            if index in signal_set:
+                # A usable origin makes a zone signal as well as a time signal.
+                uses = [
+                    {
+                        "team": "team-a",
+                        "agent": "neon",
+                        "ability": "fast-lane",
+                        "ms": 7000,
+                        "origin": [0.9, 0.1],
+                        "quality": "ok",
+                    }
+                ]
+            round_data = synthetic_round(index, uses)
+            rounds.append(round_data)
+            plants[(round_data["sid"], round_data["gid"], round_data["rid"])] = {
+                "x": 0 if index in a_sites else 10,
+                "y": 0,
+                "winner": "team-a",
+            }
+        sites = {"lotus": {"centers": [[0, 0], [10, 0]], "letters": ["A", "B"]}}
+        with_zones = shuffle_test(attack_groups(rounds, plants, sites), trials=2)
+        without = shuffle_without_zones(rounds, plants, sites, trials=2)
+
+        # The time signals (any, band) and the zone signal carry the same rows.
+        self.assertEqual(with_zones["proven"]["real"], 3)
+        self.assertEqual(without["proven"]["real"], 2)
 
 
 if __name__ == "__main__":

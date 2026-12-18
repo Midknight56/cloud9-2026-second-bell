@@ -381,6 +381,23 @@ def shuffle_test(groups, trials=200, seed=11):
     }
 
 
+def shuffle_without_zones(rounds, plants, sites, trials=200, seed=11):
+    """Same shuffle test with only time signals (no cast zones).
+
+    Time signals are the ones a coach reads as "when". Reported next to the
+    full test so the two can be compared with studies that used time only.
+    """
+    groups = attack_groups(rounds, plants, sites)
+    for rows in groups.values():
+        for row in rows:
+            row["signals"] = {s for s in row["signals"] if s[0] != "zone"}
+    return shuffle_test(
+        {key: rows for key, rows in groups.items() if len(rows) >= MIN_GROUP},
+        trials=trials,
+        seed=seed,
+    )
+
+
 def build_tells(rounds, plants, sites, trials=200, seed=11):
     """Build a JSON-friendly summary of tells and their shuffle comparison."""
     all_groups = attack_groups(rounds, plants, sites)
