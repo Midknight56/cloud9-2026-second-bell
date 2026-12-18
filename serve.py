@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from collections import Counter
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -51,6 +52,11 @@ def run():
         "--prepare", help="Write computed local results outside the checkout"
     )
     parser.add_argument(
+        "--prepare-public",
+        action="store_true",
+        help="Rebuild small public data files from the starter data",
+    )
+    parser.add_argument(
         "--source", help="Use a local prepared case file until permission ends"
     )
     parser.add_argument(
@@ -76,10 +82,63 @@ def run():
         scope = parse_scope(args.where, args.start, args.end)
     except ValueError as err:
         parser.error(str(err))
+    if args.prepare_public and (args.prepare or args.source):
+        parser.error("--prepare-public cannot be combined with --prepare or --source.")
     if scope and not args.prepare:
         parser.error("Choose --prepare with filters.")
     if args.source and args.prepare:
         parser.error("Prepare a local study before serving it.")
+    if args.prepare_public:
+        if not os.environ.get("STL_DATA_DIR"):
+            parser.error(
+                "Set STL_DATA_DIR to your separately licensed starter directory."
+            )
+        from analysis import collect, publish, sites
+
+        rounds, plants, report = collect.collect()
+        plant_points = {}
+        for round_data in rounds:
+            key = round_data["sid"], round_data["gid"], round_data["rid"]
+            fact = plants.get(key)
+            if not fact or fact.get("x") is None or fact.get("y") is None:
+                continue
+            map_name = fact.get("map") or round_data["map"]
+            plant_points.setdefault(map_name, []).append((fact["x"], fact["y"]))
+
+        callout_table = json.loads(
+            (PROJECT / "public-data" / "valorant-callouts.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        callouts = callout_table.get("maps", {})
+        site_data = sites.build_sites(plant_points, callouts)
+        files = publish.build_public(rounds, plants, callouts, site_data=site_data)
+        publish.write_public(files, PROJECT / "public-data", report)
+
+        counts = files["tells.json"]["counts"]
+        print(
+            "Public data prepared: "
+            f"rounds={counts['rounds']}, planted rounds={counts['plantedRounds']}, "
+            f"series={counts['series']}, groups={counts['groups']}"
+        )
+        grade_counts = Counter(
+            tell["grade"]
+            for group in files["tells.json"]["groups"]
+            for tell in group["tells"]
+        )
+        grades = ("watch", "likely", "proven", "strict")
+        print(
+            "Tells per grade: "
+            + ", ".join(f"{grade}={grade_counts[grade]}" for grade in grades)
+        )
+        print("Shuffle test (real against chance):")
+        for name, result in files["tells.json"]["shuffle"].items():
+            print(
+                f"{name}: real={result['real']}, "
+                f"chance mean={result['chance_mean']:.2f}, "
+                f"chance max={result['chance_max']}"
+            )
+        return
     if args.prepare:
         target = outside(args.prepare)
         if not scope_allowed() or target.with_suffix(".stop").exists():
