@@ -4,3 +4,5 @@
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 11:39 | Junie task (Junie Lite) | sb-01-plants | task/plants | finished | 2 |
 | 2026-12-18 11:41 | Junie review (Junie Lite) | sb-01-plants-review | task/plants | finished | 1.8 |
+| 2026-12-18 11:45 | Junie task (Junie Lite) | sb-02-sites | task/sites | finished | 3.5 |
+| 2026-12-18 11:45 | Junie review (Junie Lite) | sb-02-sites-review | task/sites | finished | 1.8 |
