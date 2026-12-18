@@ -1,0 +1,13 @@
+JetBrains code checks on the final 0.4.1 code, Contest profile, 18 December 2026
+
+PyCharm 2026.3.1   inspect   analysis/
+  Problems found: 0
+
+WebStorm 2026.3.1  inspect   src/
+  CssInvalidHtmlTagReference    3
+  CssInvalidPseudoSelector      3
+  GrazieInspection              1
+  HtmlUnknownAttribute         10
+  HtmlWrongAttributeValue       2
+  Problems found: 19
+  The WebStorm items are text inside template strings. None is a defect.

@@ -1,5 +1,4 @@
 {
-  "_status": "DRAFT 18 Dec 2026. Public source story. The film does not exist yet, so the fields said, place, full_use and the film times are empty on purpose.",
   "who": "Cloud9 VALORANT coaches and analysts who prepare for the next opponent",
   "problem": "Finding what a team gives away means scrubbing through hours of footage by hand",
   "why": "A tell in the first 20 seconds shows the defence where the plant will go before it happens",
@@ -8,17 +7,75 @@
     "source": "public source: https://cloud9.devpost.com/details/submission-specifics (Sky's The Limit 2026, VALORANT category brief)"
   },
   "said": {
-    "who": "",
-    "problem": "",
-    "why": ""
+    "who": "Cloud9 VALORANT coaches",
+    "problem": "scrubbing through footage by hand",
+    "why": "where the plant will go"
   },
-  "setting": "A Cloud9 analyst's prep desk before a VCT Americas match: the team, the map, the opponent's rounds",
-  "place": [],
-  "full_use": [],
+  "setting": "A Cloud9 analyst's prep desk before a VCT Americas match: the opponent, the map, and the opponent's real rounds",
+  "place": [
+    {
+      "thing": "the strongest tell in the data",
+      "at": "0:03"
+    },
+    {
+      "thing": "the tell list for a team and a map",
+      "at": "0:30"
+    },
+    {
+      "thing": "the plant split bars",
+      "at": "0:36"
+    },
+    {
+      "thing": "two rounds on a time strip",
+      "at": "0:46"
+    },
+    {
+      "thing": "the plant map of Lotus",
+      "at": "1:00"
+    },
+    {
+      "thing": "the review queue",
+      "at": "1:17"
+    },
+    {
+      "thing": "the printed review sheet",
+      "at": "1:23"
+    },
+    {
+      "thing": "the shuffle table of chance counts",
+      "at": "2:03"
+    }
+  ],
+  "full_use": [
+    {
+      "step": "read the strongest tell and its chance count",
+      "at": "0:25"
+    },
+    {
+      "step": "open the tell and read the evidence",
+      "at": "0:33"
+    },
+    {
+      "step": "compare two rounds and the plant map",
+      "at": "0:46"
+    },
+    {
+      "step": "add the round that did not follow to the review queue",
+      "at": "1:15"
+    },
+    {
+      "step": "print the review sheet",
+      "at": "1:23"
+    },
+    {
+      "step": "scout our own team",
+      "at": "1:30"
+    }
+  ],
   "real_data": {
     "what": "13,659 rounds of VCT Americas and Game Changers North America play, 2025 and 2026 (GRID starter data), as small totals in public-data",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": ""
+    "at": "0:03"
   },
   "outside_check": {
     "answer_by": "vlr.gg match pages (public results written by others)",
@@ -27,8 +84,9 @@
     "matched": 417,
     "refused": 0,
     "wrong": 0,
-    "said": "",
+    "said": "We checked 417 rounds against public match pages",
     "proof": "docs/outside-check.json",
     "extra": "Round winner and side matched in 417 of 417 rounds. 3 rounds ended differently on the page and 2 plant checks differ; all are listed."
-  }
+  },
+  "_status": "Film made 18 Dec 2026 (docs/film). The true story is a public source: the contest brief."
 }
