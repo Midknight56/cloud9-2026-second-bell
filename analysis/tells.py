@@ -122,8 +122,7 @@ def _signal_statistics(rows, signals=None, labels=None):
 def _passes_values(count, share, usual, series, total, bar):
     _, minimum, min_share, min_lift = _bar_values(bar)
     return (
-        count >= minimum
-        and count <= total - 5
+        minimum <= count <= total - 5
         and share >= min_share
         and share - usual >= min_lift
         and series >= 3
@@ -145,7 +144,7 @@ def raw_tell_count(rows, bar):
 
 
 def _row_sort_key(row):
-    return (row["date"], row["sid"], row["number"], row["round"])
+    return row["date"], row["sid"], row["number"], row["round"]
 
 
 def _signal_data(signal):
@@ -272,7 +271,7 @@ def find_tells(rows, bars=BARS):
         candidates.append(tell)
 
     # Identical signal-round sets carry the same evidence; retain the clearest form.
-    candidates.sort(key=lambda tell: _signal_sort_key(tell["_signal"]))
+    candidates.sort(key=lambda item: _signal_sort_key(item["_signal"]))
     deduped = []
     seen_rows = set()
     for tell in candidates:
@@ -285,15 +284,15 @@ def find_tells(rows, bars=BARS):
         deduped.append(tell)
 
     deduped.sort(
-        key=lambda tell: (
-            _GRADE_STRENGTH.get(tell["grade"], -1),
-            tell["lift"],
-            tell["hits"],
-            _SIGNAL_PREFERENCE[tell["kind"]],
-            tell["agent"],
-            tell["ability"],
-            tell["band"] or "",
-            tell["zone"] or [],
+        key=lambda item: (
+            _GRADE_STRENGTH.get(item["grade"], -1),
+            item["lift"],
+            item["hits"],
+            _SIGNAL_PREFERENCE[item["kind"]],
+            item["agent"],
+            item["ability"],
+            item["band"] or "",
+            item["zone"] or [],
         ),
         reverse=True,
     )

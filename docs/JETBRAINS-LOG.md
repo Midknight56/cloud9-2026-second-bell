@@ -28,3 +28,7 @@
 | 2026-12-18 13:44 | Junie task (Junie Lite) | sb-11-labels | task/labels | finished | 10.6 |
 | 2026-12-18 13:50 | Junie review (Junie Lite) | sb-11-labels-review | task/labels | finished | 3.4 |
 | 2026-12-18 13:55 | lane lead, by hand | gap under the strips (stage height); flow test reloads the page for each map; version 0.4.1; .junie/guidelines.md and .gitignore exception | task/labels | done | - |
+| 2026-12-18 14:35 | lane lead, by hand | correction: the earlier PyCharm run on `analysis` (0 problems) used a stale index. A fresh run found 6 (chained comparison, redundant parentheses, three shadowed names, one missing return); fixed, public data unchanged | task/film | done | - |
+| 2026-12-18 14:36 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, after the fixes | task/film | 0 problems | - |
+| 2026-12-18 14:36 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.4.1 code | task/film | 19 findings: template string parse noise; no defect | - |
+| 2026-12-18 14:38 | lane lead, by hand | film capture, voice, music bed and mix scripts (docs/film) | task/film | done | - |

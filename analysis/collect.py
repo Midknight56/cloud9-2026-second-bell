@@ -105,9 +105,9 @@ def _merge_results(rows, results):
     report = Counter()
     processed = 0
 
-    for index, (series_rounds, series_plants, series_report) in enumerate(results, 1):
+    for index, (series_rounds, round_plants, series_report) in enumerate(results, 1):
         rounds.extend(series_rounds)
-        plants.update(series_plants)
+        plants.update(round_plants)
         report.update(series_report)
         processed += bool(series_rounds)
         if index % 25 == 0:
@@ -127,5 +127,5 @@ def collect(workers=None):
         return _merge_results(rows, map(read_one, rows))
 
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        results = pool.map(read_one, rows, chunksize=2)
-        return _merge_results(rows, results)
+        merged = _merge_results(rows, pool.map(read_one, rows, chunksize=2))
+    return merged
