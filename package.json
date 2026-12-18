@@ -9,7 +9,9 @@
     "test:model": "npm run build && node --test tests/model.test.mjs",
     "test:state": "npm run build && node --test tests/state.test.mjs",
     "test:detail": "npm run build && node --test tests/detail.test.mjs",
-    "start": "python serve.py"
+    "test:queue": "npm run build && node --test tests/queue.test.mjs",
+    "start": "python serve.py",
+    "test:browser": "node tests/flows.mjs"
   },
   "devDependencies": {
     "axe-core": "4.11.0",

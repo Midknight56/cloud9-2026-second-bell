@@ -1,0 +1,111 @@
+// Browser flow on the real public data. Silent: headless, muted. Run: node tests/flows.mjs
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import fs from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { chromium } from 'playwright'
+const require = createRequire(import.meta.url)
+const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
+const port = Number(process.env.TEST_PORT || 19731)
+const url = `http://127.0.0.1:${port}`
+const folder = 'test-results/0.4.0'
+const banned = /invented|practice data|sample|demo data/i
+const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+const errors = []
+let browser
+try {
+  await fs.mkdir(folder, { recursive: true })
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('Server start timeout')), 8000)
+    run.stdout.on('data', (d) => { if (String(d).includes(url)) { clearTimeout(timer); resolve() } })
+    run.on('exit', () => { clearTimeout(timer); reject(Error('Launch failed')) })
+  })
+  assert.equal((await fetch(url + '/serve.py')).status, 404)
+  assert.equal((await fetch(url + '/analysis/reader.py')).status, 404)
+  const tells = await fetch(url + '/public-data/tells.json')
+  assert.equal(tells.status, 200)
+  assert.match(tells.headers.get('cache-control'), /no-store/)
+
+  browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu'] })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  const requests = []
+  page.on('request', (r) => requests.push(r.url()))
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+
+  // Happy path 1: the default screen is a real finding
+  await page.goto(url)
+  await page.waitForSelector('#lead h1.finding')
+  const lead = await page.textContent('#lead')
+  assert.match(await page.textContent('h1.finding'), /^When .+, .+ plants at .+ \d+ times in \d+\.$/)
+  assert.match(lead, /Tells this strong in the data: \d+\. By chance: about [\d.]+\./)
+  assert.doesNotMatch(await page.textContent('body'), banned)
+  assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
+
+  // Happy path 2: open the tell, read the evidence
+  await page.click('#open-lead')
+  await page.waitForSelector('#site-split')
+  assert.ok(await page.locator('#site-split .site-row').count() >= 2)
+  assert.equal(await page.locator('.strip-fig').count() >= 1, true)
+  assert.equal(await page.locator('#map svg').count(), 1)
+  assert.ok(await page.locator('#rounds input[data-queue]').count() >= 1)
+
+  // Change team and map: the list follows
+  const before = await page.textContent('#tells h2')
+  await page.selectOption('#team', { label: 'Cloud9' })
+  await page.waitForFunction((b) => document.querySelector('#tells h2').textContent !== b, before)
+  assert.match(await page.textContent('#tells h2'), /^Cloud9 on /)
+  await page.click('#self-1')
+  assert.match(await page.textContent('#tells h2'), /^Cloud9 GC on /)
+
+  // Review queue: add the rounds that did not follow, then print sheet text
+  await page.click('#open-lead')
+  await page.waitForSelector('#queue-misses')
+  await page.click('#queue-misses')
+  await page.waitForSelector('#queue [data-unqueue]')
+  assert.ok(await page.locator('#queue [data-unqueue]').count() >= 1)
+  const sheet = await page.evaluate(() => document.querySelector('#sheet').textContent)
+  assert.match(sheet, /Second Bell review sheet/)
+  assert.match(sheet, /Why did the rounds that did not follow/)
+  await page.emulateMedia({ media: 'print' })
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#sheet')).display !== 'none'), true)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#lead')).visibility), 'hidden')
+  await page.emulateMedia({ media: 'screen' })
+  await page.screenshot({ path: `${folder}/desktop.png`, fullPage: true })
+
+  // Bad path 1: a broken hash does not break the page
+  await page.goto(url + '/#team=Nobody&circuit=XX&map=nowhere&tell=99&grade=zzz&kind=qqq')
+  await page.waitForSelector('#lead h1.finding')
+  assert.match(await page.textContent('h1.finding'), /plants at/)
+  // Bad path 2: the data cannot load
+  const broken = await browser.newPage()
+  await broken.route('**/public-data/tells.json', (route) => route.fulfill({ status: 500, body: 'no' }))
+  await broken.goto(url)
+  await broken.waitForSelector('[role="alert"]')
+  assert.match(await broken.textContent('[role="alert"]'), /could not be loaded/i)
+  await broken.close()
+
+  // Phones: nothing leaves the screen
+  for (const width of [320, 390, 768]) {
+    const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
+    await phone.goto(url)
+    await phone.waitForSelector('#detail #site-split')
+    const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    assert.ok(overflow <= 0, `width ${width} overflows by ${overflow}px`)
+    const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
+    assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
+    if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
+    await phone.close()
+  }
+
+  // Accessibility
+  await page.evaluate(axeSource)
+  const axe = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }))
+  await fs.writeFile(`${folder}/accessibility.json`, JSON.stringify(axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 1))
+  assert.deepEqual(axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), [])
+  assert.deepEqual(errors, [])
+  console.log('Second Bell flows passed: default finding, open tell, team and map change, queue and sheet, broken hash, data failure, three phone widths, accessibility')
+} finally {
+  await browser?.close()
+  run.kill()
+}
