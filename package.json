@@ -1,17 +1,19 @@
 {
   "name": "second-bell",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "package": "npm run build && python package_release.py",
     "test": "npm run build && python -m unittest discover -s tests",
     "test:model": "npm run build && node --test tests/model.test.mjs",
     "test:state": "npm run build && node --test tests/state.test.mjs",
     "test:detail": "npm run build && node --test tests/detail.test.mjs",
     "test:queue": "npm run build && node --test tests/queue.test.mjs",
     "start": "python serve.py",
-    "test:browser": "node tests/flows.mjs"
+    "test:browser": "node tests/flows.mjs",
+    "test:package": "python -m unittest tests.test_package"
   },
   "devDependencies": {
     "axe-core": "4.11.0",

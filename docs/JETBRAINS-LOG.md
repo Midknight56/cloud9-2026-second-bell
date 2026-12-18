@@ -17,3 +17,4 @@
 | 2026-12-18 12:44 | Junie task (Junie Lite) | sb-08-detail | task/screen2 | finished | 8.5 |
 | 2026-12-18 12:55 | Junie task (Junie Lite) | sb-09-queue | task/screen3 | finished | 8.8 |
 | 2026-12-18 13:01 | Junie review (Junie Lite) | sb-09-queue-review | task/screen3 | finished | 3.8 |
+| 2026-12-18 13:20 | Junie task (Junie Lite) | sb-10-release | task/release | finished | 16.8 |
