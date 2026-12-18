@@ -1,3 +1,300 @@
+import {
+  chanceLineFor,
+  featuredTell,
+  gradeInfo,
+  groupFor,
+  loadData,
+  mapsFor,
+  teamList,
+  tellSentence,
+  title,
+  usualWords,
+  type Data,
+  type Group,
+} from './model.js'
+import { parseHash, visibleTells, writeHash } from './state.js'
+import type { State } from './state.js'
+import { renderDetail } from './view-detail.js'
+
+const root = document.querySelector<HTMLElement>('#app')!
+const updates = document.querySelector<HTMLElement>('#updates')!
+const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+})[character]!)
+
+let data: Data
+let state: State
+
+function teamKey(team: string, circuit: string): string {
+  return encodeURIComponent(JSON.stringify([team, circuit]))
+}
+
+function selectedTeam(data: Data, current: State['team'], fallback: Group): State['team'] {
+  if (current && teamList(data).some((entry) => entry.team === current.team && entry.circuit === current.circuit)) {
+    return current
+  }
+  return { team: fallback.team, circuit: fallback.circuit }
+}
+
+function firstIndex(group: Group | undefined, current: State): number | null {
+  return group && visibleTells(group, current).length ? 0 : null
+}
+
+function mapForTeam(data: Data, team: State['team']): string | null {
+  return team ? mapsFor(data, team.team, team.circuit)[0]?.map ?? null : null
+}
+
+function containsValidHashValue(text: string): boolean {
+  const params = new URLSearchParams(text.startsWith('#') ? text.slice(1) : text)
+  const grade = params.get('grade')
+  const kind = params.get('kind')
+  const tell = params.get('tell')
+  return Boolean(
+    (params.get('team')?.trim() && params.get('circuit')?.trim()) ||
+    params.get('map')?.trim() ||
+    (grade && ['watch', 'likely', 'proven'].includes(grade)) ||
+    (kind && ['all', 'when', 'where'].includes(kind)) ||
+    (tell && /^(0|[1-9]\d*)$/.test(tell) && Number.isSafeInteger(Number(tell))),
+  )
+}
+
+function initialState(data: Data): State {
+  const featured = featuredTell(data)
+  if (!featured) throw new Error('No tell is available')
+
+  const parsed = parseHash(location.hash)
+  const hasHash = containsValidHashValue(location.hash)
+  let team: State['team'] = { team: featured.group.team, circuit: featured.group.circuit }
+  if (hasHash) team = selectedTeam(data, parsed.team, featured.group)
+
+  const mapExists = parsed.map && groupFor(data, team!.team, team!.circuit, parsed.map)
+  const map = (hasHash && mapExists ? parsed.map : null) ?? mapForTeam(data, team) ?? featured.group.map
+  let next: State = {
+    team,
+    map,
+    minGrade: hasHash ? parsed.minGrade : 'likely',
+    kind: hasHash ? parsed.kind : 'all',
+    selected: null,
+    queue: {},
+  }
+  const group = groupFor(data, team!.team, team!.circuit, map)
+  const list = group ? visibleTells(group, next) : []
+
+  if (!hasHash && group === featured.group) {
+    if (!list.includes(featured.tell)) {
+      next = { ...next, minGrade: featured.tell.grade === 'strict' ? 'proven' : featured.tell.grade }
+    }
+    const featuredList = group ? visibleTells(group, next) : []
+    next.selected = Math.max(0, featuredList.indexOf(featured.tell))
+  } else {
+    next.selected = parsed.selected !== null && parsed.selected < list.length ? parsed.selected : firstIndex(group, next)
+  }
+  return next
+}
+
+function currentGroup(): Group | undefined {
+  return state.team && state.map ? groupFor(data, state.team.team, state.team.circuit, state.map) : undefined
+}
+
+function option(value: string, label: string, selected: boolean): string {
+  return `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`
+}
+
+function teamOptions(): string {
+  const teams = teamList(data)
+  const cloud9 = teams.filter((entry) => entry.team.toLowerCase().includes('cloud9'))
+  const others = teams.filter((entry) => !entry.team.toLowerCase().includes('cloud9'))
+  const render = (entries: typeof teams) => entries.map((entry) => option(
+    teamKey(entry.team, entry.circuit),
+    entry.label,
+    state.team?.team === entry.team && state.team.circuit === entry.circuit,
+  )).join('')
+  return `<optgroup label="Cloud9">${render(cloud9)}</optgroup><optgroup label="All teams">${render(others)}</optgroup>`
+}
+
+function controls(): string {
+  const cloud9 = teamList(data).filter((entry) => entry.team.toLowerCase().includes('cloud9') && entry.groups > 0)
+  const maps = state.team ? mapsFor(data, state.team.team, state.team.circuit) : []
+  const mapOptions = maps.map((entry) => option(
+    entry.map,
+    `${title(entry.map)} · ${entry.tells} ${entry.tells === 1 ? 'tell' : 'tells'}`,
+    entry.map === state.map,
+  )).join('')
+
+  return `<section class="controls" aria-label="Tell filters">
+    <label class="picker"><span>Team</span><select id="team" aria-label="Team">${teamOptions()}</select></label>
+    <div class="self-pickers" role="group" aria-label="Our tells">${cloud9.map((entry, index) => `<button id="self-${index}" type="button" data-team="${esc(teamKey(entry.team, entry.circuit))}" aria-label="Our tells: ${esc(entry.label)}" aria-pressed="${state.team?.team === entry.team && state.team.circuit === entry.circuit}">Our tells</button>`).join('')}</div>
+    <label class="picker"><span>Map</span><select id="map" aria-label="Map">${mapOptions}</select></label>
+    <fieldset id="grade" class="choice-group"><legend>Signal strength</legend>
+      <label><input id="grade-proven" type="radio" name="grade" value="proven"${state.minGrade === 'proven' ? ' checked' : ''}>Strong and up</label>
+      <label><input id="grade-likely" type="radio" name="grade" value="likely"${state.minGrade === 'likely' ? ' checked' : ''}>Likely and up</label>
+      <label><input id="grade-watch" type="radio" name="grade" value="watch"${state.minGrade === 'watch' ? ' checked' : ''}>All</label>
+    </fieldset>
+    <fieldset id="kind" class="choice-group"><legend>Signal type</legend>
+      <label><input id="kind-all" type="radio" name="kind" value="all"${state.kind === 'all' ? ' checked' : ''}>All signals</label>
+      <label><input id="kind-when" type="radio" name="kind" value="when"${state.kind === 'when' ? ' checked' : ''}>When</label>
+      <label><input id="kind-where" type="radio" name="kind" value="where"${state.kind === 'where' ? ' checked' : ''}>Where from</label>
+    </fieldset>
+  </section>`
+}
+
+function listMarkup(group: Group | undefined): string {
+  if (!group || !state.team || !state.map) return '<p>No tell found for this team and map at this bar.</p>'
+  const list = visibleTells(group, state)
+  const siteSplit = Object.entries(group.siteSplit)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([site, count]) => `${site} ${count}`)
+    .join(' · ')
+  const items = list.map((tell, index) => {
+    const shortUsual = `usual ${Math.round(100 * tell.usual)}%, with signal ${Math.round(100 * tell.share)}%`
+    const extra = tell.holds ? ' · holds when a series is removed' : ''
+    return `<li><button class="tell" id="tell-${index}" type="button" data-tell="${index}" aria-pressed="${state.selected === index}">
+      <span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span>
+      <span class="tell-sentence">${esc(tellSentence(group, tell, data.maps[group.map]))}</span>
+      <small>${esc(tell.series)} series · ${esc(shortUsual)}${esc(extra)}</small>
+    </button></li>`
+  }).join('')
+  const lowerCount = Math.max(0, visibleTells(group, { ...state, minGrade: 'watch' }).length - list.length)
+  const empty = list.length
+    ? ''
+    : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`
+  return `<section id="tells" aria-labelledby="tells-heading">
+    <div class="section-heading"><h2 id="tells-heading">${esc(group.team)} on ${esc(title(group.map))}</h2>
+      <p class="meta">${esc(group.rounds)} attack rounds · ${esc(siteSplit)}</p></div>
+    ${empty}<ol class="tell-list">${items}</ol>
+  </section>`
+}
+
+function render(): void {
+  const group = currentGroup()
+  const lead = featuredTell(data)
+  if (!lead) throw new Error('No tell is available')
+  const counts = data.tells.counts
+  const years = data.tells.range.map((date) => date.slice(0, 4))
+  root.innerHTML = `<header class="top">
+    <div class="brand"><img src="/mark.svg" alt=""><span>Second Bell</span></div>
+    <p class="tagline">Opening tells: what a team's first 20 seconds give away.</p>
+    <p class="dataset">${esc(counts.rounds)} rounds · ${esc(counts.series)} series · ${esc(years[0])} to ${esc(years[1])}</p>
+  </header>
+  <section id="lead" class="lead" aria-labelledby="lead-finding">
+    <p class="eyebrow">Strongest tell in the data</p>
+    <h1 id="lead-finding" class="finding">${esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map]))}</h1>
+    <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
+    <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>
+    <button id="open-lead" class="primary" type="button">Open this tell</button>
+  </section>
+  ${controls()}
+  <div class="work-area">
+    ${listMarkup(group)}
+    <div id="detail">${renderDetail(state, data)}</div>
+  </div>`
+}
+
+function announce(): void {
+  const group = currentGroup()
+  const count = group ? visibleTells(group, state).length : 0
+  const subject = state.team?.team ?? 'team'
+  const map = state.map ? title(state.map) : 'map'
+  updates.textContent = `Showing ${count} ${count === 1 ? 'tell' : 'tells'} for ${subject} on ${map}`
+}
+
+function commit(next: State, focusId: string, scrollDetail = false): void {
+  state = next
+  render()
+  history.replaceState(null, '', writeHash(state))
+  announce()
+  root.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`)?.focus({ preventScroll: true })
+  if (scrollDetail) {
+    const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    root.querySelector<HTMLElement>('#detail')?.scrollIntoView({ block: 'start', behavior })
+  }
+}
+
+function reloadError(): void {
+  root.innerHTML = '<section class="load-error" role="alert"><p>The data could not be loaded. Reload the page.</p><button id="reload" type="button">Reload</button></section>'
+}
+
+root.addEventListener('change', (event) => {
+  const control = event.target
+  if (!(control instanceof HTMLSelectElement || control instanceof HTMLInputElement)) return
+  if (control.id === 'team') {
+    let selected: [string, string]
+    try {
+      selected = JSON.parse(decodeURIComponent(control.value)) as [string, string]
+    } catch {
+      return
+    }
+    const team = { team: selected[0], circuit: selected[1] }
+    const next: State = { ...state, team, map: mapForTeam(data, team), selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, control.id)
+  } else if (control.id === 'map') {
+    const next: State = { ...state, map: control.value, selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, control.id)
+  } else if (control.name === 'grade') {
+    const next: State = { ...state, minGrade: control.value as State['minGrade'], selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, control.id)
+  } else if (control.name === 'kind') {
+    const next: State = { ...state, kind: control.value as State['kind'], selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, control.id)
+  }
+})
+
+function currentGroupFor(data: Data, current: State): Group | undefined {
+  return current.team && current.map ? groupFor(data, current.team.team, current.team.circuit, current.map) : undefined
+}
+
+root.addEventListener('click', (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button')
+  if (!button) return
+  if (button.id === 'reload') {
+    location.reload()
+  } else if (button.id === 'open-lead') {
+    const lead = featuredTell(data)
+    if (!lead) return
+    const team = { team: lead.group.team, circuit: lead.group.circuit }
+    let next: State = { ...state, team, map: lead.group.map, kind: 'all' }
+    if (gradeInfo(lead.tell.grade).order < gradeInfo(next.minGrade).order) {
+      next.minGrade = lead.tell.grade === 'strict' ? 'proven' : lead.tell.grade
+    }
+    const list = visibleTells(lead.group, next)
+    next.selected = list.indexOf(lead.tell)
+    commit(next, button.id, true)
+  } else if (button.dataset.team) {
+    let selected: [string, string]
+    try {
+      selected = JSON.parse(decodeURIComponent(button.dataset.team)) as [string, string]
+    } catch {
+      return
+    }
+    const team = { team: selected[0], circuit: selected[1] }
+    const next: State = { ...state, team, map: mapForTeam(data, team), selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, button.id)
+  } else if (button.id === 'lower') {
+    const next: State = { ...state, minGrade: 'watch', selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, 'grade-watch')
+  } else if (button.dataset.tell !== undefined) {
+    commit({ ...state, selected: Number(button.dataset.tell) }, button.id)
+  }
+})
+
+void loadData(fetch).then((loaded) => {
+  data = loaded
+  state = initialState(data)
+  render()
+  announce()
+}).catch(reloadError)
+
+function obsoleteScreen() {
 const root = document.querySelector<HTMLElement>('#app')!
 // This node stays mounted while the study rerenders.
 const updates = document.querySelector<HTMLElement>('#updates')!
@@ -643,3 +940,4 @@ onStudy('click', (e) => {
 })
 
 void boot()
+}

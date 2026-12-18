@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && python -m unittest discover -s tests",
     "test:model": "npm run build && node --test tests/model.test.mjs",
+    "test:state": "npm run build && node --test tests/state.test.mjs",
     "start": "python serve.py"
   },
   "devDependencies": {

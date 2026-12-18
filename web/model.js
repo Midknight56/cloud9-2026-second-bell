@@ -1,0 +1,156 @@
+export function title(s) {
+    return s
+        .split('-')
+        .map((part) => part.split('/').map((word) => word ? word[0].toUpperCase() + word.slice(1) : word).join('/'))
+        .join(' ');
+}
+export function signalWords(tell, map) {
+    const start = `${title(tell.agent)}'s ${title(tell.ability)}`;
+    if (tell.kind === 'any')
+        return `${start} in the first 20 s`;
+    if (tell.kind === 'band') {
+        return tell.band === 'mid'
+            ? `${start} between 8 and 20 s`
+            : `${start} before 8 s`;
+    }
+    const [gx, gy] = tell.zone ?? [0, 0];
+    const index = gy * 3 + gx;
+    const label = map?.zones?.[index];
+    return `${start} from ${label || `zone ${index + 1} of 9`}`;
+}
+export function tellSentence(group, tell, map) {
+    return `When ${signalWords(tell, map)}, ${group.team} plants at ${title(group.map)} ${tell.site} ${tell.hits} times in ${tell.rounds}.`;
+}
+export function usualWords(_group, tell) {
+    return `Usual share of ${tell.site}: ${Math.round(100 * tell.usual)}%. With this signal: ${Math.round(100 * tell.share)}%.`;
+}
+const grades = {
+    strict: {
+        label: 'Very strong',
+        order: 3,
+        text: 'At least 12 rounds, 85% to one site, 35 points above the usual share.',
+    },
+    proven: {
+        label: 'Strong',
+        order: 2,
+        text: 'At least 12 rounds, 80% to one site, 30 points above the usual share, and it holds when any one series is removed.',
+    },
+    likely: {
+        label: 'Likely',
+        order: 1,
+        text: 'At least 10 rounds, 80% to one site, 30 points above the usual share.',
+    },
+    watch: {
+        label: 'Watch',
+        order: 0,
+        text: 'At least 8 rounds, 75% to one site, 25 points above the usual share.',
+    },
+};
+export function gradeInfo(grade) {
+    return grades[grade];
+}
+export function chanceLine(shuffle, grade) {
+    const result = shuffle[grade];
+    const chance = String(Math.round(result.chance_mean * 10) / 10);
+    return `Tells this strong in the data: ${result.real}. By chance: about ${chance}.`;
+}
+/** Compare a tell with chance using only signals of its own kind: time tells against time signals, cast spots against all signals. */
+export function chanceLineFor(file, tell) {
+    const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones;
+    return chanceLine(source, tell.grade);
+}
+export function teamList(data) {
+    const teams = new Map();
+    for (const group of data.tells.groups) {
+        const key = `${group.team}\0${group.circuit}`;
+        const entry = teams.get(key) ?? { team: group.team, circuit: group.circuit, groups: 0, tells: 0 };
+        entry.groups += 1;
+        entry.tells += group.tells.filter((tell) => tell.grade === 'strict' || tell.grade === 'proven').length;
+        teams.set(key, entry);
+    }
+    return [...teams.values()]
+        .sort((a, b) => {
+        const aCloud9 = a.team.toLowerCase().includes('cloud9');
+        const bCloud9 = b.team.toLowerCase().includes('cloud9');
+        return Number(bCloud9) - Number(aCloud9) || a.team.localeCompare(b.team);
+    })
+        .map((entry) => ({
+        ...entry,
+        label: entry.circuit === 'GC' && !/\bGC$/.test(entry.team) ? `${entry.team} (GC)` : entry.team,
+    }));
+}
+export function mapsFor(data, team, circuit) {
+    const maps = new Map();
+    for (const group of data.tells.groups) {
+        if (group.team !== team || group.circuit !== circuit)
+            continue;
+        const entry = maps.get(group.map) ?? { map: group.map, rounds: 0, tells: 0, best: null };
+        entry.rounds += group.rounds;
+        for (const tell of group.tells) {
+            if (tell.grade === 'strict' || tell.grade === 'proven')
+                entry.tells += 1;
+            if (entry.best === null || gradeInfo(tell.grade).order > gradeInfo(entry.best).order)
+                entry.best = tell.grade;
+        }
+        maps.set(group.map, entry);
+    }
+    return [...maps.values()].sort((a, b) => b.tells - a.tells || b.rounds - a.rounds || a.map.localeCompare(b.map));
+}
+export function groupFor(data, team, circuit, map) {
+    return data.tells.groups.find((group) => group.team === team && group.circuit === circuit && group.map === map);
+}
+export function sortedTells(group, minGrade = 'watch') {
+    const minimum = gradeInfo(minGrade).order;
+    return group.tells
+        .filter((tell) => gradeInfo(tell.grade).order >= minimum)
+        .sort((a, b) => gradeInfo(b.grade).order - gradeInfo(a.grade).order ||
+        b.lift - a.lift ||
+        b.hits - a.hits ||
+        a.agent.localeCompare(b.agent) ||
+        a.ability.localeCompare(b.ability));
+}
+export function featuredTell(data) {
+    const candidates = data.tells.groups.flatMap((group) => group.tells.map((tell) => ({ group, tell })));
+    candidates.sort((a, b) => {
+        const aWhen = a.tell.kind === 'zone' ? 1 : 0;
+        const bWhen = b.tell.kind === 'zone' ? 1 : 0;
+        const aCloud9 = a.group.team.toLowerCase().includes('cloud9') && gradeInfo(a.tell.grade).order >= gradeInfo('proven').order;
+        const bCloud9 = b.group.team.toLowerCase().includes('cloud9') && gradeInfo(b.tell.grade).order >= gradeInfo('proven').order;
+        return aWhen - bWhen ||
+            Number(bCloud9) - Number(aCloud9) ||
+            gradeInfo(b.tell.grade).order - gradeInfo(a.tell.grade).order ||
+            b.tell.hits - a.tell.hits ||
+            b.tell.lift - a.tell.lift;
+    });
+    return candidates[0];
+}
+export function rowsByHit(tell) {
+    return {
+        hits: tell.rows.filter((row) => row.hit),
+        misses: tell.rows.filter((row) => !row.hit),
+    };
+}
+export function queueKey(row) {
+    return `${row.sid}/${row.number}/${row.round}`;
+}
+export function stripPercent(ms) {
+    const percentage = Math.min(100, Math.max(0, ms / 200));
+    return Math.round(percentage * 10) / 10;
+}
+function isObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+export async function loadData(fetchFn) {
+    const tellsUrl = 'public-data/tells.json';
+    const mapsUrl = 'public-data/maps.json';
+    const [tellsResponse, mapsResponse] = await Promise.all([fetchFn(tellsUrl), fetchFn(mapsUrl)]);
+    if (!tellsResponse.ok)
+        throw new Error(`Could not load ${tellsUrl}`);
+    if (!mapsResponse.ok)
+        throw new Error(`Could not load ${mapsUrl}`);
+    const [tells, maps] = await Promise.all([tellsResponse.json(), mapsResponse.json()]);
+    if (!isObject(tells) || !Array.isArray(tells.groups) || !Array.isArray(tells.bars) || !isObject(tells.shuffle)) {
+        throw new Error('Unexpected data shape');
+    }
+    return { tells: tells, maps: maps };
+}
