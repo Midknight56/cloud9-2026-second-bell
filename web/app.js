@@ -1,4 +1,4 @@
-import { chanceLineFor, featuredTell, gradeInfo, groupFor, loadData, mapsFor, teamList, tellSentence, title, usualWords, } from './model.js';
+import { chanceLineFor, featuredTell, gradeInfo, groupFor, loadData, mapsFor, queueKey, rowsByHit, teamList, tellSentence, title, usualWords, } from './model.js';
 import { parseHash, visibleTells, writeHash } from './state.js';
 import { renderDetail } from './view-detail.js';
 const root = document.querySelector('#app');
@@ -90,7 +90,7 @@ function controls() {
     const mapOptions = maps.map((entry) => option(entry.map, `${title(entry.map)} · ${entry.tells} ${entry.tells === 1 ? 'tell' : 'tells'}`, entry.map === state.map)).join('');
     return `<section class="controls" aria-label="Tell filters">
     <label class="picker"><span>Team</span><select id="team" aria-label="Team">${teamOptions()}</select></label>
-    <div class="self-pickers" role="group" aria-label="Our tells">${cloud9.map((entry, index) => `<button id="self-${index}" type="button" data-team="${esc(teamKey(entry.team, entry.circuit))}" aria-label="Our tells: ${esc(entry.label)}" aria-pressed="${state.team?.team === entry.team && state.team.circuit === entry.circuit}">Our tells</button>`).join('')}</div>
+    <div class="self-pickers" role="group" aria-label="Our tells">${cloud9.map((entry, index) => `<button id="self-${index}" type="button" data-team="${esc(teamKey(entry.team, entry.circuit))}" aria-label="Our tells: ${esc(entry.label)}" aria-pressed="${state.team?.team === entry.team && state.team.circuit === entry.circuit}">Our tells: ${esc(entry.label)}</button>`).join('')}</div>
     <label class="picker"><span>Map</span><select id="map" aria-label="Map">${mapOptions}</select></label>
     <fieldset id="grade" class="choice-group"><legend>Signal strength</legend>
       <label><input id="grade-proven" type="radio" name="grade" value="proven"${state.minGrade === 'proven' ? ' checked' : ''}>Strong and up</label>
@@ -127,7 +127,7 @@ function listMarkup(group) {
         : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`;
     return `<section id="tells" aria-labelledby="tells-heading">
     <div class="section-heading"><h2 id="tells-heading">${esc(group.team)} on ${esc(title(group.map))}</h2>
-      <p class="meta">${esc(group.rounds)} attack rounds · ${esc(siteSplit)}</p></div>
+      <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · ${esc(siteSplit)}</p></div>
     ${empty}<ol class="tell-list">${items}</ol>
   </section>`;
 }
@@ -141,7 +141,7 @@ function render() {
     root.innerHTML = `<header class="top">
     <div class="brand"><img src="/mark.svg" alt=""><span>Second Bell</span></div>
     <p class="tagline">Opening tells: what a team's first 20 seconds give away.</p>
-    <p class="dataset">${esc(counts.rounds)} rounds · ${esc(counts.series)} series · ${esc(years[0])} to ${esc(years[1])}</p>
+    <p class="dataset">${esc(counts.rounds.toLocaleString('en-US'))} rounds · ${esc(counts.series.toLocaleString('en-US'))} series · ${esc(years[0])} to ${esc(years[1])}</p>
   </header>
   <section id="lead" class="lead" aria-labelledby="lead-finding">
     <p class="eyebrow">Strongest tell in the data</p>
@@ -181,7 +181,25 @@ root.addEventListener('change', (event) => {
     const control = event.target;
     if (!(control instanceof HTMLSelectElement || control instanceof HTMLInputElement))
         return;
-    if (control.id === 'team') {
+    if (control instanceof HTMLInputElement && control.type === 'checkbox' && control.dataset.queue !== undefined) {
+        const group = currentGroup();
+        const tell = selectedTell();
+        const key = control.dataset.queue;
+        const row = tell?.rows.find((item) => queueKey(item) === key);
+        if (!group || !tell || !row)
+            return;
+        const queue = { ...state.queue };
+        if (control.checked)
+            queue[key] = queueItem(group, tell, row);
+        else
+            delete queue[key];
+        state = { ...state, queue };
+        updateQueueCheckboxes();
+        updates.textContent = control.checked
+            ? 'Added 1 rounds to the review queue'
+            : 'Removed 1 round from the review queue';
+    }
+    else if (control.id === 'team') {
         let selected;
         try {
             selected = JSON.parse(decodeURIComponent(control.value));
@@ -213,11 +231,59 @@ root.addEventListener('change', (event) => {
 function currentGroupFor(data, current) {
     return current.team && current.map ? groupFor(data, current.team.team, current.team.circuit, current.map) : undefined;
 }
+function selectedTell() {
+    const group = currentGroup();
+    return group && state.selected !== null ? visibleTells(group, state)[state.selected] : undefined;
+}
+function queueItem(group, tell, row) {
+    return {
+        key: queueKey(row),
+        team: group.team,
+        map: group.map,
+        tell: tellSentence(group, tell, data.maps[group.map]),
+        sid: row.sid,
+        number: row.number,
+        round: row.round,
+        date: row.date,
+        opp: row.opp,
+        site: row.site,
+        hit: row.hit,
+    };
+}
+function updateQueueCheckboxes() {
+    root.querySelectorAll('input[data-queue]').forEach((input) => {
+        input.checked = Boolean(state.queue[input.dataset.queue ?? '']);
+    });
+}
+function addRowsToQueue(rows) {
+    const group = currentGroup();
+    const tell = selectedTell();
+    if (!group || !tell)
+        return;
+    const queue = { ...state.queue };
+    let added = 0;
+    for (const row of rows) {
+        const item = queueItem(group, tell, row);
+        if (!queue[item.key])
+            added += 1;
+        queue[item.key] = item;
+    }
+    state = { ...state, queue };
+    updateQueueCheckboxes();
+    updates.textContent = `Added ${added} rounds to the review queue`;
+}
 root.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button)
         return;
-    if (button.id === 'reload') {
+    if (button.id === 'queue-misses' || button.id === 'queue-all') {
+        const tell = selectedTell();
+        if (!tell)
+            return;
+        const { hits, misses } = rowsByHit(tell);
+        addRowsToQueue(button.id === 'queue-misses' ? misses : [...hits, ...misses]);
+    }
+    else if (button.id === 'reload') {
         location.reload();
     }
     else if (button.id === 'open-lead') {
