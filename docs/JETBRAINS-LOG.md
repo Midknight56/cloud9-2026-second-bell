@@ -14,3 +14,4 @@
 | 2026-12-18 12:16 | Junie task (Junie Lite) | sb-06-model | task/model | finished | 3.1 |
 | 2026-12-18 12:30 | Junie task (Junie Lite) | sb-07-screen | task/screen1 | finished | 12.3 |
 | 2026-12-18 12:34 | Junie review (Junie Lite) | sb-07-screen-review | task/screen1 | finished | 2.5 |
+| 2026-12-18 12:44 | Junie task (Junie Lite) | sb-08-detail | task/screen2 | finished | 8.5 |
