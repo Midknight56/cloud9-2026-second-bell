@@ -11,3 +11,4 @@
 | 2026-12-18 11:59 | Junie task (Junie Lite) | sb-04-collect | task/collect | finished | 4.4 |
 | 2026-12-18 12:08 | Junie task (Junie Lite) | sb-05-publish | task/publish | finished | 8.3 |
 | 2026-12-18 12:12 | Junie review (Junie Lite) | sb-05-publish-review | task/publish | finished | 2.2 |
+| 2026-12-18 12:16 | Junie task (Junie Lite) | sb-06-model | task/model | finished | 3.1 |
