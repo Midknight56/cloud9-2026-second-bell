@@ -66,10 +66,13 @@ export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }
   const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=' + scale] })
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale })
   await context.addInitScript(OVERLAY)
+  let film
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  // A new page load wipes the overlay: put the current caption back at once, so every shot carries its caption.
+  page.on('domcontentloaded', () => { page.evaluate((h) => window.__film && window.__film.caption(h), film.captionHtml).catch(() => {}) })
   const cdp = await context.newCDPSession(page)
   const frames = []
   let n = 0
@@ -79,7 +82,7 @@ export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }
     frames.push({ file, ts: metadata.timestamp })
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
   })
-  const film = { browser, context, page, cdp, frames, errors, cues: [], t0: null, caption: null, viewport, scale }
+  film = { captionHtml: '', browser, context, page, cdp, frames, errors, cues: [], t0: null, caption: null, viewport, scale }
   film.start = async () => { await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(viewport.width * scale), maxHeight: Math.round(viewport.height * scale), everyNthFrame: 1 }) }
   return film
 }
@@ -91,6 +94,7 @@ const words = (s) => s.replace(/<[^>]+>/g, '').trim().split(/\s+/).length
 export async function say(film, html) {
   const at = now()
   if (film.caption) film.caption.end = at
+  film.captionHtml = html
   film.caption = { start: at, text: html.replace(/<[^>]+>/g, ''), end: null }
   film.cues.push(film.caption)
   await film.page.evaluate((h) => window.__film.caption(h), html)
