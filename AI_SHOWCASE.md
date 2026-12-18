@@ -1,21 +1,36 @@
-# Second Bell | Challenge the alternate clock
+# Second Bell: how the 0.4.0 rebuild was made
 
 ## The obstacle
 
-An opening clock is useful only if the reader knows which game and round started it. The first implementation assigned the clock, player lookup and map bounds inside the freeze-end branch. PyCharm flagged all three as potentially unassigned at later reads. These were control-flow warnings. There was no observed production crash.
+Version 0.3.1 asked if two abilities in the first seconds follow each other more than the round clock explains. On the real data the answer was almost always "no". The best real effect was +6.6 points. So the question changed to opening tells: does a team's first 20 seconds show where it will plant? That needed a new data path, a shuffle test and a new screen in one working session.
 
 ## How the work was divided
 
-The task was to implement the Second Bell design, test its assumptions independently and prepare the judge path. PyCharm 2026.3.1 analyzed the Python code. WebStorm 2026.3.1 examined the TypeScript source. Both used their command-line inspection tools on separate source snapshots. No licensed match archive or prepared study was included in the inspection projects.
+Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. Small faults were fixed by hand and are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
 
-The reader now initializes the clock, player lookup and map bounds before the loop. It still requires a verified round before accepting a use. The timing callbacks name their inputs separately. In the viewer, a compact assignment now uses Number and the unused percentage helper is gone.
+| Piece | Tool |
+| --- | --- |
+| Plant reader, site clustering, tells and shuffle test, series reader, public data writer | Junie tasks 1 to 5 |
+| Screen model, screen parts 1 to 3, release package | Junie tasks 6 to 10 |
+| Review of each task | Junie review, 6 runs |
+| Code checks on the final code | PyCharm 2026.3.1 on `analysis` (0 problems), WebStorm 2026.3.1 on `src` |
 
-## What changed and how to check it
+Junie ran 10 tasks for 72.8 minutes and 6 reviews for 13.9 minutes. The log has one row for every run.
 
-PyCharm first flagged three possible reads before assignment on December 13. A later timing pass flagged two shadowed names. The 17:05:44 and 17:36:01 snapshots list no analysis findings. WebStorm flagged the assignment and unused helper at 17:21:47. Both cleared in the 17:34:14 report, which still lists ten HTML and CSS findings. Independent timing tests check simultaneous events, repeated uses, exact boundaries and a round without a partner.
+## One real problem, and the fix
 
-Read the [implementation](analysis/timing.py), [regression test](tests/test_timing.py), [inspection profile](.idea/inspectionProfiles/Contest.xml) and [verification notes](docs/VERIFICATION.md). See the [dated inspection index](docs/INSPECTIONS.json) and [Windows inspection launcher](scripts/inspect.ps1). The index records the tool, start time, area, diagnostic line numbers and hash of each private completion log. The line numbers refer to each original inspection snapshot. The command sequence in the [README](README.md) reproduces the practice exercise and tests. An editor user can inspect the analysis folder in PyCharm and the src folder in WebStorm with the same Contest profile. The recorded findings apply to the dated snapshots and can change with tool versions.
+The detail panel passed its own tests but a screenshot showed no styles. Junie had left the old stylesheet inside a disabled `@media not all` block, and the new detail rules landed inside that block. Counting braces found it. The stylesheet now parses with every rule live. The browser flow test now checks three phone widths, the print sheet and accessibility, so a dead stylesheet fails a test.
 
-## Limits of the evidence
+## Mistakes the checks caught
 
-The code review, first-use exercise and recorded tests were automated. They measure software behavior. They provide no evidence of time saved by a human coach, player endorsement or any change in match results. Historical checks used local code. The practice exercise uses invented examples.
+- The release task left the old screen as a 650 line unused function. WebStorm listed it as unused. It is gone.
+- Junie's review of the plant reader asked for a kept test of the feed path guard. The test is in `tests/test_plants.py`.
+- The first totals did not match the research probe. The probe had measured cast zones on values already scaled to 0 to 1. [The real data check](docs/REAL-DATA-CHECK.md) shows both sets of numbers.
+
+## What to check
+
+[Tells and shuffle test](analysis/tells.py), [its tests](tests/test_tells.py), [browser flow on the real data](tests/flows.mjs), [outside check](docs/OUTSIDE-CHECK.md), [JetBrains inspection index](docs/INSPECTIONS.json).
+
+## Limits
+
+Junie Lite is a small model. It needed corrections in several places, listed in the log. The inspection counts apply to the dated runs.

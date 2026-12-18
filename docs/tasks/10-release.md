@@ -36,7 +36,7 @@ Order:
 9. `## Checked against an outside record`: one paragraph and link to `docs/OUTSIDE-CHECK.md` (it exists or will; link it anyway).
 10. `## Tests`: the commands.
 11. `## Data and rights`: link `public-data/DATA-NOTICE.md`; the Riot line.
-12. `## Tools`: one short paragraph: built in PyCharm, WebStorm and with the Junie coding agent; the log of every tool run is `docs/JETBRAINS-LOG.md`; the workflow story is `AI_SHOWCASE.md`.
+12. `## Tools`: one short paragraph: built in PyCharm, WebStorm and with a coding agent; the log of every tool run is `docs/JETBRAINS-LOG.md`; the workflow story is `AI_SHOWCASE.md`.
 
 ## `docs/RELEASE-0.4.0.md`
 Short: what changed from 0.3.1 (the question, the screen, real data, the outside check), the package name and sha256 (fill from the build), the tests that ran with pass counts (run them and read the numbers), the known limits.

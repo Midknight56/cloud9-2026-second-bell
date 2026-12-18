@@ -20,6 +20,9 @@ SHA-256: `85b8ef176544710d465ea980ef43abf9b7cd035c6f9f60409ea0e7abe42196dd`
 - `npm run test:package`: 6 passed separately.
 - `npm run package`: passed and produced the archive above.
 
+- Browser flow on the real public data (`npm run test:browser`): passed. It covers the default finding, open tell, team and map change, review queue and print sheet, a broken link hash, a data failure, three phone widths and accessibility (no serious or critical findings).
+- JetBrains checks on the final code: PyCharm on `analysis` 0 problems. WebStorm on `src` 62 findings, none a defect (see `docs/JETBRAINS-LOG.md`).
+
 ## Known limits
 
 The public data contains counts and round references, not raw match files. Tells and shuffle results do not prove intent or predict match outcomes. The outside comparison covers 9 series; round endings differed in 3 of 417 rounds and plant presence differed in 2. See the [real data check](REAL-DATA-CHECK.md) and [outside check](OUTSIDE-CHECK.md) for scope and listed differences.

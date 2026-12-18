@@ -1,0 +1,34 @@
+{
+  "_status": "DRAFT 18 Dec 2026. Public source story. The film does not exist yet, so the fields said, place, full_use and the film times are empty on purpose.",
+  "who": "Cloud9 VALORANT coaches and analysts who prepare for the next opponent",
+  "problem": "Finding what a team gives away means scrubbing through hours of footage by hand",
+  "why": "A tell in the first 20 seconds shows the defence where the plant will go before it happens",
+  "true_story": {
+    "words": "The contest brief for the VALORANT category asks for tools that save coaches from countless hours manually scrubbing through footage. (Quoted from the lead's plan record of the brief; re-read the live page before the film.)",
+    "source": "public source: https://cloud9.devpost.com/details/submission-specifics (Sky's The Limit 2026, VALORANT category brief)"
+  },
+  "said": {
+    "who": "",
+    "problem": "",
+    "why": ""
+  },
+  "setting": "A Cloud9 analyst's prep desk before a VCT Americas match: the team, the map, the opponent's rounds",
+  "place": [],
+  "full_use": [],
+  "real_data": {
+    "what": "13,659 rounds of VCT Americas and Game Changers North America play, 2025 and 2026 (GRID starter data), as small totals in public-data",
+    "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
+    "at": ""
+  },
+  "outside_check": {
+    "answer_by": "vlr.gg match pages (public results written by others)",
+    "source": "https://www.vlr.gg/530909 and 8 more series, listed in docs/OUTSIDE-CHECK.md",
+    "total": 417,
+    "matched": 417,
+    "refused": 0,
+    "wrong": 0,
+    "said": "",
+    "proof": "docs/outside-check.json",
+    "extra": "Round winner and side matched in 417 of 417 rounds. 3 rounds ended differently on the page and 2 plant checks differ; all are listed."
+  }
+}
