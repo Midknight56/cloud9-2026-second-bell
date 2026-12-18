@@ -1,6 +1,7 @@
 """Public-data generation from synthetic rounds only."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -150,15 +151,23 @@ class PublishTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 write_public(files, folder, {})
 
-    def test_prepare_public_rejects_other_prepare_modes(self):
+    def test_prepare_public_needs_the_starter_folder(self):
+        env = {k: v for k, v in os.environ.items() if k != "STL_DATA_DIR"}
         result = subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "serve.py"),
-                "--prepare-public",
-                "--prepare",
-                "outside.json",
-            ],
+            [sys.executable, str(ROOT / "serve.py"), "--prepare-public"],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("STL_DATA_DIR", result.stderr)
+
+    def test_old_prepare_option_is_gone(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "serve.py"), "--prepare", "x.json"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -166,7 +175,6 @@ class PublishTests(unittest.TestCase):
         )
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("--prepare-public", result.stderr)
 
 
 if __name__ == "__main__":

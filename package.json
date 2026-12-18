@@ -6,10 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && python -m unittest discover -s tests",
-    "start": "python serve.py",
-    "test:browser": "node tests/flows.mjs",
-    "test:package": "python tests/check_archive.py",
-    "demo": "npm run build && python package_demo.py"
+    "test:model": "npm run build && node --test tests/model.test.mjs",
+    "start": "python serve.py"
   },
   "devDependencies": {
     "axe-core": "4.11.0",
