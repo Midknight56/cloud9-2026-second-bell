@@ -35,9 +35,9 @@ async function beat(html, action = async () => {}, min = pace(html)) {
 }
 
 await beat('Second Bell is for <b>Cloud9 VALORANT coaches</b>. This tell comes from real pro matches.', async () => { await moveTo(film, '#lead h1.finding', 1400, -300, 20) })
-await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await moveTo(film, '#lead .usual, #lead p', 1200) })
-await beat('A tell shows the defence <b>where the plant will go</b>, before the plant happens.', async () => { await moveTo(film, '#lead h1.finding', 1200, 250, 40) })
-await beat('When Neon uses Fast Lane before eight seconds, Teevee plants at Lotus A, <b>15 times in 16</b>.', async () => { await sleep(3.2); await click(film, '#open-lead', { ms: 1100 }) })
+await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await show(film, '#tells', 1100, 60); await moveTo(film, '.tell-list li:nth-child(2) .tell', 1000) })
+await beat('A tell shows the defence <b>where the plant will go</b>, before the plant happens.', async () => { await top(film, 900); await moveTo(film, '#lead h1.finding', 1000, 250, 40) })
+await beat('When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, <b>15 times in 16</b>.', async () => { await sleep(3.2); await click(film, '#open-lead', { ms: 1100 }) })
 await beat('Usually Teevee picks A in 51 percent of rounds. With this signal it is <b>94 percent</b>.', async () => { await show(film, '#site-split', 1200); await moveTo(film, '.site-row.is-tell .signal-bar .bar', 1100) })
 await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await show(film, '#strips', 1200); await moveTo(film, '.strip-fig >> nth=0', 1000, 0, 40) })
 await beat('Each line on the strip is an ability use. The bright one is <b>Neon\'s Fast Lane</b>.', async () => { await moveTo(film, '.strip-legend li.signal >> nth=0', 1100) })
@@ -49,14 +49,14 @@ await beat('The coach prints one sheet, with a question for each round.', async 
   await page.emulateMedia({ media: 'print' }); await page.evaluate(() => scrollTo(0, 0)); await sleep(3.6)
   await page.emulateMedia({ media: 'screen' }); await top(film, 800)
 }, 7.5)
-await beat('Now our own team. Pick <b>Cloud9</b> to see what an opponent could read.', async () => { await top(film, 600); await click(film, '#self-0', { ms: 1200 }); await show(film, '#tells', 1000, 40) })
+await beat('Now our own team. Press <b>Our tells: Cloud9</b> to see what an opponent could read.', async () => { await top(film, 600); await click(film, '#self-0', { ms: 1200 }); await show(film, '#tells', 1000, 40) })
 await beat('Cloud9 has tells too. The strongest here: Omen\'s Dark Cover from C Lobby, <b>10 times in 12</b>.', async () => { await moveTo(film, '.tell-list li:first-child .tell', 1100, 0, 30) })
 await beat('Filter by <b>when</b> a signal happens, or where the cast starts.', async () => { await click(film, '#kind label:has(#kind-when)', { ms: 1000 }) })
 await beat('Strong and up keeps only tells that hold when any one series is removed.', async () => { await click(film, '#grade label:has(#grade-proven)', { ms: 1000 }) })
 await beat('Is it real? We shuffle the plant sites 200 times. <b>30 tells</b> are this strong. Chance gives less than one.', async () => {
   await show(film, 'details.method', 900, 80); await click(film, 'details.method summary', { ms: 900 }); await sleep(0.6); await show(film, 'details.method table', 1000, 160)
 })
-await beat('We checked <b>417 rounds</b> against public match pages. Every winner and side matched.', async () => {
+await beat('We checked <b>417 rounds</b> against public match pages. Every winner and side matched. Three round endings differ, and are listed.', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=24&what=' + encodeURIComponent('public match pages, written by others')))
   await sleep(0.5)
 })
@@ -69,9 +69,9 @@ await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} review
 await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=22&what=' + encodeURIComponent('rules for the agent')))
 }, 4.6)
-await beat('PyCharm found no problems in the analysis code. WebStorm checked the screen code.', async () => {
+await beat('PyCharm found no problems in the analysis code. WebStorm listed 19 notes about template text.', async () => {
   await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
-}, 5.6)
+}, 6.8)
 await beat('Second Bell shows the chance count beside every tell, so a coach knows what to trust.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#lead h1.finding'); await sleep(0.4)
 }, 7)
