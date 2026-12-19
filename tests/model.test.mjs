@@ -3,11 +3,14 @@ import test from 'node:test'
 import {
   chanceLineFor,
   chanceLine,
+  chanceNumbers,
+  elsewhereTells,
   featuredTell,
   gradeInfo,
   groupFor,
   loadData,
   mapsFor,
+  monogram,
   queueKey,
   rowsByHit,
   signalWords,
@@ -277,4 +280,39 @@ test('chanceLineFor compares a time tell with time signals only', () => {
   assert.equal(chanceLineFor(file, { kind: 'band', grade: 'strict' }), 'Tells this strong in the data: 4. By chance: about 0.5.')
   assert.equal(chanceLineFor(file, { kind: 'zone', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
   assert.equal(chanceLineFor({ shuffle }, { kind: 'band', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
+})
+
+test('monogram gives two capital letters for an agent chip', () => {
+  assert.equal(monogram('neon'), 'NE')
+  assert.equal(monogram('kay/o'), 'KA')
+  assert.equal(monogram('x'), 'X')
+})
+
+test('elsewhereTells lists the strongest very strong tell of other team and map pairs, most rounds first', () => {
+  const mk = (team, map, hits, rounds, grade = 'strict') => makeGroup({ team, teamId: team, map, circuit: 'VCT', tells: [makeTell({ hits, rounds, grade })] })
+  const file = {
+    ...data,
+    tells: {
+      ...data.tells,
+      groups: [
+        mk('Cloud9', 'lotus', 15, 16),
+        mk('Alpha', 'haven', 21, 21),
+        mk('Alpha', 'haven', 12, 12),
+        mk('Beta', 'split', 14, 15),
+        mk('Gamma', 'pearl', 13, 14, 'likely'),
+        mk('Delta', 'ascent', 13, 14),
+      ],
+    },
+  }
+  const list = elsewhereTells(file, { team: 'Cloud9', circuit: 'VCT', map: 'lotus' }, 3)
+  assert.deepEqual(list.map((x) => `${x.group.team} ${x.group.map} ${x.tell.hits}/${x.tell.rounds}`), ['Alpha haven 21/21', 'Beta split 14/15', 'Delta ascent 13/14'])
+  assert.equal(elsewhereTells(file, null, 10).length, 4)
+})
+
+test('chanceNumbers returns the real count and the chance count that chanceLineFor words', () => {
+  const shuffle = { strict: { real: 30, chance_mean: 0.83, chance_max: 5, trials: 200 } }
+  const timeOnly = { strict: { real: 4, chance_mean: 0.5, chance_max: 2, trials: 200 } }
+  const file = { shuffle, shuffleWithoutZones: timeOnly }
+  assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200 })
+  assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200 })
 })

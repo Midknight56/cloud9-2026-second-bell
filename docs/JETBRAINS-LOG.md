@@ -32,3 +32,7 @@
 | 2026-12-18 14:36 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, after the fixes | task/film | 0 problems | - |
 | 2026-12-18 14:36 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.4.1 code | task/film | 19 findings: template string parse noise; no defect | - |
 | 2026-12-18 14:38 | lane lead, by hand | film capture, voice, music bed and mix scripts (docs/film) | task/film | done | - |
+| 2026-12-19 10:55 | Junie task (Junie Lite) | sb-09-fonts-test | task/look-050 | finished | 1 |
+| 2026-12-19 11:20 | lane lead, by hand | Broadcast look 0.5.0: score bug, banner, feed, tile map, evidence column, ticker, bundled fonts; model helpers written test first (`monogram`, `elsewhereTells`, `chanceNumbers`) | task/look-050 | done | - |
+| 2026-12-19 11:03 | Junie review (Junie Lite) | sb-look-review | task/look-050 | finished | 2 |
+| 2026-12-19 11:40 | lane lead, by hand | fixed both findings of the Junie review (grade now in the feed button name; "Now showing" label in the score bug) | task/look-050 | done | - |

@@ -1,4 +1,4 @@
-import { chanceLineFor, featuredTell, gradeInfo, groupFor, loadData, mapsFor, queueKey, rowsByHit, teamList, tellSentence, title, usualWords, } from './model.js';
+import { chanceLineFor, elsewhereTells, featuredTell, gradeInfo, groupFor, loadData, mapsFor, monogram, queueKey, rowsByHit, teamList, tellSentence, title, usualWords, } from './model.js';
 import { parseHash, visibleTells, writeHash } from './state.js';
 import { queueFromJson } from './queue-parts.js';
 import { renderDetail } from './view-detail.js';
@@ -124,12 +124,20 @@ function listMarkup(group) {
         .map(([site, count]) => `${site} ${count}`)
         .join(' · ');
     const items = list.map((tell, index) => {
-        const shortUsual = `usual ${Math.round(100 * tell.usual)}%, with signal ${Math.round(100 * tell.share)}%`;
-        const extra = tell.holds ? ' · holds when a series is removed' : '';
+        const when = tell.kind === 'any' ? 'first 20 s' : tell.kind === 'band' ? (tell.band === 'mid' ? '8 to 20 s' : 'before 8 s') : `from ${data.maps[group.map]?.zones?.[(tell.zone?.[1] ?? 0) * 3 + (tell.zone?.[0] ?? 0)] ?? 'a map area'}`;
+        const extra = tell.holds ? ' · holds without any one series' : '';
+        const shortUsual = `${tell.series} series · usual ${Math.round(100 * tell.usual)}%, with signal ${Math.round(100 * tell.share)}%${extra}`;
         return `<li><button class="tell" id="tell-${index}" type="button" data-tell="${index}" aria-pressed="${state.selected === index}">
-      <span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span>
-      <span class="tell-sentence">${esc(tellSentence(group, tell, data.maps[group.map]))}</span>
-      <small>${esc(tell.series)} series · ${esc(shortUsual)}${esc(extra)}</small>
+      <span class="rk" aria-hidden="true">${index + 1}</span>
+      <span class="mono g-${esc(tell.grade)}" aria-hidden="true">${esc(monogram(tell.agent))}</span>
+      <span class="tell-main">
+        <span class="t1" aria-hidden="true">${esc(title(tell.agent))}'s ${esc(title(tell.ability))}</span>
+        <span class="t2" aria-hidden="true">${esc(when)} <i>to</i> <b>${esc(tell.site)}</b></span>
+        <span class="tell-sentence visually-hidden">${esc(tellSentence(group, tell, data.maps[group.map]))} Grade: ${esc(gradeInfo(tell.grade).label)}.</span>
+        <span class="meter" aria-hidden="true"><i style="width:${Math.round(100 * tell.share)}%"></i></span>
+        <small>${esc(shortUsual)}</small>
+      </span>
+      <span class="score" aria-hidden="true"><b>${esc(tell.hits)}</b><em>/${esc(tell.rounds)}</em><span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span></span>
     </button></li>`;
     }).join('');
     const lowerCount = Math.max(0, visibleTells(group, { ...state, minGrade: 'watch' }).length - list.length);
@@ -142,6 +150,39 @@ function listMarkup(group) {
     ${empty}<ol class="tell-list">${items}</ol>
   </section>`;
 }
+function ticker(group) {
+    const list = elsewhereTells(data, group && state.team ? { team: group.team, circuit: group.circuit, map: group.map } : null, 3);
+    if (!list.length)
+        return '';
+    const items = list.map((entry, index) => {
+        const tell = entry.tell;
+        const circuit = entry.group.circuit !== 'VCT' ? ` ${entry.group.circuit}` : '';
+        return `<li><button type="button" class="ticker-item" id="elsewhere-${index}" data-elsewhere="${index}"><b>${esc(tell.hits)}/${esc(tell.rounds)}</b> <span>${esc(entry.group.team)}${esc(circuit)} ${esc(title(entry.group.map))}</span> <em>${esc(title(tell.agent))}'s ${esc(title(tell.ability))} to ${esc(tell.site)}</em></button></li>`;
+    }).join('');
+    return `<nav id="ticker" class="ticker" aria-label="Strongest tells elsewhere"><span class="ticker-tag">Strongest elsewhere</span><ul>${items}</ul></nav>`;
+}
+let counted = false;
+function countUp() {
+    if (counted)
+        return;
+    counted = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return;
+    const targets = [...root.querySelectorAll('[data-count]')];
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now) => {
+        const k = Math.min(1, (now - start) / duration);
+        const eased = 1 - (1 - k) ** 3;
+        for (const el of targets)
+            el.textContent = String(Math.round(Number(el.dataset.count) * eased));
+        if (k < 1)
+            requestAnimationFrame(tick);
+    };
+    for (const el of targets)
+        el.textContent = '0';
+    requestAnimationFrame(tick);
+}
 function render() {
     const group = currentGroup();
     const lead = featuredTell(data);
@@ -149,16 +190,29 @@ function render() {
         throw new Error('No tell is available');
     const counts = data.tells.counts;
     const years = data.tells.range.map((date) => date.slice(0, 4));
-    root.innerHTML = `<header class="top">
-    <div class="brand"><img src="/mark.svg" alt=""><span>Second Bell</span></div>
-    <p class="tagline">Opening tells: what a team's first 20 seconds give away.</p>
-    <p class="dataset">${esc(counts.rounds.toLocaleString('en-US'))} rounds · ${esc(counts.series.toLocaleString('en-US'))} series · ${esc(years[0])} to ${esc(years[1])}</p>
+    const sideMap = state.map ? title(state.map) : '';
+    const circuit = state.team?.circuit && state.team.circuit !== 'VCT' ? state.team.circuit : '';
+    const teamName = (state.team?.team ?? '').replace(new RegExp(`\\s*${circuit}$`), '');
+    const leadTell = lead.tell;
+    root.innerHTML = `<header class="top bug">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 17H12L16 7V26L20 17H34M6 24H20L24 14V33L28 24H34" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none"/></svg><span>Second Bell</span></div>
+    <div class="ctx">
+      <span class="ctx-label">Now showing</span><span class="team">${esc(teamName)}</span>${circuit ? `<span class="circuit">${esc(circuit)}</span>` : ''}
+      <i class="sep" aria-hidden="true">&#9656;</i><span class="where">${esc(sideMap)}</span>
+      <i class="sep" aria-hidden="true">&#9656;</i><span class="where">Attack</span>
+      ${group ? `<span class="pill">${esc(group.rounds.toLocaleString('en-US'))} attack rounds</span>` : ''}
+      <span class="pill tagline">Opening tells: what a team's first 20 seconds give away.</span>
+    </div>
+    <p class="dataset"><i class="live" aria-hidden="true"></i>${esc(counts.rounds.toLocaleString('en-US'))} rounds · ${esc(counts.series.toLocaleString('en-US'))} series · ${esc(years[0])} to ${esc(years[1])}</p>
   </header>
   <section id="lead" class="lead" aria-labelledby="lead-finding">
-    <p class="eyebrow">Strongest tell in the data</p>
-    <h1 id="lead-finding" class="finding">${esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map]))}</h1>
-    <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
-    <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>
+    <div class="lead-count" aria-hidden="true"><b data-count="${esc(leadTell.hits)}">${esc(leadTell.hits)}</b><span>/${esc(leadTell.rounds)}</span></div>
+    <div class="lead-text">
+      <p class="eyebrow">Strongest tell in the data</p>
+      <h1 id="lead-finding" class="finding">${esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map]))}</h1>
+      <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
+      <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>
+    </div>
     <button id="open-lead" class="primary" type="button">Open this tell</button>
   </section>
   ${controls()}
@@ -167,8 +221,10 @@ function render() {
     <div id="detail">${renderDetail(state, data)}</div>
     ${renderQueue(state, data)}
   </div>
+  ${ticker(group)}
   ${renderMethod(data)}
   ${renderSheet(state, data)}`;
+    countUp();
 }
 function announce() {
     const group = currentGroup();
@@ -185,7 +241,7 @@ function commit(next, focusId, scrollDetail = false) {
     root.querySelector(`#${CSS.escape(focusId)}`)?.focus({ preventScroll: true });
     if (scrollDetail) {
         const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-        root.querySelector('#detail')?.scrollIntoView({ block: 'start', behavior });
+        root.querySelector('.detail-head')?.scrollIntoView({ block: 'start', behavior });
     }
 }
 function reloadError() {
@@ -368,6 +424,15 @@ root.addEventListener('click', (event) => {
         const list = visibleTells(lead.group, next);
         next.selected = list.indexOf(lead.tell);
         commit(next, button.id, true);
+    }
+    else if (button.dataset.elsewhere !== undefined) {
+        const lead = elsewhereTells(data, currentGroup() && state.team && state.map ? { team: state.team.team, circuit: state.team.circuit, map: state.map } : null, 3)[Number(button.dataset.elsewhere)];
+        if (!lead)
+            return;
+        const team = { team: lead.group.team, circuit: lead.group.circuit };
+        const next = { ...state, team, map: lead.group.map, kind: 'all', minGrade: 'likely', selected: null };
+        next.selected = Math.max(0, visibleTells(lead.group, next).indexOf(lead.tell));
+        commit(next, 'open-lead', true);
     }
     else if (button.dataset.team) {
         let selected;

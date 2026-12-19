@@ -190,6 +190,13 @@ export function chanceLineFor(file: TellsFile, tell: Tell): string {
   return chanceLine(source, tell.grade)
 }
 
+/** The two numbers behind chanceLineFor: real count, and the count chance gives. */
+export function chanceNumbers(file: TellsFile, tell: Tell): { real: number; chance: string; trials: number } {
+  const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones
+  const result = source[tell.grade]
+  return { real: result.real, chance: String(Math.round(result.chance_mean * 10) / 10), trials: result.trials }
+}
+
 export function teamList(data: Data): { team: string; circuit: string; label: string; groups: number; tells: number }[] {
   const teams = new Map<string, { team: string; circuit: string; groups: number; tells: number }>()
   for (const group of data.tells.groups) {
@@ -258,6 +265,33 @@ export function featuredTell(data: Data): { group: Group; tell: Tell } | undefin
       b.tell.lift - a.tell.lift
   })
   return candidates[0]
+}
+
+export function monogram(agent: string): string {
+  return title(agent).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
+}
+
+/** The strongest very strong tell of each other team and map pair, most rounds first (the ticker under the screen). */
+export function elsewhereTells(
+  data: Data,
+  current: { team: string; circuit: string; map: string } | null,
+  limit = 3,
+): { group: Group; tell: Tell }[] {
+  const best = new Map<string, { group: Group; tell: Tell }>()
+  for (const group of data.tells.groups) {
+    if (current && group.team === current.team && group.circuit === current.circuit && group.map === current.map) continue
+    for (const tell of group.tells) {
+      if (tell.grade !== 'strict') continue
+      const key = `${group.team}\0${group.circuit}\0${group.map}`
+      const old = best.get(key)
+      if (!old || tell.rounds > old.tell.rounds || (tell.rounds === old.tell.rounds && tell.share > old.tell.share)) {
+        best.set(key, { group, tell })
+      }
+    }
+  }
+  return [...best.values()]
+    .sort((a, b) => b.tell.rounds - a.tell.rounds || b.tell.share - a.tell.share || a.group.team.localeCompare(b.group.team))
+    .slice(0, limit)
 }
 
 export function rowsByHit(tell: Tell): { hits: Row[]; misses: Row[] } {

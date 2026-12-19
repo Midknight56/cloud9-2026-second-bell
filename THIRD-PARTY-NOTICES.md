@@ -1,6 +1,6 @@
 # Source and rights
 
-The license at the root covers only the original work in Second Bell. The logo is an original geometric mark in [mark.svg](web/mark.svg). The film editor in [light-table.svg](web/light-table.svg) was drawn for this project. The interface uses operating system fonts. It has no game art, replay footage, copied champion or character art, music, web fonts, advertising or tracking service. The public data contains match counts and round references from the licensed GRID starter. References to organizations, competition titles or products do not grant rights in their trademarks.
+The license at the root covers only the original work in Second Bell. The logo is an original geometric mark in [mark.svg](web/mark.svg). The film editor in [light-table.svg](web/light-table.svg) was drawn for this project. The interface uses two bundled fonts, Barlow and Barlow Condensed (the Latin subset, woff2 files in `web/`), under the SIL Open Font License 1.1. The license text is in [FONT-LICENSE.txt](FONT-LICENSE.txt). It has no game art, replay footage, copied champion or character art, music, advertising or tracking service. The public data contains match counts and round references from the licensed GRID starter. References to organizations, competition titles or products do not grant rights in their trademarks.
 ## Processing and development dependencies
 
 | Component | Pinned version | License | Use |
@@ -11,7 +11,7 @@ The license at the root covers only the original work in Second Bell. The logo i
 | [orjson](https://github.com/ijl/orjson) | 3.13.0 | MPL 2.0 AND (Apache 2.0 OR MIT) | Read historical inputs |
 | [python-zstandard](https://github.com/indygreg/python-zstandard) | 0.26.0 | BSD 3-Clause | Stream compressed feeds |
 
-The release package excludes those dependencies. Python and Node.js are installed separately. The original license and notices of each dependency remain with that package. Prettier 3.6.2 and Ruff 0.14.6 formatted source during development. No editor, system font, dependency distribution, private study or raw historical input is bundled with the release site.
+The release package excludes those dependencies. Python and Node.js are installed separately. The original license and notices of each dependency remain with that package. Prettier 3.6.2 and Ruff 0.14.6 formatted source during development. No editor, dependency distribution, private study or raw historical input is bundled with the release site.
 
 ## Optional historical source
 

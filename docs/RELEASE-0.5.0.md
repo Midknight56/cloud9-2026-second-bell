@@ -1,0 +1,31 @@
+# Second Bell 0.5.0
+
+## Changes from 0.4.1
+
+A new look for every screen, made for people who watch esports. The screen is laid out like a broadcast: a score bug on top (team, map, side, the data behind it), the strongest tell as a banner with a count-up number, the tell feed on the left with a chip and a score per tell, the map in the middle, and the evidence on the right (where they plant, whether it is a fluke, two rounds side by side). A strip at the bottom shows the strongest tell of other teams and maps and opens it in one click.
+
+The map is drawn as tiles from the plant positions, with every callout name placed clear of the plant dots. Two display fonts (Barlow and Barlow Condensed) are bundled in the app, so the look is the same on every machine and nothing is loaded from the web.
+
+No number changed. The tells, the shuffle test and the review sheet come from the same `public-data` as 0.4.1.
+
+## Release package
+
+File: `dist/second-bell-0.5.0.zip`
+
+SHA-256: see the last line of `npm run package` (the file is rebuilt the same way every time).
+
+## Tests
+
+- Python discovery, including package and font tests: 62 passed.
+- Model: 17 passed (new: `monogram`, `elsewhereTells`, `chanceNumbers`).
+- State: 5, detail: 8, queue: 4 passed.
+- Browser flow on the real public data (`npm run test:browser`): passed. New in 0.5.0: score bug, bundled fonts load from this site, ticker opens another team's tell, count-up lands on the real count, no sideways scroll at 1920x1080, 1366x768, 1280x720, 390, 768 and 320, accessibility (no serious or critical findings).
+- Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
+
+## Fonts
+
+Barlow and Barlow Condensed, Latin subset, SIL Open Font License 1.1. The license text is `FONT-LICENSE.txt` and is in the release package.
+
+## Known limits
+
+The public data contains counts and round references, not raw match files. Tells and shuffle results do not prove intent or predict match outcomes. The outside comparison covers 9 series; see the [real data check](REAL-DATA-CHECK.md) and [outside check](OUTSIDE-CHECK.md).

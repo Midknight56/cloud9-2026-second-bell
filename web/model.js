@@ -59,6 +59,12 @@ export function chanceLineFor(file, tell) {
     const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones;
     return chanceLine(source, tell.grade);
 }
+/** The two numbers behind chanceLineFor: real count, and the count chance gives. */
+export function chanceNumbers(file, tell) {
+    const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones;
+    const result = source[tell.grade];
+    return { real: result.real, chance: String(Math.round(result.chance_mean * 10) / 10), trials: result.trials };
+}
 export function teamList(data) {
     const teams = new Map();
     for (const group of data.tells.groups) {
@@ -123,6 +129,29 @@ export function featuredTell(data) {
             b.tell.lift - a.tell.lift;
     });
     return candidates[0];
+}
+export function monogram(agent) {
+    return title(agent).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+}
+/** The strongest very strong tell of each other team and map pair, most rounds first (the ticker under the screen). */
+export function elsewhereTells(data, current, limit = 3) {
+    const best = new Map();
+    for (const group of data.tells.groups) {
+        if (current && group.team === current.team && group.circuit === current.circuit && group.map === current.map)
+            continue;
+        for (const tell of group.tells) {
+            if (tell.grade !== 'strict')
+                continue;
+            const key = `${group.team}\0${group.circuit}\0${group.map}`;
+            const old = best.get(key);
+            if (!old || tell.rounds > old.tell.rounds || (tell.rounds === old.tell.rounds && tell.share > old.tell.share)) {
+                best.set(key, { group, tell });
+            }
+        }
+    }
+    return [...best.values()]
+        .sort((a, b) => b.tell.rounds - a.tell.rounds || b.tell.share - a.tell.share || a.group.team.localeCompare(b.group.team))
+        .slice(0, limit);
 }
 export function rowsByHit(tell) {
     return {
