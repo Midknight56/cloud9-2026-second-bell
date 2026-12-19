@@ -1,6 +1,6 @@
 # Shot list: Second Bell film
 
-Real screen recording of the packaged build (0.4.1), 1920 by 1080, 30 frames a second, real public data. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0, no credit line). The music bed is made by `music.py` (no samples, no licence). Rebuild: `node docs/film/film.mjs`, then the voice, then `sh docs/film/mix.sh`.
+Real screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, real public data. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0, no credit line). The music bed is made by `music.py` (no samples, no licence). Rebuild: `node docs/film/film.mjs`, then the voice, then `sh docs/film/mix.sh`.
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
