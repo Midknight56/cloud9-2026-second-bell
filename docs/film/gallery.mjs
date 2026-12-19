@@ -18,7 +18,7 @@ const to = async (p, y) => { await p.evaluate((y) => { document.documentElement.
 const at = async (p, sel, off = 90) => { const y = await p.locator(sel).first().evaluate((el, o) => el.getBoundingClientRect().top + scrollY - o, off); await to(p, Math.max(0, y)) }
 const shot = (p, name) => p.screenshot({ path: path.join(OUT, 'gallery', name) })
 
-const p = await mk(1440, 810, 4 / 3)
+const p = await mk(1920, 1080, 1)
 await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#detail { position: static !important; max-height: none !important; overflow: visible !important }'; document.head.appendChild(s) }))
 await p.goto(base + '/'); await p.waitForSelector('#lead h1.finding'); await p.waitForTimeout(500)
 await shot(p, '01.png')                                                    // the lead finding
@@ -33,7 +33,7 @@ await at(p, 'details.method', 80); await p.click('details.method summary'); awai
 const q = await mk(390, 844, 2)
 await q.goto(base + '/'); await q.waitForSelector('#lead h1.finding'); await q.waitForTimeout(500); await q.screenshot({ path: path.join(OUT, 'gallery', '10.png') })
 // thumbnail: 3:2, the product on the finding
-const t = await mk(1440, 960, 1)
+const t = await mk(1620, 1080, 1)
 await t.goto(base + '/'); await t.waitForSelector('#lead h1.finding'); await t.waitForTimeout(500)
 await t.screenshot({ path: path.join(OUT, 'thumbnail.png') })
 await browser.close(); server.close()
