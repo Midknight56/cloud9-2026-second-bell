@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19731)
 const url = `http://127.0.0.1:${port}`
-const folder = 'test-results/0.4.1'
+const folder = 'test-results/0.5.0'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 const errors = []
@@ -49,6 +49,39 @@ try {
   assert.equal(await page.locator('.strip-fig').count() >= 1, true)
   assert.equal(await page.locator('#map svg').count(), 1)
   assert.ok(await page.locator('#rounds input[data-queue]').count() >= 1)
+
+  // Broadcast look (0.5.0): score bug, bundled fonts, ticker, tell chips, nothing leaves the screen at the desktop sizes
+  assert.equal(await page.locator('header.bug .brand').count(), 1)
+  assert.ok(await page.locator('header.bug .team').count() === 1)
+  assert.equal(await page.locator('.tell .mono').count() >= 2, true)
+  assert.equal(await page.locator('#ticker .ticker-item').count(), 3)
+  const fontOk = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).includes('Barlow Condensed') })
+  assert.ok(fontOk, 'the bundled display font loads from this site')
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.brand')).fontFamily.startsWith('"Barlow Condensed"')), true)
+  assert.equal(await page.textContent('.lead-count'), '15/16')
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await desk.goto(url)
+    await desk.waitForSelector('#detail #site-split')
+    const over = await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    assert.ok(over <= 0, `width ${width} overflows by ${over}px`)
+    const box = await desk.evaluate(() => { const r = document.querySelector('#map svg').getBoundingClientRect(); return { top: r.top, width: r.width } })
+    assert.ok(box.top < height && box.width > 300, `the map starts on the first screen at ${width}x${height}`)
+    await desk.screenshot({ path: `${folder}/desktop-${width}.png` })
+    await desk.close()
+  }
+  // The strongest tell elsewhere opens from the ticker
+  await page.click('#elsewhere-0')
+  await page.waitForFunction(() => !document.querySelector('#tells h2').textContent.startsWith('Teevee on'))
+  assert.match(await page.textContent('#tells h2'), / on /)
+  assert.match(await page.textContent('.detail-head h2'), /^When .+ times in \d+\.$/)
+  // With motion on, the big number counts up and lands on the real count
+  const moving = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await moving.goto(url)
+  await moving.waitForSelector('.lead-count')
+  await moving.waitForTimeout(1500)
+  assert.equal(await moving.textContent('.lead-count'), '15/16')
+  await moving.close()
 
   // Change team and map: the list follows
   const before = await page.textContent('#tells h2')

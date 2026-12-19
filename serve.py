@@ -14,7 +14,7 @@ PROJECT = Path(__file__).resolve().parent
 WEB = PROJECT / "web"
 DATA = PROJECT / "public-data"
 CLOSE = datetime(2027, 2, 3, 23, tzinfo=timezone.utc)
-STATIC = re.compile(r"^/[A-Za-z0-9._-]+\.(?:js|css|svg|html|png|ico|json)$")
+STATIC = re.compile(r"^/[A-Za-z0-9._-]+\.(?:js|css|svg|html|png|ico|json|woff2)$")
 PUBLIC = re.compile(r"^/public-data/[A-Za-z0-9._-]+\.json$")
 
 
@@ -96,6 +96,7 @@ def run():
             ".svg": "image/svg+xml",
             ".js": "text/javascript",
             ".json": "application/json; charset=utf-8",
+            ".woff2": "font/woff2",
         }
 
         def __init__(self, *a, **kw):

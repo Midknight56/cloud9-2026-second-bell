@@ -64,7 +64,7 @@ npm run test:queue
 npm run test:package
 ```
 
-Run `npm run package` to rebuild the app and create `dist/second-bell-0.4.0.zip`.
+Run `npm run package` to rebuild the app and create `dist/second-bell-0.5.0.zip`.
 
 ## Data and rights
 

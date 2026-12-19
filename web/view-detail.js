@@ -1,4 +1,4 @@
-import { chanceLineFor, gradeInfo, queueKey, rowsByHit, tellSentence, title, } from './model.js';
+import { chanceLineFor, chanceNumbers, gradeInfo, queueKey, rowsByHit, tellSentence, title, } from './model.js';
 import { visibleTells } from './state.js';
 import { legendItems, nearestSite, placeLabels, plantColour, siteBars, stripMarkers, zoneRect, } from './detail-parts.js';
 const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -61,22 +61,17 @@ function densityRects(map) {
     if (!size || !max)
         return '';
     const cellSize = 480 / size;
+    const gap = 1.1;
     const rects = [];
     for (let row = 0; row < size; row += 1) {
-        let col = 0;
-        while (col < size) {
+        for (let col = 0; col < size; col += 1) {
             const count = cells[row * size + col] ?? 0;
-            if (!count) {
-                col += 1;
+            if (!count)
                 continue;
-            }
-            const start = col;
-            while (col < size && (cells[row * size + col] ?? 0) === count)
-                col += 1;
-            const opacity = Math.min(0.5, 0.08 + 0.45 * Math.sqrt(count / max));
-            const x = start * cellSize;
-            const y = 480 - (row + 1) * cellSize;
-            rects.push(`<rect class="density-cell" x="${x}" y="${y}" width="${(col - start) * cellSize}" height="${cellSize}" fill="#64e5e3" fill-opacity="${opacity}"/>`);
+            const opacity = Math.min(0.92, 0.12 + 0.8 * Math.sqrt(count / max));
+            const x = col * cellSize + gap / 2;
+            const y = 480 - (row + 1) * cellSize + gap / 2;
+            rects.push(`<rect class="density-cell" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${(cellSize - gap).toFixed(2)}" height="${(cellSize - gap).toFixed(2)}" rx="2" fill="#45dbed" fill-opacity="${opacity.toFixed(2)}"/>`);
         }
     }
     return rects.join('');
@@ -106,36 +101,46 @@ function spawnCallouts(map, dots, sites) {
         height: 26,
     }));
     const output = [];
-    for (const callout of map.callouts.filter((item) => item.region.trim().toLowerCase() === 'spawn')) {
-        const textWidth = 6.4 * callout.name.length;
-        const width = textWidth + 2;
-        const height = 14;
-        const x = Math.max(6, Math.min(474 - width, callout.ny * 480));
+    const order = (region) => (region.trim().toLowerCase() === 'spawn' ? 0 : region.trim().toLowerCase() === 'site' ? 2 : 1);
+    const callouts = map.callouts
+        .filter((item) => item.region.trim().toLowerCase() !== 'site')
+        .sort((a, b) => order(a.region) - order(b.region));
+    for (const callout of callouts) {
+        const spawn = order(callout.region) === 0;
+        const label = callout.name.toUpperCase();
+        const size = spawn ? 11 : 9;
+        const width = label.length * (size * 0.66) + 4;
+        const height = size + 4;
+        const originX = callout.ny * 480;
+        const x = spawn
+            ? Math.max(6, Math.min(474 - width, originX))
+            : Math.max(4 + width / 2, Math.min(476 - width / 2, originX));
         const originY = (1 - callout.nx) * 480;
-        const clampY = (y) => Math.max(height / 2, Math.min(480 - height / 2, y));
-        const offsets = [0, ...Array.from({ length: 6 }, (_, index) => [-(index + 1) * 14, (index + 1) * 14]).flat()];
-        let label;
+        const clampY = (y) => Math.max(height / 2 + 2, Math.min(478 - height / 2, y));
+        const offsets = [0, ...Array.from({ length: 4 }, (_, index) => [-(index + 1) * 13, (index + 1) * 13]).flat()];
+        let placed;
         for (const offset of offsets) {
             const y = clampY(originY + offset);
-            const box = { x, y: y - height / 2, width, height };
+            const left = spawn ? x : x - width / 2;
+            const box = { x: left, y: y - height / 2, width, height };
             const clearOfDots = dots.every((dot) => {
                 const dx = Math.max(box.x - dot.x, 0, dot.x - (box.x + box.width));
                 const dy = Math.max(box.y - dot.y, 0, dot.y - (box.y + box.height));
-                return dx ** 2 + dy ** 2 >= 2.4 ** 2;
+                return dx ** 2 + dy ** 2 >= 3.4 ** 2;
             });
             if (clearOfDots && accepted.every((other) => !boxesIntersect(box, other))) {
-                label = { y, box };
+                placed = { y, box };
                 break;
             }
         }
-        if (!label)
+        if (!placed)
             continue;
-        accepted.push(label.box);
-        output.push(`<text class="map-callout" x="${x}" y="${label.y}" text-anchor="start" dominant-baseline="central">${esc(callout.name)}</text>`);
+        accepted.push(placed.box);
+        output.push(`<text class="map-callout${spawn ? ' is-spawn' : ''}" x="${x}" y="${placed.y}" text-anchor="${spawn ? 'start' : 'middle'}" dominant-baseline="central" style="font-size:${size}px">${esc(label)}</text>`);
     }
     return output.join('');
 }
-function mapSection(group, tell, data) {
+function mapSection(group, tell, data, head = '') {
     const map = data.maps[group.map];
     if (!map)
         return `<section id="map" class="detail-section"><h3>Plant spots on ${esc(title(group.map))}</h3><p class="note">Map layout unavailable.</p></section>`;
@@ -168,6 +173,7 @@ function mapSection(group, tell, data) {
     const sites = centres.map((centre) => `<span><i style="background:${plantColour(centre.letter)}"></i>${esc(centre.letter)}</span>`).join('');
     const caption = `Dots are every plant by any team on this map.${area ? ' The marked area is where the cast came from.' : ''}`;
     return `<section id="map" class="detail-section" aria-labelledby="map-heading">
+    ${head}
     <h3 id="map-heading">Plant spots on ${esc(title(group.map))}</h3>
     <figure class="map-figure"><svg class="plant-map" viewBox="0 0 480 480" role="img" aria-label="Plant locations on ${esc(title(group.map))}">
       <rect class="map-background" width="480" height="480"/>
@@ -208,12 +214,23 @@ export function renderDetail(state, data) {
     const holds = tell.holds
         ? 'Holds when any one series is removed.'
         : 'Depends on one series. Treat it as a lead.';
-    return `<header class="detail-head">
-    <div><h2>${esc(tellSentence(group, tell, map))}</h2><span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span></div>
-    <p class="chance">${esc(chanceLineFor(data.tells, tell))}</p><p class="holds">${holds}</p>
-  </header>
+    const numbers = chanceNumbers(data.tells, tell);
+    const head = `<header class="detail-head">
+    <div class="hero-count" aria-hidden="true"><b data-count="${esc(tell.hits)}">${esc(tell.hits)}</b><span>/${esc(tell.rounds)}</span></div>
+    <div class="hero-text"><h2>${esc(tellSentence(group, tell, map))}</h2><span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span></div>
+  </header>`;
+    return `
   ${siteSplit(group, tell)}
+  <section id="shuffle" class="detail-section" aria-labelledby="shuffle-heading">
+    <h3 id="shuffle-heading">Not a fluke?</h3>
+    <div class="shuffle-tiles">
+      <div class="tile real"><b>${esc(numbers.real.toLocaleString('en-US'))}</b><small>Tells this strong in the data</small></div>
+      <div class="tile chance-tile"><b>${esc(numbers.chance)}</b><small>Expected by chance</small></div>
+    </div>
+    <p class="chance">${esc(chanceLineFor(data.tells, tell))}</p><p class="holds">${holds} ${esc(tell.series)} series behind this tell.</p>
+    <p class="note">We shuffled the plant sites ${esc(numbers.trials.toLocaleString('en-US'))} times to find the chance count.</p>
+  </section>
   ${strips(tell)}
-  ${mapSection(group, tell, data)}
+  ${mapSection(group, tell, data, head)}
   ${roundsSection(tell, state)}`;
 }

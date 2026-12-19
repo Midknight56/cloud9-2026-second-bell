@@ -59,8 +59,9 @@ def _members():
     web_files = [web / "index.html", web / "style.css"]
     web_files.extend(web.glob("*.js"))
     web_files.extend(web.glob("*.svg"))
+    web_files.extend(web.glob("*.woff2"))
     data_files = list(public_data.glob("*.json")) + [public_data / "DATA-NOTICE.md"]
-    root_files = [ROOT / "LICENSE", ROOT / "THIRD-PARTY-NOTICES.md"]
+    root_files = [ROOT / "LICENSE", ROOT / "THIRD-PARTY-NOTICES.md", ROOT / "FONT-LICENSE.txt"]
 
     for path in web_files + data_files + root_files:
         if not path.is_file():
