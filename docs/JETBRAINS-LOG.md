@@ -36,3 +36,5 @@
 | 2026-12-19 11:20 | lane lead, by hand | Broadcast look 0.5.0: score bug, banner, feed, tile map, evidence column, ticker, bundled fonts; model helpers written test first (`monogram`, `elsewhereTells`, `chanceNumbers`) | task/look-050 | done | - |
 | 2026-12-19 11:03 | Junie review (Junie Lite) | sb-look-review | task/look-050 | finished | 2 |
 | 2026-12-19 11:40 | lane lead, by hand | fixed both findings of the Junie review (grade now in the feed button name; "Now showing" label in the score bug) | task/look-050 | done | - |
+| 2026-12-19 12:08 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final 0.5.0 code | main | 0 problems | 1 |
+| 2026-12-19 12:10 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 24 findings: text inside template strings (HTML, CSS and grammar checks on concatenated markup); no defect | 1 |
