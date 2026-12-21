@@ -1,4 +1,4 @@
-# Second Bell: how the 0.4.0 rebuild was made
+# Second Bell: how it was made
 
 ## The obstacle
 
@@ -12,10 +12,11 @@ Each piece was a small task file in [docs/tasks](docs/tasks) with its failing te
 | --- | --- |
 | Plant reader, site clustering, tells and shuffle test, series reader, public data writer | Junie tasks 1 to 5 |
 | Screen model, screen parts 1 to 3, release package | Junie tasks 6 to 10 |
-| Review of each task | Junie review, 6 runs |
+| Label placement on every map, bundled font test | 2 more Junie tasks |
+| Reviews of the changes | Junie review, 8 runs |
 | Code checks on the final code | PyCharm 2026.3.1 on `analysis` (0 problems), WebStorm 2026.3.1 on `src` |
 
-Junie ran 10 tasks for 72.8 minutes and 6 reviews for 13.9 minutes. The log has one row for every run.
+Junie ran 12 tasks for 84.4 minutes and 8 reviews for 19.3 minutes. The log has one row for every run.
 
 ## One real problem, and the fix
 

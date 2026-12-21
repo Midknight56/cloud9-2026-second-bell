@@ -2,6 +2,8 @@
 
 Opening tells: what a team's first 20 seconds give away.
 
+![The strongest tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
+
 When Neon's Fast Lane before 8 s, Teevee plants at Lotus A 15 times in 16. Usual share of that site: 51%. Tells this strong in the data: 4. By chance: about 0.5.
 
 ## Judging criteria at a glance

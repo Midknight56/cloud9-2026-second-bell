@@ -12,8 +12,8 @@ const words = (s) => s.replace(/<[^>]+>/g, '').trim().split(/\s+/).length
 const pace = (html) => words(html) / 2.2 + 1.1   // seconds for one caption: spoken at a calm pace with a pause after
 
 const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').split('\n').filter((l) => l.startsWith('| 2026'))
-const tasks = log.filter((l) => l.includes('Junie task')).length
-const reviews = log.filter((l) => l.includes('Junie review')).length
+const tasks = log.filter((l) => l.includes('| Junie task (')).length
+const reviews = log.filter((l) => l.includes('| Junie review (')).length
 
 const server = await serve([BUILD, REPO], PORT)
 const base = `http://127.0.0.1:${PORT}`

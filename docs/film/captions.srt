@@ -68,7 +68,7 @@ Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks 
 
 18
 00:02:21,812 --> 00:02:26,572
-Every run is in the log: 12 tasks and 9 reviews.
+Every run is in the log: 12 tasks and 8 reviews.
 
 19
 00:02:26,622 --> 00:02:31,181
