@@ -1,6 +1,8 @@
 # Second Bell
 
-Opening tells: what a team's first 20 seconds give away.
+Jovanni "Jovi" Vera was an analyst for OpTic Gaming when the team won the VALORANT Masters event in Reykjavík in 2022. His job was to watch recordings of the next opponent and find what they do again and again. Before matches he lost sleep over it. "I stayed up multiple nights," he said, so that the head coach had what he needed for the match. ([Upcomer interview with Jovi](https://upcomer.com/brainiacs-unite-understanding-the-role-of-an-analyst-in-valorant/))
+
+Second Bell is for VALORANT coaches and analysts who prepare for the next opponent. It reads 13,659 real rounds and ranks "tells": things a team does in its first 20 seconds that predict the bomb site it will plant at. It is built with PyCharm, WebStorm and the Junie coding agent.
 
 ![The strongest tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
 
@@ -18,10 +20,6 @@ When Neon's Fast Lane before 8 s, Teevee plants at Lotus A 15 times in 16. Usual
 
 **Presentation.** [`web/index.html`](web/index.html) loads the working screen. [The outside check](docs/OUTSIDE-CHECK.md) compares 417 round winners against public match pages. The model, state, detail and queue checks run with `npm run test:model`, `npm run test:state`, `npm run test:detail` and `npm run test:queue`.
 
-## What it does
-
-Pick a team and a map. Read tells ranked by strength. Open one tell to inspect the rounds behind it. Add rounds to a review list and print a sheet.
-
 ## Try it
 
 The compiled JavaScript files are checked in, so Python alone can start this version. Run `npm run build` once if you need to rebuild them, then start the local server:
@@ -31,6 +29,10 @@ python serve.py
 ```
 
 Open [http://127.0.0.1:9181/](http://127.0.0.1:9181/). The page loads `public-data/` from this local server and makes no request to another service.
+
+## What it does
+
+Pick a team and a map. Read tells ranked by strength. Open one tell to inspect the rounds behind it. Add rounds to a review list and print a sheet.
 
 ## Rebuild the data
 
