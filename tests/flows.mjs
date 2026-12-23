@@ -5,6 +5,34 @@ import fs from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 import { title } from '../web/model.js'
+
+/** Runs in the page. Opens every fold, then lists the words and dates that a narrow column cuts in two. */
+function cutWords() {
+  for (const fold of document.querySelectorAll('details')) fold.open = true
+  const cut = new Set()
+  const walk = document.createTreeWalker(document.querySelector('#app'), NodeFilter.SHOW_TEXT)
+  for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+    if (text.parentElement.closest('select, svg') || !text.parentElement.checkVisibility()) continue
+    for (const word of text.data.matchAll(/\d{4}-\d\d-\d\d|[^\s/-]{2,}/gu)) {
+      const range = document.createRange()
+      range.setStart(text, word.index)
+      range.setEnd(text, word.index + word[0].length)
+      const tops = [...range.getClientRects()].map((box) => box.top)
+      if (Math.max(...tops) - Math.min(...tops) > 5) cut.add(word[0])
+    }
+  }
+  return [...cut]
+}
+
+/** A sheet must print on one page, on A4 and on Letter paper, with no blank page after it. */
+async function onePage(page, what) {
+  await page.emulateMedia({ media: null })
+  for (const format of ['A4', 'Letter']) {
+    const file = (await page.pdf({ format })).toString('latin1')
+    assert.equal(file.match(/\/Type\s*\/Page\b/g)?.length, 1, `${what}: number of pages on ${format} paper`)
+  }
+}
+
 const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19731)
@@ -142,6 +170,9 @@ try {
   // Review queue: add the rounds that did not follow, then print sheet text
   await page.click('#open-lead')
   await page.waitForSelector('#queue-misses')
+  await page.click('#queue-all')
+  await onePage(page, 'all rounds of one tell')
+  await page.click('#clear-queue')
   await page.click('#queue-misses')
   await page.waitForSelector('#queue [data-unqueue]')
   assert.ok(await page.locator('#queue [data-unqueue]').count() >= 1)
@@ -150,8 +181,12 @@ try {
   assert.match(sheet, /Why did the rounds that did not follow/)
   await page.emulateMedia({ media: 'print' })
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#sheet')).display !== 'none'), true)
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#lead')).visibility), 'hidden')
+  assert.equal(await page.evaluate(() => document.querySelector('#lead').checkVisibility({ visibilityProperty: true })), false)
+  // The write-in column is the widest one, and a date stays on one line
+  const widths = await page.$$eval('#sheet thead th', (cells) => cells.map((cell) => cell.getBoundingClientRect().width))
+  assert.equal(Math.max(...widths), widths.at(-1), `sheet columns ${widths.map(Math.round).join(' ')}`)
   await page.emulateMedia({ media: 'screen' })
+  await onePage(page, 'the rounds that did not follow')
   await page.screenshot({ path: `${folder}/desktop.png`, fullPage: true })
 
   // Two tells can share rounds: queuing the second must not take rounds off the first tell's sheet
@@ -203,8 +238,9 @@ try {
   assert.match(await broken.textContent('[role="alert"]'), /could not be loaded/i)
   await broken.close()
 
-  // Phones: nothing leaves the screen
-  for (const width of [320, 390, 768]) {
+  // Phones: nothing leaves the screen. On every screen each word and date stays whole.
+  const cut = []
+  for (const width of [320, 360, 390, 412, 768, 1024, 1366, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
     await phone.waitForSelector('#detail #site-split')
@@ -213,8 +249,14 @@ try {
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
+    for (const step of ['page', 'queue']) {
+      if (step === 'queue') await phone.click('#queue-all')
+      const words = await phone.evaluate(cutWords)
+      if (words.length) cut.push(`${step} ${width}: ${words.join(' ')}`)
+    }
     await phone.close()
   }
+  assert.deepEqual(cut, [], 'no word is cut in two')
 
   // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
   const firstGroupPerMap = new Map()

@@ -992,16 +992,14 @@ footer {
     font: 12pt/1.2 Arial, sans-serif !important;
   }
 
-  body * {
-    visibility: hidden !important;
-  }
-
-  #sheet,
-  #sheet * {
-    visibility: visible !important;
+  /* Only the sheet takes part in the print, so no blank page follows it. */
+  body > :not(#app),
+  #app > :not(#sheet) {
+    display: none !important;
   }
 
   #app {
+    display: block;
     width: auto;
     max-width: none;
     margin: 0;
@@ -1010,9 +1008,6 @@ footer {
   }
 
   #sheet {
-    position: absolute;
-    top: 0;
-    left: 0;
     display: block !important;
     width: 100%;
     margin: 0;
@@ -1039,17 +1034,17 @@ footer {
 
   .sheet-tell {
     margin: 0 0 4mm;
-    break-inside: avoid;
-    page-break-inside: avoid;
+  }
+
+  /* A long table runs on to the next page. Its headline stays with it. */
+  .sheet-tell h2,
+  .sheet-tell > p:not(.sheet-question) {
+    margin-bottom: 1mm !important;
+    break-after: avoid;
   }
 
   .sheet-tell h2 {
-    margin-bottom: 1mm !important;
     font-weight: 700 !important;
-  }
-
-  .sheet-tell > p {
-    margin-bottom: 1mm !important;
   }
 
   #sheet table {
@@ -1057,7 +1052,7 @@ footer {
     table-layout: fixed;
     border-collapse: collapse;
     color: #000 !important;
-    font: inherit;
+    font: 10pt/1.2 Arial, sans-serif;
   }
 
   #sheet th,
@@ -1067,22 +1062,30 @@ footer {
     color: #000 !important;
     font: inherit;
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
   }
+
+  #sheet tr {
+    break-inside: avoid;
+  }
+
+  /* Narrow columns for the facts. The coach writes in the last one, so it takes the rest of the page. */
+  #sheet th:nth-child(1) { width: 8mm; }
+  #sheet th:nth-child(2) { width: 23mm; }
+  #sheet th:nth-child(3) { width: 34mm; }
+  #sheet th:nth-child(4),
+  #sheet th:nth-child(5) { width: 14mm; }
+  #sheet th:nth-child(6),
+  #sheet th:nth-child(7) { width: 20mm; }
 
   #sheet .sheet-observation {
-    width: 36mm;
-    min-width: 36mm;
     height: 8mm;
-  }
-
-  #sheet .sheet-observation span {
-    display: block;
-    min-height: 6mm;
   }
 
   #sheet .sheet-question {
     margin-top: 1mm !important;
+    break-inside: avoid;
+    break-before: avoid;
   }
 
   #sheet .sheet-footer {
@@ -1805,6 +1808,27 @@ select {
 #detail th,
 #detail td {
   border-bottom-color: var(--line);
+}
+
+/* A word, a number or a date in a table stays whole. A table that is wider than its card scrolls sideways inside it. */
+.round-table th,
+.round-table td,
+.round-table summary span,
+.method th,
+.method td {
+  overflow-wrap: normal;
+}
+
+.round-table summary span {
+  flex: none;
+}
+
+@media (max-width: 620px) {
+  .method th,
+  .method td {
+    padding: 6px 5px;
+    font-size: 0.8rem;
+  }
 }
 
 .round-table {
