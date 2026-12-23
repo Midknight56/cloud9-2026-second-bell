@@ -44,3 +44,5 @@
 | 2026-12-23 10:59 | Junie review (Junie Lite) | sb-13-review | air-hunt | finished; it read only the loose fault report, not the change | 6.1 |
 | 2026-12-23 11:05 | Junie review (Junie Lite) | sb-13b-review | air-hunt | finished; one real finding: a pasted link emptied the review queue when the browser blocks storage | 3.4 |
 | 2026-12-23 11:06 | lane lead, by hand | after the review: the review queue stays when a link opens in the same tab, also with no storage, with a test that failed first | air-hunt | done | - |
+| 2026-12-23 12:14 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, code after the fault hunt | air-hunt | 0 problems | 1.3 |
+| 2026-12-23 12:15 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code after the fault hunt | air-hunt | 24 findings: text inside template strings (HTML, CSS and grammar checks on joined markup); no defect | 0.7 |
