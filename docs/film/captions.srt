@@ -1,83 +1,87 @@
 1
-00:00:00,752 --> 00:00:08,177
+00:00:00,848 --> 00:00:08,276
 Second Bell is for Cloud9 VALORANT coaches. This tell comes from real pro matches.
 
 2
-00:00:08,227 --> 00:00:15,195
+00:00:08,326 --> 00:00:15,292
 The contest brief says coaches lose countless hours scrubbing through footage by hand.
 
 3
-00:00:15,245 --> 00:00:22,663
+00:00:15,342 --> 00:00:22,768
 A tell shows the defence where the plant will go, before the plant happens.
 
 4
-00:00:22,713 --> 00:00:32,414
+00:00:22,818 --> 00:00:32,507
 When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, 15 times in 16.
 
 5
-00:00:32,464 --> 00:00:40,798
+00:00:32,557 --> 00:00:40,893
 Usually Teevee picks A in 51 percent of rounds. With this signal it is 94 percent.
 
 6
-00:00:40,848 --> 00:00:49,174
+00:00:40,943 --> 00:00:49,303
 Here are two real rounds. In one, the tell held. In the other, it did not.
 
 7
-00:00:49,224 --> 00:00:57,547
+00:00:49,353 --> 00:00:57,681
 Each line on the strip is an ability use. The bright one is Neon's Fast Lane.
 
 8
-00:00:57,597 --> 00:01:05,468
+00:00:57,731 --> 00:01:05,615
 The map shows every plant on Lotus, coloured by site. A is on the right.
 
 9
-00:01:05,518 --> 00:01:14,751
+00:01:05,665 --> 00:01:14,911
 Every dot is a real plant by any team on this map, from 277 series of pro play.
 
 10
-00:01:14,801 --> 00:01:21,769
+00:01:14,961 --> 00:01:21,925
 One round did not follow the tell. Add it to the review queue.
 
 11
-00:01:21,819 --> 00:01:29,269
-The coach prints one sheet, with a question for each round.
+00:01:21,975 --> 00:01:29,426
+The coach prints one sheet: a row for each round, and a question for each tell.
 
 12
-00:01:29,319 --> 00:01:37,196
+00:01:29,476 --> 00:01:37,349
 Now our own team. Press Our tells: Cloud9 to see what an opponent could read.
 
 13
-00:01:37,246 --> 00:01:46,032
+00:01:37,399 --> 00:01:46,187
 Cloud9 has tells too. A strong one: Omen's Dark Cover from C Lobby, 10 times in 12.
 
 14
-00:01:46,082 --> 00:01:52,142
+00:01:46,237 --> 00:01:52,293
 Filter by when a signal happens, or where the cast starts.
 
 15
-00:01:52,192 --> 00:02:04,161
+00:01:52,343 --> 00:02:04,314
 Is it real? We shuffle the plant sites 200 times. Time tells this strong: 4 in the data, about half of one by chance.
 
 16
-00:02:04,211 --> 00:02:14,354
+00:02:04,364 --> 00:02:14,507
 We checked 417 rounds against public match pages. Every winner and side matched. Three round endings differ, and are listed.
 
 17
-00:02:14,404 --> 00:02:21,762
+00:02:14,557 --> 00:02:21,921
 Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand.
 
 18
-00:02:21,812 --> 00:02:26,572
-Every run is in the log: 12 tasks and 8 reviews.
+00:02:21,971 --> 00:02:26,733
+Every run is in the log: 13 tasks and 9 reviews.
 
 19
-00:02:26,622 --> 00:02:31,181
+00:02:26,783 --> 00:02:31,333
 The repo's own rules for the agent sit in the repo.
 
 20
-00:02:31,231 --> 00:02:37,981
-PyCharm found no problems in the analysis code. WebStorm listed 19 notes about template text.
+00:02:31,383 --> 00:02:37,942
+JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
 
 21
-00:02:38,031 --> 00:02:46,205
+00:02:37,992 --> 00:02:44,752
+PyCharm found no problems in the analysis code. WebStorm listed 24 notes, most about template text.
+
+22
+00:02:44,802 --> 00:02:52,972
 Second Bell shows the chance count beside every tell, so a coach knows what to trust.

@@ -7,7 +7,7 @@ import { chromium } from 'playwright'
 import { serve } from './lib.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const BUILD = path.join(REPO, '..', '..', 'cloud9-2026-films', 'second-bell', 'build')
+const BUILD = process.env.FILM_BUILD || path.join(REPO, '..', '..', 'cloud9-2026-films', 'second-bell', 'build')
 const OUT = process.argv[2]
 fs.mkdirSync(path.join(OUT, 'gallery'), { recursive: true })
 const server = await serve([BUILD], 19841)

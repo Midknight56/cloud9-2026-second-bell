@@ -134,7 +134,8 @@ export async function finishFilm(film, outDir, name = 'take') {
   await sleep(0.4)
   await film.cdp.send('Page.stopScreencast')
   await sleep(0.3)
-  const fr = film.frames
+  // On a busy PC Chrome can send a picture before an older one. Each picture keeps its own time, so sort by that time.
+  const fr = [...film.frames].sort((a, b) => a.ts - b.ts).filter((f, i, all) => i + 1 === all.length || all[i + 1].ts > f.ts)
   if (fr.length < 10) throw new Error('too few frames: ' + fr.length)
   const t0 = fr[0].ts
   const list = fr.map((f, i) => `file '${f.file.replace(/\\/g, '/')}'` + (fr[i + 1] ? `\nduration ${(fr[i + 1].ts - f.ts).toFixed(5)}` : ''))

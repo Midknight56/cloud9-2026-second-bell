@@ -46,7 +46,7 @@ await beat('Each line on the strip is an ability use. The bright one is <b>Neon\
 await beat('The map shows every plant on Lotus, coloured by site. A is on the right.', async () => { await show(film, 'section#map', 1200, 90); await moveTo(film, '.map-site-label >> nth=0', 1200) })
 await beat('Every dot is a real plant by any team on this map, from 277 series of pro play.', async () => { await moveTo(film, 'section#map svg', 1200, 80, 40) })
 await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1200 }) })
-await beat('The coach prints one sheet, with a question for each round.', async () => {
+await beat('The coach prints one sheet: a row for each round, and a question for each tell.', async () => {
   await show(film, '#queue', 1000, 100); await sleep(1.2)
   await page.emulateMedia({ media: 'print' }); await page.evaluate(() => scrollTo(0, 0)); await sleep(3.6)
   await page.emulateMedia({ media: 'screen' }); await top(film, 800)
@@ -73,7 +73,7 @@ await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
 await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
   await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + '&what=' + encodeURIComponent('the fault hunt')))
 }, 6.6)
-await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes about template text.`, async () => {
+await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes, most about template text.`, async () => {
   await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
 }, 6.8)
 await beat('Second Bell shows the chance count beside every tell, so a coach knows what to trust.', async () => {

@@ -11,4 +11,4 @@ WebStorm 2026.3.1  inspect   src/
   HtmlUnknownAttribute         10
   HtmlWrongAttributeValue       3
   Problems found: 24
-  The WebStorm items are text inside template strings. None is a defect.
+  Most WebStorm items are text inside template strings. None is a defect.
