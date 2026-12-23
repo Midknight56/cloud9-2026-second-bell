@@ -475,7 +475,7 @@ root.addEventListener('click', (event) => {
 window.addEventListener('hashchange', () => {
     if (!data || location.hash === writeHash(state))
         return;
-    state = initialState(data);
+    state = { ...initialState(data), queue: state.queue };
     render();
     announce();
 });

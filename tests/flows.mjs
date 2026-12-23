@@ -123,14 +123,20 @@ try {
   // A share link for another team takes effect in the same open tab
   const hashPage = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
   hashPage.on('pageerror', (e) => errors.push(e.message))
+  // This page cannot store anything, so the queue lives in the page only
+  await hashPage.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('blocked', 'QuotaExceededError') } })
   await hashPage.goto(url + '/#team=Teevee&circuit=GC&map=lotus&tell=0&grade=watch&kind=all')
   await hashPage.waitForSelector('#tells-heading')
+  await hashPage.click('#queue-all')
+  const queuedRounds = await hashPage.locator('button[data-unqueue]').count()
+  assert.ok(queuedRounds > 0, 'the rounds of the open tell are in the queue')
   const otherGroup = tellsFile.groups.find((group) => group.team !== 'Teevee' && group.tells.length > 0)
   assert.ok(otherGroup, 'real data includes a second team with tells')
   const otherLink = new URLSearchParams({ team: otherGroup.team, circuit: otherGroup.circuit, map: otherGroup.map, grade: 'likely', kind: 'all' })
   await hashPage.evaluate((hash) => { location.hash = hash }, `#${otherLink}`)
   await hashPage.waitForFunction((team) => document.querySelector('#tells-heading')?.textContent.startsWith(`${team} on `), otherGroup.team)
   assert.ok((await hashPage.textContent('#tells-heading')).startsWith(`${otherGroup.team} on `))
+  assert.equal(await hashPage.locator('button[data-unqueue]').count(), queuedRounds, 'the review queue stays when a link opens in the same tab')
   await hashPage.close()
 
   // Review queue: add the rounds that did not follow, then print sheet text

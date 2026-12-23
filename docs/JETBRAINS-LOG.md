@@ -1,4 +1,4 @@
-﻿# JetBrains tool log
+# JetBrains tool log
 
 | Date | Tool | Task | Branch | Result | Minutes |
 | --- | --- | --- | --- | --- | --- |
@@ -42,3 +42,5 @@
 | 2026-12-23 10:40 | Junie task (Junie Lite) | sb-13-filter-and-links | air-hunt | finished | 6.9 |
 | 2026-12-23 10:52 | lane lead, by hand | after task 13: the keyboard focus moves to the filter after "Show all types" (with a test); both browser scripts read the server log, because a full log pipe stopped the server after about 1,200 calls; serve.py holds 128 calls in line | air-hunt | done | - |
 | 2026-12-23 10:59 | Junie review (Junie Lite) | sb-13-review | air-hunt | finished; it read only the loose fault report, not the change | 6.1 |
+| 2026-12-23 11:05 | Junie review (Junie Lite) | sb-13b-review | air-hunt | finished; one real finding: a pasted link emptied the review queue when the browser blocks storage | 3.4 |
+| 2026-12-23 11:06 | lane lead, by hand | after the review: the review queue stays when a link opens in the same tab, also with no storage, with a test that failed first | air-hunt | done | - |
