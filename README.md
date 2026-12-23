@@ -2,7 +2,7 @@
 
 Jovanni "Jovi" Vera was an analyst for OpTic Gaming when the team won the VALORANT Masters event in Reykjavík in 2022. His job was to watch recordings of the next opponent and find what they do again and again. Before matches he lost sleep over it. "I stayed up multiple nights," he said, so that the head coach had what he needed for the match. ([Upcomer interview with Jovi](https://upcomer.com/brainiacs-unite-understanding-the-role-of-an-analyst-in-valorant/))
 
-Second Bell is for VALORANT coaches and analysts who prepare for the next opponent. It reads 13,659 real rounds and ranks "tells": things a team does in its first 20 seconds that predict the bomb site it will plant at. It is built with PyCharm, WebStorm and the Junie coding agent.
+Second Bell is for VALORANT coaches and analysts who prepare for the next opponent. It reads 13,659 real rounds and ranks "tells": things a team does in its first 20 seconds that predict the bomb site it will plant at. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
 ![The strongest tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
 
@@ -10,7 +10,7 @@ When Neon's Fast Lane before 8 s, Teevee plants at Lotus A 15 times in 16. Usual
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** [`analysis/tells.py`](analysis/tells.py) finds and grades tells. [`analysis/publish.py`](analysis/publish.py) builds the public files from 13,659 rounds across 277 series and 140 team and map groups.
+**Technological Implementation.** [`analysis/tells.py`](analysis/tells.py) finds and grades tells. [`analysis/publish.py`](analysis/publish.py) builds the public files from 13,659 rounds across 277 series and 140 team and map groups. Junie wrote the code task by task, PyCharm and WebStorm inspected it, and [a fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found a fault that the tests had missed ([tool log](docs/JETBRAINS-LOG.md)).
 
 **Design.** [`web/view-detail.js`](web/view-detail.js) shows the tell, its site share and the rounds behind it. [`public-data/tells.json`](public-data/tells.json) records 200 shuffles for each bar, including 4 strict time tells against a 0.54 mean by chance.
 
@@ -76,4 +76,4 @@ See the [data notice](public-data/DATA-NOTICE.md) for sources and limits. Second
 
 ## Tools
 
-Built in PyCharm, WebStorm and with the Junie coding agent. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md).
+Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).

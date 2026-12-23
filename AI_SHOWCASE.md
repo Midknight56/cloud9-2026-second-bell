@@ -6,21 +6,26 @@ Version 0.3.1 asked if two abilities in the first seconds follow each other more
 
 ## How the work was divided
 
-Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. Small faults were fixed by hand and are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
+Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. The lead fixed small faults without Junie. Those rows are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
 
 | Piece | Tool |
 | --- | --- |
 | Plant reader, site clustering, tells and shuffle test, series reader, public data writer | Junie tasks 1 to 5 |
 | Screen model, screen parts 1 to 3, release package | Junie tasks 6 to 10 |
-| Label placement on every map, bundled font test | 2 more Junie tasks |
-| Reviews of the changes | Junie review, 8 runs |
+| Label placement on every map, bundled font test, the type filter and pasted links | 3 more Junie tasks |
+| Reviews of the changes | Junie review, 9 runs |
+| Fault hunt on the finished code | JetBrains Air, 1 run of 4 minutes |
 | Code checks on the final code | PyCharm 2026.3.1 on `analysis` (0 problems), WebStorm 2026.3.1 on `src` |
 
-Junie ran 12 tasks for 84.4 minutes and 8 reviews for 19.3 minutes. The log has one row for every run.
+Junie ran 13 tasks for 91.3 minutes and 9 reviews for 22.7 minutes. One more review run read no code, and the log says so. The log has one row for every run.
 
 ## One real problem, and the fix
 
 The detail panel passed its own tests but a screenshot showed no styles. Junie had left the old stylesheet inside a disabled `@media not all` block, and the new detail rules landed inside that block. Counting braces found it. The stylesheet now parses with every rule live. The browser flow test now checks three phone widths, the print sheet and accessibility, so a dead stylesheet fails a test.
+
+## A fault hunt with JetBrains Air
+
+On 23 December, with every test green, a coding agent ran inside JetBrains Air. Its brief was one page: find one real fault that the tests miss, prove it with a test that fails, then fix it. It checked 8 possible faults in 4 minutes. The worst one: two tells can share rounds, and the second tell took the shared rounds off the first review sheet. For Teevee on Lotus, a sheet of 17 rounds fell to 3. Junie then fixed the next two faults on the list. Junie's review of the whole branch found one more, and it is fixed too. [The table, the failing test and the fix](docs/AIR-FAULT-HUNT.md)
 
 ## Mistakes the checks caught
 
