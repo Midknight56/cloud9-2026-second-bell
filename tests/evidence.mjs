@@ -7,6 +7,8 @@ const folder = `docs/evidence/${version}`
 const port = Number(process.env.TEST_PORT || 19733)
 const url = `http://127.0.0.1:${port}`
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+// The server writes one log line per call. Read them, or the pipe fills up and the server stops.
+run.stderr.resume()
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })

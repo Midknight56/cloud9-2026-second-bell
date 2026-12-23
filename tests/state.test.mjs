@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseHash, visibleTells, writeHash } from '../web/state.js'
+import { hiddenByKind, parseHash, visibleTells, writeHash } from '../web/state.js'
 
 const state = {
   team: { team: 'Teevee', circuit: 'GC' },
@@ -50,6 +50,13 @@ test('when signals include any and band tells but not zones', () => {
 
 test('where signals include only zones', () => {
   assert.deepEqual(visibleTells(group, { ...state, minGrade: 'watch', kind: 'where' }).map((item) => item.kind), ['zone'])
+})
+
+test('type filters report tells hidden at the current grade bar', () => {
+  assert.equal(hiddenByKind(group, { ...state, kind: 'when' }), 1)
+  assert.equal(hiddenByKind(group, { ...state, kind: 'where' }), 2)
+  assert.equal(hiddenByKind(group, { ...state, kind: 'all' }), 0)
+  assert.equal(hiddenByKind(group, { ...state, minGrade: 'proven', kind: 'when' }), 0)
 })
 
 test('the grade bar excludes tells below its minimum', () => {

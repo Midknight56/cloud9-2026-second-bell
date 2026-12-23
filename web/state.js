@@ -36,3 +36,8 @@ export function writeHash(state) {
 export function visibleTells(group, state) {
     return sortedTells(group, state.minGrade).filter((tell) => state.kind === 'all' || (state.kind === 'when' ? tell.kind !== 'zone' : tell.kind === 'zone'));
 }
+export function hiddenByKind(group, state) {
+    return state.kind === 'all'
+        ? 0
+        : visibleTells(group, { ...state, kind: 'all' }).length - visibleTells(group, state).length;
+}

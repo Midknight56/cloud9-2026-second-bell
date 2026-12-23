@@ -18,7 +18,7 @@ import {
   type Row,
   type Tell,
 } from './model.js'
-import { parseHash, visibleTells, writeHash } from './state.js'
+import { hiddenByKind, parseHash, visibleTells, writeHash } from './state.js'
 import type { QueueItem, State } from './state.js'
 import { queuedKey, queueFromJson } from './queue-parts.js'
 import { renderDetail } from './view-detail.js'
@@ -185,9 +185,12 @@ function listMarkup(group: Group | undefined): string {
     </button></li>`
   }).join('')
   const lowerCount = Math.max(0, visibleTells(group, { ...state, minGrade: 'watch' }).length - list.length)
+  const hiddenCount = hiddenByKind(group, state)
   const empty = list.length
     ? ''
-    : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`
+    : hiddenCount
+      ? `<p class="empty-tells">No tell of this type for ${esc(group.team)} on ${esc(title(group.map))} at this bar. The type filter hides ${esc(hiddenCount)} other ${hiddenCount === 1 ? 'tell' : 'tells'}.</p><button id="all-types" type="button">Show all types</button>`
+      : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`
   return `<section id="tells" aria-labelledby="tells-heading">
     <div class="section-heading"><h2 id="tells-heading">${esc(group.team)} on ${esc(title(group.map))}</h2>
       <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · ${esc(siteSplit)}</p></div>
@@ -483,9 +486,20 @@ root.addEventListener('click', (event) => {
     const next: State = { ...state, minGrade: 'watch', selected: null }
     next.selected = firstIndex(currentGroupFor(data, next), next)
     commit(next, 'grade-watch')
+  } else if (button.id === 'all-types') {
+    const next: State = { ...state, kind: 'all', selected: null }
+    next.selected = firstIndex(currentGroupFor(data, next), next)
+    commit(next, 'kind-all')
   } else if (button.dataset.tell !== undefined) {
     commit({ ...state, selected: Number(button.dataset.tell) }, button.id)
   }
+})
+
+window.addEventListener('hashchange', () => {
+  if (!data || location.hash === writeHash(state)) return
+  state = initialState(data)
+  render()
+  announce()
 })
 
 void loadData(fetch).then((loaded) => {

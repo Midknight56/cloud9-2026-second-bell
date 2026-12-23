@@ -141,7 +141,11 @@ def run():
             else:
                 self.send_error(404)
 
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+    class Server(ThreadingHTTPServer):
+        # A page can ask for many files at once. The default line of 5 turns some away.
+        request_queue_size = 128
+
+    with Server(("127.0.0.1", args.port), Handler) as server:
         print(f"Open http://127.0.0.1:{args.port}  (Ctrl+C to stop)", flush=True)
         try:
             if args.open:

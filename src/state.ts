@@ -65,3 +65,9 @@ export function visibleTells(group: Group, state: Pick<State, 'minGrade' | 'kind
     state.kind === 'all' || (state.kind === 'when' ? tell.kind !== 'zone' : tell.kind === 'zone'),
   )
 }
+
+export function hiddenByKind(group: Group, state: Pick<State, 'minGrade' | 'kind'>): number {
+  return state.kind === 'all'
+    ? 0
+    : visibleTells(group, { ...state, kind: 'all' }).length - visibleTells(group, state).length
+}

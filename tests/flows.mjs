@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
+import { title } from '../web/model.js'
 const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19731)
@@ -11,6 +12,8 @@ const url = `http://127.0.0.1:${port}`
 const folder = 'test-results/0.5.0'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+// The server writes one log line per call. Read them, or the pipe fills up and the server stops.
+run.stderr.resume()
 const errors = []
 let browser
 try {
@@ -25,6 +28,7 @@ try {
   const tells = await fetch(url + '/public-data/tells.json')
   assert.equal(tells.status, 200)
   assert.match(tells.headers.get('cache-control'), /no-store/)
+  const tellsFile = await tells.json()
 
   browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu'] })
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
@@ -90,6 +94,44 @@ try {
   assert.match(await page.textContent('#tells h2'), /^Cloud9 on /)
   await page.click('#self-1')
   assert.match(await page.textContent('#tells h2'), /^Cloud9 GC on /)
+
+  // An empty type filter explains what it hides and offers an all-types recovery
+  const emptyFilterGroup = tellsFile.groups.find((group) => {
+    const likely = group.tells.filter((tell) => ['likely', 'proven', 'strict'].includes(tell.grade))
+    const when = likely.filter((tell) => tell.kind !== 'zone').length
+    const where = likely.filter((tell) => tell.kind === 'zone').length
+    return (when === 0 && where > 0) || (where === 0 && when > 0)
+  })
+  assert.ok(emptyFilterGroup, 'real data has a likely-bar type-filter mismatch')
+  const likely = emptyFilterGroup.tells.filter((tell) => ['likely', 'proven', 'strict'].includes(tell.grade))
+  const kind = likely.some((tell) => tell.kind === 'zone') ? 'when' : 'where'
+  const emptyLink = new URLSearchParams({ team: emptyFilterGroup.team, circuit: emptyFilterGroup.circuit, map: emptyFilterGroup.map, grade: 'likely', kind })
+  const emptyPage = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  emptyPage.on('pageerror', (e) => errors.push(e.message))
+  await emptyPage.goto(`${url}/#${emptyLink}`)
+  await emptyPage.waitForSelector('#tells-heading')
+  const emptyText = await emptyPage.textContent('.empty-tells')
+  const hiddenCount = likely.filter((tell) => kind === 'when' ? tell.kind === 'zone' : tell.kind !== 'zone').length
+  assert.equal(emptyText, `No tell of this type for ${emptyFilterGroup.team} on ${title(emptyFilterGroup.map)} at this bar. The type filter hides ${hiddenCount} other ${hiddenCount === 1 ? 'tell' : 'tells'}.`)
+  assert.equal(await emptyPage.textContent('#all-types'), 'Show all types')
+  await emptyPage.click('#all-types')
+  assert.equal(await emptyPage.locator('#kind-all').isChecked(), true)
+  assert.equal(await emptyPage.evaluate(() => document.activeElement.id), 'kind-all', 'the keyboard focus moves to the filter, because the button is gone')
+  assert.ok(await emptyPage.locator('#tells .tell').count() >= 1, 'showing all types reveals at least one tell')
+  await emptyPage.close()
+
+  // A share link for another team takes effect in the same open tab
+  const hashPage = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  hashPage.on('pageerror', (e) => errors.push(e.message))
+  await hashPage.goto(url + '/#team=Teevee&circuit=GC&map=lotus&tell=0&grade=watch&kind=all')
+  await hashPage.waitForSelector('#tells-heading')
+  const otherGroup = tellsFile.groups.find((group) => group.team !== 'Teevee' && group.tells.length > 0)
+  assert.ok(otherGroup, 'real data includes a second team with tells')
+  const otherLink = new URLSearchParams({ team: otherGroup.team, circuit: otherGroup.circuit, map: otherGroup.map, grade: 'likely', kind: 'all' })
+  await hashPage.evaluate((hash) => { location.hash = hash }, `#${otherLink}`)
+  await hashPage.waitForFunction((team) => document.querySelector('#tells-heading')?.textContent.startsWith(`${team} on `), otherGroup.team)
+  assert.ok((await hashPage.textContent('#tells-heading')).startsWith(`${otherGroup.team} on `))
+  await hashPage.close()
 
   // Review queue: add the rounds that did not follow, then print sheet text
   await page.click('#open-lead')
@@ -169,7 +211,6 @@ try {
   }
 
   // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
-  const tellsFile = await (await fetch(url + '/public-data/tells.json')).json()
   const firstGroupPerMap = new Map()
   for (const g of tellsFile.groups) if (g.tells.length && !firstGroupPerMap.has(g.map)) firstGroupPerMap.set(g.map, g)
   assert.ok(firstGroupPerMap.size >= 8, 'several maps have tells')

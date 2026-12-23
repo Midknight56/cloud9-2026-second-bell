@@ -38,3 +38,6 @@
 | 2026-12-19 11:40 | lane lead, by hand | fixed both findings of the Junie review (grade now in the feed button name; "Now showing" label in the score bug) | task/look-050 | done | - |
 | 2026-12-19 12:08 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final 0.5.0 code | main | 0 problems | 1 |
 | 2026-12-19 12:10 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 24 findings: text inside template strings (HTML, CSS and grammar checks on concatenated markup); no defect | 1 |
+| 2026-12-23 10:21 | JetBrains Air (command line tool, one coding agent) | docs/tasks/12-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a second tell took shared rounds off the first review sheet | air-hunt | finished | 4 |
+| 2026-12-23 10:40 | Junie task (Junie Lite) | sb-13-filter-and-links | air-hunt | finished | 6.9 |
+| 2026-12-23 10:52 | lane lead, by hand | after task 13: the keyboard focus moves to the filter after "Show all types" (with a test); both browser scripts read the server log, because a full log pipe stopped the server after about 1,200 calls; serve.py holds 128 calls in line | air-hunt | done | - |
