@@ -2152,3 +2152,6 @@ footer {
   letter-spacing: .12em;
 }
 @media (max-width: 620px) { .ctx .ctx-label { display: none; } }
+
+/* A line break never parts a count such as "8 of 13". */
+.keep { white-space: nowrap; }

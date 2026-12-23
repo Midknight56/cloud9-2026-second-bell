@@ -48,3 +48,4 @@
 | 2026-12-23 12:15 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code after the fault hunt | air-hunt | 24 findings: text inside template strings (HTML, CSS and grammar checks on joined markup); no defect | 0.7 |
 | 2026-12-23 14:04 | lane lead, by hand | the printed review sheet: one page on A4 and on Letter paper with all 16 rounds of a tell (6 and 7 pages before), each date on one line, and a wide column to write in. Each with a test that failed first | print-sheet | done | - |
 | 2026-12-23 14:04 | lane lead, by hand | words and numbers in the tables stay whole at eight screen widths from 320 to 1920, with a test that failed first | print-sheet | done | - |
+| 2026-12-23 14:23 | lane lead, by hand | the counts in the headlines and lists ("8 to 20 s", "C 29", "to A") are never parted by a line break, checked at ten screen widths with a test that failed first; the width tests now wait until the fonts are loaded | print-sheet | done | - |

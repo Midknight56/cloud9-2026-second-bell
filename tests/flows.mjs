@@ -24,6 +24,28 @@ function cutWords() {
   return [...cut]
 }
 
+/** Runs in the page. Lists the main numbers ("20 s", "A 36", "to A") that a line break parts in two. */
+function tornNumbers(selector) {
+  const torn = []
+  for (const box of document.querySelectorAll(selector)) {
+    if (!box.checkVisibility()) continue
+    const letters = []
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) for (let i = 0; i < text.data.length; i += 1) letters.push([text, i])
+    const line = letters.map(([text, i]) => text.data[i]).join('')
+    const top = ([text, i]) => {
+      const range = document.createRange()
+      range.setStart(text, i)
+      range.setEnd(text, i + 1)
+      return range.getBoundingClientRect().top
+    }
+    for (const found of line.matchAll(/\d+ s\b|[A-C] \d+|\bto\s+[A-C]$/gu)) {
+      if (Math.abs(top(letters[found.index]) - top(letters[found.index + found[0].length - 1])) > 9) torn.push(found[0].trim())
+    }
+  }
+  return torn
+}
+
 /** A sheet must print on one page, on A4 and on Letter paper, with no blank page after it. */
 async function onePage(page, what) {
   await page.emulateMedia({ media: null })
@@ -240,10 +262,11 @@ try {
 
   // Phones: nothing leaves the screen. On every screen each word and date stays whole.
   const cut = []
-  for (const width of [320, 360, 390, 412, 768, 1024, 1366, 1920]) {
+  for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
     await phone.waitForSelector('#detail #site-split')
+    await phone.evaluate(() => document.fonts.ready)
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(overflow <= 0, `width ${width} overflows by ${overflow}px`)
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
@@ -253,10 +276,12 @@ try {
       if (step === 'queue') await phone.click('#queue-all')
       const words = await phone.evaluate(cutWords)
       if (words.length) cut.push(`${step} ${width}: ${words.join(' ')}`)
+      const torn = await phone.evaluate(tornNumbers, '#lead-finding, .hero-text h2, .section-heading .meta, .t2, .queue-item small')
+      if (torn.length) cut.push(`${step} ${width}: number parted: ${torn.join(', ')}`)
     }
     await phone.close()
   }
-  assert.deepEqual(cut, [], 'no word is cut in two')
+  assert.deepEqual(cut, [], 'no word is cut in two and no number is parted from its unit')
 
   // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
   const firstGroupPerMap = new Map()

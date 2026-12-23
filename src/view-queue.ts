@@ -1,6 +1,7 @@
 import {
   chanceLineFor,
   gradeInfo,
+  keepWhole,
   tellSentence,
   usualWords,
   type Data,
@@ -21,7 +22,7 @@ const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (character) =>
 function queueRow(item: QueueItem): string {
   return `<li class="queue-item">
     <div><p>${esc(item.date)} against ${esc(item.opp)} · game ${esc(item.number)}, round ${esc(item.round)} · planted at ${esc(item.site)}</p>
-      <small>${esc(item.tell)}</small><p class="queue-outcome">${item.hit ? 'followed the tell' : 'did not follow'}</p></div>
+      <small>${keepWhole(esc(item.tell))}</small><p class="queue-outcome">${item.hit ? 'followed the tell' : 'did not follow'}</p></div>
     <button type="button" data-unqueue="${esc(item.key)}">Remove</button>
   </li>`
 }
@@ -57,7 +58,7 @@ function sheetTell(group: ReturnType<typeof groupByTell>[number], data: Data): s
       <td class="sheet-observation"><span aria-hidden="true">&nbsp;</span></td></tr>`).join('')
   const questions = questionsFor(group.items).map((question) => `<p class="sheet-question">${esc(question)}</p>`).join('')
   return `<section class="sheet-tell">
-    <h2>${esc(group.tell)}</h2><p>${esc(usual)}</p><p>${esc(chance)}</p>
+    <h2>${keepWhole(esc(group.tell))}</h2><p>${esc(usual)}</p><p>${esc(chance)}</p>
     <table><thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Game</th><th scope="col">Round</th><th scope="col">Planted at</th><th scope="col">Followed</th><th scope="col">What do we see?</th></tr></thead>
       <tbody>${rows}</tbody></table>${questions}
   </section>`

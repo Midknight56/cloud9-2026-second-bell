@@ -4,6 +4,7 @@ import {
   featuredTell,
   gradeInfo,
   groupFor,
+  keepWhole,
   loadData,
   mapsFor,
   monogram,
@@ -176,7 +177,7 @@ function listMarkup(group: Group | undefined): string {
       <span class="mono g-${esc(tell.grade)}" aria-hidden="true">${esc(monogram(tell.agent))}</span>
       <span class="tell-main">
         <span class="t1" aria-hidden="true">${esc(title(tell.agent))}'s ${esc(title(tell.ability))}</span>
-        <span class="t2" aria-hidden="true">${esc(when)} <i>to</i> <b>${esc(tell.site)}</b></span>
+        <span class="t2" aria-hidden="true">${keepWhole(esc(when))} <span class="keep"><i>to</i> <b>${esc(tell.site)}</b></span></span>
         <span class="tell-sentence visually-hidden">${esc(tellSentence(group, tell, data.maps[group.map]))} Grade: ${esc(gradeInfo(tell.grade).label)}.</span>
         <span class="meter" aria-hidden="true"><i style="width:${Math.round(100 * tell.share)}%"></i></span>
         <small>${esc(shortUsual)}</small>
@@ -193,7 +194,7 @@ function listMarkup(group: Group | undefined): string {
       : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`
   return `<section id="tells" aria-labelledby="tells-heading">
     <div class="section-heading"><h2 id="tells-heading">${esc(group.team)} on ${esc(title(group.map))}</h2>
-      <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · ${esc(siteSplit)}</p></div>
+      <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · ${keepWhole(esc(siteSplit))}</p></div>
     ${empty}<ol class="tell-list">${items}</ol>
   </section>`
 }
@@ -252,7 +253,7 @@ function render(): void {
     <div class="lead-count" aria-hidden="true"><b data-count="${esc(leadTell.hits)}">${esc(leadTell.hits)}</b><span>/${esc(leadTell.rounds)}</span></div>
     <div class="lead-text">
       <p class="eyebrow">Strongest tell in the data</p>
-      <h1 id="lead-finding" class="finding">${esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map]))}</h1>
+      <h1 id="lead-finding" class="finding">${keepWhole(esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map])))}</h1>
       <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
       <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>
     </div>

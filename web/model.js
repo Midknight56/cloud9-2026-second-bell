@@ -21,6 +21,10 @@ export function signalWords(tell, map) {
 export function tellSentence(group, tell, map) {
     return `When ${signalWords(tell, map)}, ${group.team} plants at ${title(group.map)} ${tell.site} ${tell.hits} times in ${tell.rounds}.`;
 }
+/** For text that is already escaped: a line break must not part "20 s", "A 36" or "in 13." */
+export function keepWhole(html) {
+    return html.replace(/\d+ s\b|\b[A-C] \d+( times)?\b|\bin \d+\.$/g, '<span class="keep">$&</span>');
+}
 export function usualWords(_group, tell) {
     return `Usual share of ${tell.site}: ${Math.round(100 * tell.usual)}%. With this signal: ${Math.round(100 * tell.share)}%.`;
 }

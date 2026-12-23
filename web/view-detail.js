@@ -1,4 +1,4 @@
-import { chanceLineFor, chanceNumbers, gradeInfo, queueKey, rowsByHit, tellSentence, title, } from './model.js';
+import { chanceLineFor, chanceNumbers, gradeInfo, queueKey, rowsByHit, keepWhole, tellSentence, title, } from './model.js';
 import { visibleTells } from './state.js';
 import { legendItems, nearestSite, placeLabels, plantColour, siteBars, stripMarkers, zoneRect, } from './detail-parts.js';
 import { queuedKey } from './queue-parts.js';
@@ -218,7 +218,7 @@ export function renderDetail(state, data) {
     const numbers = chanceNumbers(data.tells, tell);
     const head = `<header class="detail-head">
     <div class="hero-count" aria-hidden="true"><b data-count="${esc(tell.hits)}">${esc(tell.hits)}</b><span>/${esc(tell.rounds)}</span></div>
-    <div class="hero-text"><h2>${esc(tellSentence(group, tell, map))}</h2><span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span></div>
+    <div class="hero-text"><h2>${keepWhole(esc(tellSentence(group, tell, map)))}</h2><span class="grade g-${esc(tell.grade)}">${esc(gradeInfo(tell.grade).label)}</span></div>
   </header>`;
     return `
   ${siteSplit(group, tell)}
