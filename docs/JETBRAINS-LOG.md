@@ -41,3 +41,4 @@
 | 2026-12-23 10:21 | JetBrains Air (command line tool, one coding agent) | docs/tasks/12-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a second tell took shared rounds off the first review sheet | air-hunt | finished | 4 |
 | 2026-12-23 10:40 | Junie task (Junie Lite) | sb-13-filter-and-links | air-hunt | finished | 6.9 |
 | 2026-12-23 10:52 | lane lead, by hand | after task 13: the keyboard focus moves to the filter after "Show all types" (with a test); both browser scripts read the server log, because a full log pipe stopped the server after about 1,200 calls; serve.py holds 128 calls in line | air-hunt | done | - |
+| 2026-12-23 10:59 | Junie review (Junie Lite) | sb-13-review | air-hunt | finished; it read only the loose fault report, not the change | 6.1 |
