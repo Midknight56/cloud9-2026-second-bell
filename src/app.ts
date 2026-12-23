@@ -20,7 +20,7 @@ import {
 } from './model.js'
 import { parseHash, visibleTells, writeHash } from './state.js'
 import type { QueueItem, State } from './state.js'
-import { queueFromJson } from './queue-parts.js'
+import { queuedKey, queueFromJson } from './queue-parts.js'
 import { renderDetail } from './view-detail.js'
 import { renderMethod, renderQueue, renderSheet } from './view-queue.js'
 
@@ -55,6 +55,7 @@ function firstIndex(group: Group | undefined, current: State): number | null {
 function storedQueue(): State['queue'] {
   try {
     return Object.fromEntries(queueFromJson(sessionStorage.getItem('second-bell-queue') ?? '[]')
+      .map((item) => ({ ...item, key: queuedKey(item, item.tell) }))
       .map((item) => [item.key, item]))
   } catch {
     return {}
@@ -300,8 +301,9 @@ root.addEventListener('change', (event) => {
     const row = tell?.rows.find((item) => queueKey(item) === key)
     if (!group || !tell || !row) return
     const queue = { ...state.queue }
-    if (control.checked) queue[key] = queueItem(group, tell, row)
-    else delete queue[key]
+    const item = queueItem(group, tell, row)
+    if (control.checked) queue[item.key] = item
+    else delete queue[item.key]
     state = { ...state, queue }
     persistQueue()
     refreshQueueViews()
@@ -345,11 +347,12 @@ function selectedTell(): Tell | undefined {
 }
 
 function queueItem(group: Group, tell: Tell, row: Row): QueueItem {
+  const sentence = tellSentence(group, tell, data.maps[group.map])
   return {
-    key: queueKey(row),
+    key: queuedKey(row, sentence),
     team: group.team,
     map: group.map,
-    tell: tellSentence(group, tell, data.maps[group.map]),
+    tell: sentence,
     sid: row.sid,
     number: row.number,
     round: row.round,
@@ -376,8 +379,12 @@ function refreshQueueViews(): void {
 }
 
 function updateQueueCheckboxes(): void {
+  const group = currentGroup()
+  const tell = selectedTell()
+  if (!group || !tell) return
   root.querySelectorAll<HTMLInputElement>('input[data-queue]').forEach((input) => {
-    input.checked = Boolean(state.queue[input.dataset.queue ?? ''])
+    const row = tell.rows.find((item) => queueKey(item) === input.dataset.queue)
+    input.checked = Boolean(row && state.queue[queueItem(group, tell, row).key])
   })
 }
 

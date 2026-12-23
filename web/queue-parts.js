@@ -10,6 +10,10 @@ export function sortQueue(items) {
         a.number - b.number ||
         a.round - b.round);
 }
+/** One queue entry per round and tell, so two tells can share a round. */
+export function queuedKey(row, tell) {
+    return `${row.sid}/${row.number}/${row.round}/${tell}`;
+}
 export function groupByTell(items) {
     const groups = new Map();
     for (const item of sortQueue(items)) {

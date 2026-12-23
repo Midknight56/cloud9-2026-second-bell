@@ -25,6 +25,7 @@ import {
   type MapPoint,
   type SiteCentre,
 } from './detail-parts.js'
+import { queuedKey } from './queue-parts.js'
 
 const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
@@ -218,26 +219,26 @@ function mapSection(group: Group, tell: Tell, data: Data, head = ''): string {
   </section>`
 }
 
-function roundRow(row: Row, queue: State['queue']): string {
+function roundRow(row: Row, queue: State['queue'], sentence: string): string {
   const key = queueKey(row)
-  return `<tr><td class="queue-cell"><label class="queue-hit-area"><input type="checkbox" data-queue="${esc(key)}"${queue[key] ? ' checked' : ''} aria-label="Add round ${esc(row.round)} against ${esc(row.opp)} to the review queue"></label></td>
+  return `<tr><td class="queue-cell"><label class="queue-hit-area"><input type="checkbox" data-queue="${esc(key)}"${queue[queuedKey(row, sentence)] ? ' checked' : ''} aria-label="Add round ${esc(row.round)} against ${esc(row.opp)} to the review queue"></label></td>
     <td>${esc(row.date)}</td><td>${esc(row.opp)}</td><td>${esc(row.number)}</td><td>${esc(row.round)}</td><td>${esc(row.site)}</td></tr>`
 }
 
-function roundTable(titleText: string, rows: Row[], queue: State['queue'], open: boolean): string {
+function roundTable(titleText: string, rows: Row[], queue: State['queue'], sentence: string, open: boolean): string {
   return `<details class="round-table"${open ? ' open' : ''}><summary>${esc(titleText)} <span>${rows.length.toLocaleString('en-US')}</span></summary>
     <div class="detail-table-wrap" tabindex="0" aria-label="${esc(titleText)} table">
       <table><thead><tr><th scope="col">Review</th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Game</th><th scope="col">Round</th><th scope="col">Planted at</th></tr></thead>
-      <tbody>${rows.map((row) => roundRow(row, queue)).join('')}</tbody></table>
+      <tbody>${rows.map((row) => roundRow(row, queue, sentence)).join('')}</tbody></table>
     </div></details>`
 }
 
-function roundsSection(tell: Tell, state: State): string {
+function roundsSection(tell: Tell, state: State, sentence: string): string {
   const { hits, misses } = rowsByHit(tell)
   return `<section id="rounds" class="detail-section" aria-labelledby="rounds-heading">
     <h3 id="rounds-heading">Rounds with this signal</h3>
-    ${roundTable('Rounds that followed the tell', hits, state.queue, false)}
-    ${roundTable('Rounds that did not', misses, state.queue, true)}
+    ${roundTable('Rounds that followed the tell', hits, state.queue, sentence, false)}
+    ${roundTable('Rounds that did not', misses, state.queue, sentence, true)}
     <div class="queue-actions"><button id="queue-misses" type="button">Add the rounds that did not follow to the review queue</button><button id="queue-all" type="button">Add all rounds</button></div>
   </section>`
 }
@@ -270,5 +271,5 @@ export function renderDetail(state: State, data: Data): string {
   </section>
   ${strips(tell)}
   ${mapSection(group, tell, data, head)}
-  ${roundsSection(tell, state)}`
+  ${roundsSection(tell, state, tellSentence(group, tell, map))}`
 }

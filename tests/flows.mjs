@@ -106,6 +106,43 @@ try {
   await page.emulateMedia({ media: 'screen' })
   await page.screenshot({ path: `${folder}/desktop.png`, fullPage: true })
 
+  // Two tells can share rounds: queuing the second must not take rounds off the first tell's sheet
+  const two = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  two.on('pageerror', (e) => errors.push(e.message))
+  await two.goto(url + '/#team=Teevee&circuit=GC&map=lotus&tell=0&grade=watch&kind=all')
+  const sheetRows = () => two.$$eval('#sheet .sheet-tell', (parts) => Object.fromEntries(parts.map((part) => [part.querySelector('h2').textContent, part.querySelectorAll('tbody tr').length])))
+  const openTell = async (index) => {
+    await two.click(`#tell-${index}`)
+    const sentence = await two.textContent('.detail-head h2')
+    const keys = await two.$$eval('#rounds input[data-queue]', (inputs) => inputs.map((input) => input.dataset.queue))
+    return { sentence, keys }
+  }
+  const first = await openTell(0)
+  await two.click('#queue-all')
+  const second = await openTell(1)
+  const shared = second.keys.filter((key) => first.keys.includes(key))
+  assert.ok(shared.length > 0, 'the two tells share at least one round')
+  const tickedEarly = await two.locator('#rounds input[data-queue]:checked').count()
+  await two.click('#queue-all')
+  const both = { [first.sentence]: first.keys.length, [second.sentence]: second.keys.length }
+  assert.deepEqual(await sheetRows(), both, 'each tell keeps all of its rounds on the sheet')
+  assert.equal(tickedEarly, 0, 'a round queued for one tell is not ticked under another')
+  await two.reload()
+  await two.waitForSelector('#sheet .sheet-tell', { state: 'attached' })
+  assert.deepEqual(await sheetRows(), both, 'the saved queue keeps both tells')
+  // A queue saved by the older version used the round alone as its key: it must still tick and remove
+  await two.evaluate((sentence) => {
+    const saved = JSON.parse(sessionStorage.getItem('second-bell-queue')).filter((item) => item.tell === sentence)
+    sessionStorage.setItem('second-bell-queue', JSON.stringify(saved.map((item) => ({ ...item, key: `${item.sid}/${item.number}/${item.round}` }))))
+  }, first.sentence)
+  await two.reload()
+  await two.waitForSelector('#rounds input[data-queue]', { state: 'attached' })
+  await openTell(0)
+  assert.equal(await two.locator('#rounds input[data-queue]:checked').count(), first.keys.length, 'an older saved queue is still ticked')
+  await two.locator('#rounds input[data-queue]:checked:visible').first().uncheck()
+  assert.deepEqual(await sheetRows(), { [first.sentence]: first.keys.length - 1 }, 'an older saved round can be removed by its tick box')
+  await two.close()
+
   // Bad path 1: a broken hash does not break the page
   await page.goto(url + '/#team=Nobody&circuit=XX&map=nowhere&tell=99&grade=zzz&kind=qqq')
   await page.waitForSelector('#lead h1.finding')

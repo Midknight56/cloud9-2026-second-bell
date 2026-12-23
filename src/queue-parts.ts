@@ -16,6 +16,11 @@ export function sortQueue(items: QueueItem[]): QueueItem[] {
   )
 }
 
+/** One queue entry per round and tell, so two tells can share a round. */
+export function queuedKey(row: Pick<QueueItem, 'sid' | 'number' | 'round'>, tell: string): string {
+  return `${row.sid}/${row.number}/${row.round}/${tell}`
+}
+
 export type TellQueueGroup = {
   tell: string
   team: string

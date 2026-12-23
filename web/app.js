@@ -1,6 +1,6 @@
 import { chanceLineFor, elsewhereTells, featuredTell, gradeInfo, groupFor, loadData, mapsFor, monogram, queueKey, rowsByHit, teamList, tellSentence, title, usualWords, } from './model.js';
 import { parseHash, visibleTells, writeHash } from './state.js';
-import { queueFromJson } from './queue-parts.js';
+import { queuedKey, queueFromJson } from './queue-parts.js';
 import { renderDetail } from './view-detail.js';
 import { renderMethod, renderQueue, renderSheet } from './view-queue.js';
 const root = document.querySelector('#app');
@@ -29,6 +29,7 @@ function firstIndex(group, current) {
 function storedQueue() {
     try {
         return Object.fromEntries(queueFromJson(sessionStorage.getItem('second-bell-queue') ?? '[]')
+            .map((item) => ({ ...item, key: queuedKey(item, item.tell) }))
             .map((item) => [item.key, item]));
     }
     catch {
@@ -259,10 +260,11 @@ root.addEventListener('change', (event) => {
         if (!group || !tell || !row)
             return;
         const queue = { ...state.queue };
+        const item = queueItem(group, tell, row);
         if (control.checked)
-            queue[key] = queueItem(group, tell, row);
+            queue[item.key] = item;
         else
-            delete queue[key];
+            delete queue[item.key];
         state = { ...state, queue };
         persistQueue();
         refreshQueueViews();
@@ -308,11 +310,12 @@ function selectedTell() {
     return group && state.selected !== null ? visibleTells(group, state)[state.selected] : undefined;
 }
 function queueItem(group, tell, row) {
+    const sentence = tellSentence(group, tell, data.maps[group.map]);
     return {
-        key: queueKey(row),
+        key: queuedKey(row, sentence),
         team: group.team,
         map: group.map,
-        tell: tellSentence(group, tell, data.maps[group.map]),
+        tell: sentence,
         sid: row.sid,
         number: row.number,
         round: row.round,
@@ -339,8 +342,13 @@ function refreshQueueViews() {
         sheet.outerHTML = renderSheet(state, data);
 }
 function updateQueueCheckboxes() {
+    const group = currentGroup();
+    const tell = selectedTell();
+    if (!group || !tell)
+        return;
     root.querySelectorAll('input[data-queue]').forEach((input) => {
-        input.checked = Boolean(state.queue[input.dataset.queue ?? '']);
+        const row = tell.rows.find((item) => queueKey(item) === input.dataset.queue);
+        input.checked = Boolean(row && state.queue[queueItem(group, tell, row).key]);
     });
 }
 function addRowsToQueue(rows) {
