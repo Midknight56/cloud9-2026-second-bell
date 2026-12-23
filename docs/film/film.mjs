@@ -12,8 +12,10 @@ const words = (s) => s.replace(/<[^>]+>/g, '').trim().split(/\s+/).length
 const pace = (html) => words(html) / 2.2 + 1.1   // seconds for one caption: spoken at a calm pace with a pause after
 
 const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').split('\n').filter((l) => l.startsWith('| 2026'))
+const webstorm = [...fs.readFileSync(path.join(REPO, 'docs/film/inspections.txt'), 'utf8').matchAll(/Problems found: (\d+)/g)][1][1]
+const hunt = fs.readFileSync(path.join(REPO, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed')) + 1   // the fault and the failing test, not the wide table above them
 const tasks = log.filter((l) => l.includes('| Junie task (')).length
-const reviews = log.filter((l) => l.includes('| Junie review (')).length
+const reviews = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
 
 const server = await serve([BUILD, REPO], PORT)
 const base = `http://127.0.0.1:${PORT}`
@@ -68,7 +70,10 @@ await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} review
 await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=22&what=' + encodeURIComponent('rules for the agent')))
 }, 4.6)
-await beat('PyCharm found no problems in the analysis code. WebStorm listed 19 notes about template text.', async () => {
+await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
+  await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + '&what=' + encodeURIComponent('the fault hunt')))
+}, 6.6)
+await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes about template text.`, async () => {
   await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
 }, 6.8)
 await beat('Second Bell shows the chance count beside every tell, so a coach knows what to trust.', async () => {
