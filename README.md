@@ -36,7 +36,7 @@ Pick a team and a map. Read tells ranked by strength. Open one tell to inspect t
 
 ## Rebuild the data
 
-Set `STL_DATA_DIR` to the separately licensed GRID starter folder, then run `python serve.py --prepare-public`. This writes `public-data/tells.json` and `public-data/maps.json` using the callout data already in the repository. The raw match files are never copied into this repo.
+Run `python -m pip install -r requirements.txt` once. Set `STL_DATA_DIR` to the separately licensed GRID starter folder, then run `python serve.py --prepare-public`. This writes `public-data/tells.json` and `public-data/maps.json` using the callout data already in the repository. The raw match files are never copied into this repo.
 
 ## Is it real or chance
 
@@ -57,7 +57,15 @@ The GRID rounds were compared with public VLR match pages. The check matched all
 
 ## Tests
 
-Run the Python and JavaScript checks from the project root:
+You need Python 3.12 and Node.js 24. Install the parts once:
+
+```powershell
+python -m pip install -r requirements.txt
+npm ci
+npx playwright install chromium
+```
+
+Then run the Python, JavaScript and browser checks from the project root:
 
 ```powershell
 python -m unittest discover -s tests
@@ -65,6 +73,7 @@ npm run test:model
 npm run test:state
 npm run test:detail
 npm run test:queue
+npm run test:browser
 npm run test:package
 ```
 
