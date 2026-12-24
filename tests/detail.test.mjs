@@ -52,7 +52,7 @@ test('stripMarkers position uses and staggers labels across three rows', () => {
   ])
   assert.equal(markers[1].signal, true)
   assert.equal(markers[0].signal, false)
-  assert.equal(markers[1].label, "Sova's Owl Drone")
+  assert.equal(markers[1].label, "Sova's Owl Drone at 4.2 s", 'the spoken label says the second, not a place on the strip')
 })
 
 test('legendItems sorts uses by time, formats seconds, and marks the tell ability', () => {

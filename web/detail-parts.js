@@ -14,9 +14,14 @@ export function siteBars(group, tell) {
         };
     });
 }
+/** "Sova's Owl Drone at 4.2 s": the same words under the strip and in its spoken labels. */
+function useText(use) {
+    const seconds = (use.ms / 1000).toFixed(1).replace(/\.0$/, '');
+    return `${title(use.agent)}'s ${title(use.ability)} at ${seconds} s`;
+}
 export function stripMarkers(example, tell) {
     return example.uses.map((use, index) => ({
-        label: `${title(use.agent)}'s ${title(use.ability)}`,
+        label: useText(use),
         left: stripPercent(use.ms),
         row: index % 3,
         signal: use.agent === tell.agent && use.ability === tell.ability,
@@ -28,10 +33,9 @@ export function legendItems(example, tell) {
         .sort((a, b) => a.use.ms - b.use.ms || a.index - b.index)
         .map(({ use }, index) => {
         const n = index + 1;
-        const seconds = (use.ms / 1000).toFixed(1).replace(/\.0$/, '');
         return {
             n,
-            text: `${n}. ${title(use.agent)}'s ${title(use.ability)} at ${seconds} s`,
+            text: `${n}. ${useText(use)}`,
             signal: use.agent === tell.agent && use.ability === tell.ability,
         };
     });

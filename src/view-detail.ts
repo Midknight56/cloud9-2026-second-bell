@@ -59,7 +59,7 @@ function siteSplit(group: Group, tell: Tell): string {
 }
 
 function strip(example: Example, tell: Tell, held: boolean): string {
-  const markers = stripMarkers(example, tell).map((marker) => `<span class="use${marker.signal ? ' signal' : ''}${marker.left > 62 ? ' end' : marker.left < 14 ? ' begin' : ''}" style="left:${marker.left}%;--label-row:${marker.row}" role="img" aria-label="${esc(marker.label)} at ${marker.left}%">
+  const markers = stripMarkers(example, tell).map((marker) => `<span class="use${marker.signal ? ' signal' : ''}${marker.left > 62 ? ' end' : marker.left < 14 ? ' begin' : ''}" style="left:${marker.left}%;--label-row:${marker.row}" role="img" aria-label="${esc(marker.label)}">
       <i aria-hidden="true"></i></span>`).join('')
   const legend = legendItems(example, tell).map((item) => `<li${item.signal ? ' class="signal"' : ''}>${esc(item.text)}</li>`).join('')
   const band = tell.kind === 'band'
