@@ -24,5 +24,5 @@ Real screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a s
 | 02:21 to 02:26 | Every run is in the log: 13 tasks and 9 reviews. | docs/JETBRAINS-LOG.md |
 | 02:26 to 02:31 | The repo's own rules for the agent sit in the repo. | The repo's rules for the agent |
 | 02:31 to 02:37 | JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it. | docs/AIR-FAULT-HUNT.md |
-| 02:38 to 02:44 | PyCharm found no problems in the analysis code. WebStorm listed 24 notes, most about template text. | The code check report (PyCharm, WebStorm) |
-| 02:44 to 02:53 | Second Bell shows the chance count beside every tell, so a coach knows what to trust. | Back to the lead finding |
+| 02:37 to 02:44 | PyCharm found no problems in the analysis code. WebStorm listed 24 notes, most about template text. | The code check report (PyCharm, WebStorm) |
+| 02:44 to 02:52 | Second Bell shows the chance count beside every tell, so a coach knows what to trust. | Back to the lead finding |
