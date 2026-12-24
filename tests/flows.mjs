@@ -93,6 +93,8 @@ try {
   const lead = await page.textContent('#lead')
   assert.match(await page.textContent('h1.finding'), /^When .+, .+ plants at .+ \d+ times in \d+\.$/)
   assert.match(lead, /Tells this strong in the data: \d+\. By chance: about [\d.]+\./)
+  // Safari's engine draws a menu by the colour scheme of the page. Without this one it put our light text on a white box.
+  assert.deepEqual(await page.locator('select').evaluateAll((menus) => menus.filter((menu) => getComputedStyle(menu).colorScheme !== 'dark').map((menu) => menu.id)), [], 'every menu uses the dark colour scheme')
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
 

@@ -88,6 +88,11 @@ button:disabled {
   opacity: 0.6;
 }
 
+/* Safari's engine paints a menu by the colour scheme: without this line our light text stood on a white box */
+select {
+  color-scheme: dark;
+}
+
 select option {
   background: var(--paper);
   color: var(--ink);
