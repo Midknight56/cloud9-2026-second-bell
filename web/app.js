@@ -161,7 +161,7 @@ function ticker(group) {
     const items = list.map((entry, index) => {
         const tell = entry.tell;
         const circuit = entry.group.circuit !== 'VCT' ? ` ${entry.group.circuit}` : '';
-        return `<li><button type="button" class="ticker-item" id="elsewhere-${index}" data-elsewhere="${index}"><b>${esc(tell.hits)}/${esc(tell.rounds)}</b> <span>${esc(entry.group.team)}${esc(circuit)} ${esc(title(entry.group.map))}</span> <em>${esc(title(tell.agent))}'s ${esc(title(tell.ability))} to ${esc(tell.site)}</em></button></li>`;
+        return `<li><button type="button" class="ticker-item" id="elsewhere-${index}" data-elsewhere="${index}"><b>${esc(tell.hits)}/${esc(tell.rounds)}</b> <span>${esc(entry.group.team)}${esc(circuit)} ${esc(title(entry.group.map))}</span> <em>${esc(title(tell.agent))}'s ${esc(title(tell.ability))} to&nbsp;${esc(tell.site)}</em></button></li>`;
     }).join('');
     return `<nav id="ticker" class="ticker" aria-label="Strongest tells elsewhere"><span class="ticker-tag">Strongest elsewhere</span><ul>${items}</ul></nav>`;
 }

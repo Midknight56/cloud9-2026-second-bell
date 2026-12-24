@@ -10,7 +10,7 @@ No number changed. The tells, the shuffle test and the review sheet come from th
 
 Fixes of December 23: a round that two tells share stays on both review sheets. The type filter says how many tells it hides, and one button shows all types. A pasted link opens in the same tab, and the queue stays. The review sheet prints on one page, also with 16 rounds. A line break never parts a word or a count. The headline is a full sentence, and the list of what the data step left out gives each reason in plain words. The times stand under each ability strip, where no line runs through them. Agents and abilities have the names that the game gives them, for example FRAG/ment, and a team name has no counter behind it. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
-Fix of December 24: WebKit, the engine of Safari, drew the menus as white boxes with our light text on them. They are dark there now too.
+Fix of December 24: WebKit, the engine of Safari, drew the menus as white boxes with our light text on them. They are dark there now too. The strip Strongest elsewhere shows every team name whole, also on a phone, and in windows of 1500 pixels and wider the filters stand in one row.
 
 ## Release package
 

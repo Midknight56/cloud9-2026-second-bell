@@ -144,7 +144,7 @@ function spawnCallouts(map, dots, sites) {
 function mapSection(group, tell, data, head = '') {
     const map = data.maps[group.map];
     if (!map)
-        return `<section id="map" class="detail-section"><h3>Plant spots on ${esc(title(group.map))}</h3><p class="note">Map layout unavailable.</p></section>`;
+        return `<section id="map-panel" class="detail-section"><h3>Plant spots on ${esc(title(group.map))}</h3><p class="note">Map layout unavailable.</p></section>`;
     const centres = siteCentres(group, data, map);
     const dots = map.plants.map(([nx, ny]) => ({ x: ny * 480, y: (1 - nx) * 480 }));
     const plants = map.plants.map(([nx, ny]) => {
@@ -173,7 +173,7 @@ function mapSection(group, tell, data, head = '') {
         : '';
     const sites = centres.map((centre) => `<span><i style="background:${plantColour(centre.letter)}"></i>${esc(centre.letter)}</span>`).join('');
     const caption = `Dots are every plant by any team on this map.${area ? ' The marked area is where the cast came from.' : ''}`;
-    return `<section id="map" class="detail-section" aria-labelledby="map-heading">
+    return `<section id="map-panel" class="detail-section" aria-labelledby="map-heading">
     ${head}
     <h3 id="map-heading">Plant spots on ${esc(title(group.map))}</h3>
     <figure class="map-figure"><svg class="plant-map" viewBox="0 0 480 480" role="img" aria-label="Plant locations on ${esc(title(group.map))}">

@@ -46,6 +46,17 @@ function tornNumbers(selector) {
   return torn
 }
 
+/** Runs in the page. Lists the texts of the strip "Strongest elsewhere" that touch or cross the edge of their own box. */
+function stripFaults() {
+  const strip = document.querySelector('.ticker').getBoundingClientRect()
+  return [...document.querySelectorAll('.ticker li')].flatMap((item) => {
+    const box = item.getBoundingClientRect(), range = document.createRange()
+    range.selectNodeContents(item.querySelector('.ticker-item'))
+    const text = range.getBoundingClientRect(), right = Math.min(box.right, strip.right)
+    return text.left >= box.left + 8 && text.right <= right - 8 && text.bottom <= strip.bottom ? [] : [`${item.textContent} (${Math.round(right - text.right)} px left at the right side)`]
+  })
+}
+
 /** A sheet must print on one page, on A4 and on Letter paper, with no blank page after it. */
 async function onePage(page, what) {
   await page.emulateMedia({ media: null })
@@ -97,13 +108,17 @@ try {
   assert.deepEqual(await page.locator('select').evaluateAll((menus) => menus.filter((menu) => getComputedStyle(menu).colorScheme !== 'dark').map((menu) => menu.id)), [], 'every menu uses the dark colour scheme')
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
+  // One name, one part of the page. The map menu and the map panel had the same name, so the menu got the padding of the panel.
+  const names = await page.locator('[id]').evaluateAll((parts) => parts.map((part) => part.id))
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), [], 'no name is used twice')
+  assert.equal(new Set(await page.locator('.controls select').evaluateAll((menus) => menus.map((menu) => menu.offsetHeight))).size, 1, 'both menus have the same height')
 
   // Happy path 2: open the tell, read the evidence
   await page.click('#open-lead')
   await page.waitForSelector('#site-split')
   assert.ok(await page.locator('#site-split .site-row').count() >= 2)
   assert.equal(await page.locator('.strip-fig').count() >= 1, true)
-  assert.equal(await page.locator('#map svg').count(), 1)
+  assert.equal(await page.locator('#map-panel svg').count(), 1)
   assert.ok(await page.locator('#rounds input[data-queue]').count() >= 1)
 
   // Broadcast look (0.5.0): score bug, bundled fonts, ticker, tell chips, nothing leaves the screen at the desktop sizes
@@ -121,7 +136,7 @@ try {
     await desk.waitForSelector('#detail #site-split')
     const over = await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(over <= 0, `width ${width} overflows by ${over}px`)
-    const box = await desk.evaluate(() => { const r = document.querySelector('#map svg').getBoundingClientRect(); return { top: r.top, width: r.width } })
+    const box = await desk.evaluate(() => { const r = document.querySelector('#map-panel svg').getBoundingClientRect(); return { top: r.top, width: r.width } })
     assert.ok(box.top < height && box.width > 300, `the map starts on the first screen at ${width}x${height}`)
     await desk.screenshot({ path: `${folder}/desktop-${width}.png` })
     await desk.close()
@@ -263,8 +278,9 @@ try {
   await broken.close()
 
   // Phones: nothing leaves the screen. On every screen each word and date stays whole.
-  const cut = []
-  for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1920]) {
+  // The strip at the end of the page shows each of its texts inside its own box. The filters stand in one row from 1500 px on.
+  const cut = [], strip = []
+  for (const width of [320, 360, 390, 412, 620, 768, 979, 1024, 1280, 1366, 1440, 1500, 1536, 1600, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
     await phone.waitForSelector('#detail #site-split')
@@ -274,16 +290,20 @@ try {
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
+    const rows = await phone.evaluate(() => new Set([...document.querySelector('.controls').children].map((e) => Math.round(e.getBoundingClientRect().bottom))).size)
+    if (width >= 1500) assert.equal(rows, 1, `the filters stand in ${rows} rows at ${width}px`)
+    strip.push(...(await phone.evaluate(stripFaults)).map((fault) => `${width}: ${fault}`))
     for (const step of ['page', 'queue']) {
       if (step === 'queue') await phone.click('#queue-all')
       const words = await phone.evaluate(cutWords)
       if (words.length) cut.push(`${step} ${width}: ${words.join(' ')}`)
-      const torn = await phone.evaluate(tornNumbers, '#lead-finding, .hero-text h2, .section-heading .meta, .t2, .queue-item small')
+      const torn = await phone.evaluate(tornNumbers, '#lead-finding, .hero-text h2, .section-heading .meta, .t2, .queue-item small, .ticker-item em')
       if (torn.length) cut.push(`${step} ${width}: number parted: ${torn.join(', ')}`)
     }
     await phone.close()
   }
   assert.deepEqual(cut, [], 'no word is cut in two and no number is parted from its unit')
+  assert.deepEqual(strip, [], 'every text of the strip at the end of the page is whole')
 
   // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
   const firstGroupPerMap = new Map()

@@ -43,8 +43,8 @@ await beat('When Neon uses Fast Lane before eight seconds, the team Teevee plant
 await beat('Usually Teevee picks A in 51 percent of rounds. With this signal it is <b>94 percent</b>.', async () => { await show(film, '#site-split', 1200); await moveTo(film, '.site-row.is-tell .signal-bar .bar', 1100) })
 await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await show(film, '#strips', 1200); await moveTo(film, '.strip-fig >> nth=0', 1000, 0, 40) })
 await beat('Each line on the strip is an ability use. The bright one is <b>Neon\'s Fast Lane</b>.', async () => { await moveTo(film, '.strip-legend li.signal >> nth=0', 1100) })
-await beat('The map shows every plant on Lotus, coloured by site. A is on the right.', async () => { await show(film, 'section#map', 1200, 90); await moveTo(film, '.map-site-label >> nth=0', 1200) })
-await beat('Every dot is a real plant by any team on this map, from 277 series of pro play.', async () => { await moveTo(film, 'section#map svg', 1200, 80, 40) })
+await beat('The map shows every plant on Lotus, coloured by site. A is on the right.', async () => { await show(film, 'section#map-panel', 1200, 90); await moveTo(film, '.map-site-label >> nth=0', 1200) })
+await beat('Every dot is a real plant by any team on this map, from 277 series of pro play.', async () => { await moveTo(film, 'section#map-panel svg', 1200, 80, 40) })
 await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1200 }) })
 await beat('The coach prints one sheet: a row for each round, and a question for each tell.', async () => {
   await show(film, '#queue', 1000, 100); await sleep(1.2)

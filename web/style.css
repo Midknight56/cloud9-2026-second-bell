@@ -1409,7 +1409,7 @@ select {
 #site-split { grid-area: site; }
 #shuffle { grid-area: shuffle; }
 #strips { grid-area: strips; }
-#map { grid-area: map; }
+#map-panel { grid-area: map; }
 #rounds { grid-area: rounds; }
 #queue { grid-area: queue; }
 #detail > .empty { grid-area: map; }
@@ -1767,7 +1767,7 @@ select {
 }
 
 /* map */
-#map {
+#map-panel {
   align-self: start;
 }
 
@@ -1944,7 +1944,7 @@ footer {
     grid-template-areas: none;
   }
 
-  #tells, #site-split, #shuffle, #strips, #map, #rounds, #queue, #detail > .empty {
+  #tells, #site-split, #shuffle, #strips, #map-panel, #rounds, #queue, #detail > .empty {
     grid-area: auto;
   }
 
@@ -1994,7 +1994,6 @@ footer {
   .tell .score .grade { margin: 0 0 0 8px; }
   .detail-head { flex-wrap: wrap; }
   .ticker-tag { padding: 8px 30px 8px 18px; }
-  .ticker li { flex: 1 1 100%; border-right: 0; border-top: 1px solid var(--line); }
   .shuffle-tiles { grid-template-columns: 1fr 1fr; }
 }
 
@@ -2038,7 +2037,7 @@ footer {
 .hero-count b { font-size: clamp(56px, 4.6vw, 84px); }
 .hero-count span { font-size: clamp(30px, 2.4vw, 44px); }
 
-#map .detail-head {
+#map-panel .detail-head {
   align-items: center;
   margin: -16px -20px 14px;
   padding: 10px 20px;
@@ -2047,7 +2046,7 @@ footer {
   background: linear-gradient(90deg, #10303c, #0e222c 70%);
 }
 
-#map { padding-top: 16px; }
+#map-panel { padding-top: 16px; }
 
 @media (min-width: 1500px) {
   .plant-map {
@@ -2084,13 +2083,28 @@ footer {
 .controls .picker:nth-of-type(2) { flex: 0 1 230px; }
 .controls .self-pickers { flex: none; }
 
-.ticker ul { flex-wrap: nowrap; overflow: hidden; }
 .ticker li { flex: 0 1 auto; min-width: 0; }
 .ticker-item { white-space: nowrap; }
 
+@media (min-width: 1500px) and (max-width: 1599px) {
+  .controls .picker:first-child { flex-basis: 220px; }
+  .controls .picker:nth-of-type(2) { flex-basis: 160px; }
+}
+
 @media (max-width: 1499px) {
   .controls { display: flex; }
-  .ticker ul { flex-wrap: wrap; }
+}
+
+/* small screens: the title of the strip has its own line, and each item its own row */
+@media (max-width: 979px) {
+  .ticker ul { flex-basis: 100%; }
+  .ticker-tag { padding-block: 8px; }
+  .ticker li { flex: 1 1 100%; border-right: 0; border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 620px) {
+  .ticker-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; white-space: normal; }
+  .ticker-item b { grid-row: span 2; }
 }
 
 @media (max-width: 979px) {
@@ -2117,7 +2131,7 @@ footer {
 
 @media (max-width: 979px) {
   #tells { order: 1; }
-  #map { order: 2; }
+  #map-panel { order: 2; }
   #site-split { order: 3; }
   #shuffle { order: 4; }
   #strips { order: 5; }

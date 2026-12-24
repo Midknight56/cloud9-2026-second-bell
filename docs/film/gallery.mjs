@@ -25,7 +25,7 @@ await shot(p, '01.png')                                                    // th
 await p.click('#open-lead'); await p.waitForSelector('#site-split'); await at(p, '#tells', 20); await shot(p, '02.png')   // team, map, tell list and the open tell
 await at(p, '#site-split', 100); await shot(p, '03.png')                    // plant split bars
 await at(p, '#strips', 100); await shot(p, '04.png')                        // two rounds on a strip
-await at(p, 'section#map', 80); await shot(p, '05.png')                     // plant map
+await at(p, 'section#map-panel', 80); await shot(p, '05.png')                     // plant map
 await at(p, '#rounds', 140); await p.click('#queue-misses'); await p.waitForSelector('#queue [data-unqueue]'); await at(p, '#queue', 140); await shot(p, '06.png') // review queue
 await p.emulateMedia({ media: 'print' }); await to(p, 0); await shot(p, '07.png'); await p.emulateMedia({ media: 'screen' })  // printed sheet
 await to(p, 0); await p.click('#self-0'); await p.waitForTimeout(600); await at(p, '.controls', 10); await shot(p, '08.png')       // Cloud9 on its own tells
