@@ -305,6 +305,17 @@ try {
   assert.deepEqual(cut, [], 'no word is cut in two and no number is parted from its unit')
   assert.deepEqual(strip, [], 'every text of the strip at the end of the page is whole')
 
+  // An iPhone zooms in on a box with small letters and stays zoomed. The page stops that there, and only there. The letters keep their size when a phone lies on its side.
+  for (const [name, userAgent] of [['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'], ['other', undefined]]) {
+    const hand = await browser.newPage({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce', ...(userAgent ? { userAgent } : {}) })
+    await hand.goto(url)
+    await hand.waitForSelector('#detail #site-split')
+    const page = await hand.evaluate(() => ({ view: document.querySelector('meta[name="viewport"]').content, letters: getComputedStyle(document.documentElement).textSizeAdjust }))
+    assert.equal(page.view.includes('maximum-scale=1'), name === 'iPhone', `${name}: ${page.view}`)
+    assert.equal(page.letters, '100%', `${name}: the browser may change the size of the letters`)
+    await hand.close()
+  }
+
   // Labels: every strip label is whole and none overlap; every map label is inside the map and clear of the dots
   const firstGroupPerMap = new Map()
   for (const g of tellsFile.groups) if (g.tells.length && !firstGroupPerMap.has(g.map)) firstGroupPerMap.set(g.map, g)
