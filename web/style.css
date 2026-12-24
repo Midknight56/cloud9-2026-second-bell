@@ -616,12 +616,11 @@ footer {
   border-left: 1px solid #ffffff20;
 }
 
+/* the times stand under the strip, so no ability line runs through them */
 .strip-tick small {
   position: absolute;
-  bottom: 2px;
+  top: calc(100% + 3px);
   left: 0;
-  padding: 0 2px;
-  background: #0a1520;
   color: var(--quiet);
   font-size: 0.65rem;
   white-space: nowrap;
@@ -1147,7 +1146,7 @@ footer {
 }
 
 .strip-stage {
-  height: 76px;
+  height: 86px;
   min-height: 0;
 }
 .strip-track {
@@ -1756,11 +1755,6 @@ select {
 .strip-track {
   background: #0a171e;
   border-color: var(--line);
-}
-
-.strip-tick small,
-.use-label {
-  background: #0a171e;
 }
 
 .use-label {

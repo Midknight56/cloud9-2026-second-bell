@@ -302,6 +302,17 @@ try {
           const a = items[i].r, b = items[j].r
           if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push('overlap: ' + items[i].t + ' / ' + items[j].t)
         }
+        // The times under the strip: all five can be read, and no ability line runs through one
+        const times = [...fig.querySelectorAll('.strip-tick small')].map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }))
+        const stage = fig.querySelector('.strip-stage').getBoundingClientRect()
+        if (times.length !== 5) out.push(`${times.length} times`)
+        for (const time of times) {
+          if (time.r.bottom > stage.bottom || time.r.left < stage.left - 1 || time.r.right > stage.right + 1) out.push('cut time: ' + time.t)
+          for (const line of fig.querySelectorAll('.use > i')) {
+            const l = line.getBoundingClientRect()
+            if (l.left < time.r.right && l.right > time.r.left && l.top < time.r.bottom - 0.5 && l.bottom > time.r.top + 0.5) out.push('line through ' + time.t)
+          }
+        }
       }
       return out
     })

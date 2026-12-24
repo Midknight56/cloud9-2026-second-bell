@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   chanceLineFor,
@@ -12,6 +13,7 @@ import {
   mapsFor,
   monogram,
   queueKey,
+  reportLines,
   rowsByHit,
   signalWords,
   sortedTells,
@@ -112,7 +114,7 @@ test('signalWords formats each tell kind and uses the zone fallback', () => {
 test('tellSentence and usualWords use the coach wording exactly', () => {
   assert.equal(
     tellSentence(group, makeTell(), map),
-    "When Neon's Fast Lane before 8 s, Cloud9 plants at Lotus C 15 times in 16.",
+    "When Cloud9 uses Neon's Fast Lane before 8 s, it plants at Lotus C 15 times in 16.",
   )
   assert.equal(
     usualWords(group, makeTell()),
@@ -315,4 +317,26 @@ test('chanceNumbers returns the real count and the chance count that chanceLineF
   const file = { shuffle, shuffleWithoutZones: timeOnly }
   assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200 })
   assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200 })
+})
+
+test('reportLines says in plain words what each count of the data report means', () => {
+  assert.deepEqual(reportLines({
+    accepted: 13659,
+    'excluded series: reversal needs review': 12,
+    'new reason': 3,
+    overtime: 227,
+    'processed series': 277,
+    'target series': 295,
+    'unconfirmed game': 0,
+  }), [
+    ['Series in the data', 295],
+    ['Series left out, because the feed took an event back', 12],
+    ['Series used', 277],
+    ['Overtime rounds left out', 227],
+    ['Rounds used', 13659],
+    ['new reason', 3],
+  ])
+  const { report } = JSON.parse(readFileSync(new URL('../public-data/tells.json', import.meta.url), 'utf8'))
+  const names = Object.keys(report)
+  assert.deepEqual(reportLines(report).filter(([words]) => names.includes(words)), [], 'no count keeps the name it has inside the data file')
 })

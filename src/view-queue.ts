@@ -2,6 +2,7 @@ import {
   chanceLineFor,
   gradeInfo,
   keepWhole,
+  reportLines,
   tellSentence,
   usualWords,
   type Data,
@@ -91,8 +92,8 @@ export function renderMethod(data: Data): string {
       <td>${esc(allSignals.real.toLocaleString('en-US'))}</td><td>${esc(chanceValue(allSignals.chance_mean))}</td>
       <td>${timeSignals ? esc(timeSignals.real.toLocaleString('en-US')) : '—'}</td><td>${timeSignals ? esc(chanceValue(timeSignals.chance_mean)) : '—'}</td></tr>`
   }).join('')
-  const report = Object.entries(data.tells.report).sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, count]) => `<li>${esc(name)} · ${esc(count.toLocaleString('en-US'))}</li>`).join('')
+  const report = [...reportLines(data.tells.report), ['Rounds used that have a plant', data.tells.counts.plantedRounds] as const]
+    .map(([words, count]) => `<li>${esc(words)}: ${esc(count.toLocaleString('en-US'))}</li>`).join('')
   const trials = data.tells.shuffle[data.tells.bars[0].name]?.trials ?? 0
 
   return `<details class="method">
