@@ -8,7 +8,7 @@ The map is drawn as tiles from the plant positions, with every callout name plac
 
 No number changed. The tells, the shuffle test and the review sheet come from the same `public-data` as 0.4.1.
 
-Fixes of December 23: a round that two tells share stays on both review sheets. The type filter says how many tells it hides, and one button shows all types. A pasted link opens in the same tab, and the queue stays. The review sheet prints on one page, also with 16 rounds. A line break never parts a word or a count. The headline is a full sentence, and the list of what the data step left out gives each reason in plain words. The times stand under each ability strip, where no line runs through them. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
+Fixes of December 23: a round that two tells share stays on both review sheets. The type filter says how many tells it hides, and one button shows all types. A pasted link opens in the same tab, and the queue stays. The review sheet prints on one page, also with 16 rounds. A line break never parts a word or a count. The headline is a full sentence, and the list of what the data step left out gives each reason in plain words. The times stand under each ability strip, where no line runs through them. Agents and abilities have the names that the game gives them, for example FRAG/ment, and a team name has no counter behind it. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
@@ -18,7 +18,7 @@ SHA-256: see the last line of `npm run package` (the file is rebuilt the same wa
 
 ## Tests
 
-- Python discovery, including package and font tests: 62 passed.
+- Python discovery, including package and font tests: 63 passed.
 - Model: 18 passed (new: `monogram`, `elsewhereTells`, `chanceNumbers`, `reportLines`).
 - State: 6, detail: 8, queue: 4 passed.
 - Browser flow on the real public data (`npm run test:browser`): passed. New in 0.5.0: score bug, bundled fonts load from this site, ticker opens another team's tell, count-up lands on the real count, no sideways scroll at 1920x1080, 1366x768, 1280x720, 390, 768 and 320, accessibility (no serious or critical findings), one printed page on Letter and A4, no word or count cut in two at ten widths, and all five times of a strip can be read.

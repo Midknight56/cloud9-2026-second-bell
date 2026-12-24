@@ -1,5 +1,18 @@
+/** The feed writes names in small letters with hyphens. The game writes these in its own way. */
+const inItsOwnWay = new Map([
+    ['kay/o', 'KAY/O'],
+    ['flash-drive', 'FLASH/drive'],
+    ['frag-ment', 'FRAG/ment'],
+    ['null-cmd', 'NULL/cmd'],
+    ['zero-point', 'ZERO/point'],
+    ['from-the-shadows', 'From the Shadows'],
+    ['gravnet', 'GravNet'],
+    ['light-speed', 'Lightspeed'],
+    ['nebula-dissipate', 'Nebula / Dissipate'],
+    ['pick-me-up', 'Pick-me-up'],
+]);
 export function title(s) {
-    return s
+    return inItsOwnWay.get(s) ?? s
         .split('-')
         .map((part) => part.split('/').map((word) => word ? word[0].toUpperCase() + word.slice(1) : word).join('/'))
         .join(' ');

@@ -119,6 +119,11 @@ def position(cast, gid, pid, when, ability, bounds):
     return coords, "ok"
 
 
+def team_name(raw):
+    """The feed adds a counter to a team that it holds twice, as in "LOUD (1)". Some names end in a space."""
+    return re.sub(r"\s*\(\d+\)\s*$", "", raw).strip()
+
+
 def freeze_roster(game, segment):
     """Match the two sides by team ID and require one owner per character per team."""
     sides = {t.get("id"): t.get("side") for t in segment["teams"]}
@@ -150,7 +155,7 @@ def freeze_roster(game, segment):
         teams.append(
             {
                 "id": tid,
-                "name": team["name"],
+                "name": team_name(team["name"]),
                 "side": sides[tid],
                 "roster": sorted(roster),
                 "agents": sorted(agents),

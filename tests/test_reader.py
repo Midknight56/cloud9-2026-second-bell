@@ -86,6 +86,11 @@ class OpeningIntegrity(unittest.TestCase):
         self.assertEqual(rounds[0]["uses"][0]["agent"], "Echo0")
         self.assertEqual(rounds[0]["uses"][0]["ms"], 3000)
 
+    def test_a_team_name_reads_as_people_write_it(self):
+        self.teams[0]["name"], self.teams[1]["name"] = "LOUD (1)", "Hakikimori GC "
+        names = {team["id"]: team["name"] for team in self.read()[0][0]["teams"]}
+        self.assertEqual(names, {"a": "LOUD", "b": "Hakikimori GC"})
+
     def test_mismatched_side_or_duplicate_team(self):
         self.sides[0]["id"] = "other"
         self.rejected("roster or side")

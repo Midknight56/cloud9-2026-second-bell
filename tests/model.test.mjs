@@ -97,7 +97,10 @@ const data = {
 }
 
 test('title formats agent, ability, and map names', () => {
-  assert.equal(title('kay/o'), 'Kay/O')
+  assert.equal(title('kay/o'), 'KAY/O')
+  assert.equal(title('frag-ment'), 'FRAG/ment')
+  assert.equal(title('light-speed'), 'Lightspeed')
+  assert.equal(title("hunter's-fury"), "Hunter's Fury")
   assert.equal(title('fast-lane'), 'Fast Lane')
   assert.equal(title('lotus'), 'Lotus')
 })
