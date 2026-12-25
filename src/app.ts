@@ -28,7 +28,7 @@ import { renderMethod, renderQueue, renderSheet } from './view-queue.js'
 const root = document.querySelector<HTMLElement>('#app')!
 const updates = document.querySelector<HTMLElement>('#updates')!
 
-// Safari on an iPhone zooms in when a finger opens a box with small letters, and the page stays zoomed. This stops it there. Two fingers still zoom.
+// Safari on an iPhone can zoom in when a finger opens a box with small letters, and the page then stays zoomed. This stops it there. Two fingers still zoom.
 if (/iPhone.+Version\//.test(navigator.userAgent)) document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content += ', maximum-scale=1'
 const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
@@ -439,6 +439,12 @@ function clearQueue(): void {
   updateQueueCheckboxes()
   updates.textContent = 'Queue cleared'
   root.querySelector<HTMLElement>('#queue-heading')?.focus({ preventScroll: true })
+}
+
+// Safari gives no focus to a button that a mouse or a finger presses. The part that gets the focus next then shows a frame, as if a key
+// had moved there. So after such a press the frames wait for the next key.
+for (const sign of ['pointerdown', 'keydown']) {
+  addEventListener(sign, () => document.documentElement.toggleAttribute('data-hand', sign === 'pointerdown'), true)
 }
 
 root.addEventListener('click', (event) => {

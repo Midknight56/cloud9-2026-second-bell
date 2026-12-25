@@ -24,6 +24,15 @@ function cutWords() {
   return [...cut]
 }
 
+// Safari on a Mac gives a list no inner space and lets it be 18 pixels high. Only a set height counts there. This puts that rule on the page.
+function likeSafariOnMac() {
+  const rule = new CSSStyleSheet()
+  rule.replaceSync('select { min-height: 18px !important; padding: 0 !important; line-height: normal !important }')
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, rule]
+}
+function listHeights() {
+  return [...document.querySelectorAll('select')].filter((list) => list.checkVisibility()).map((list) => `${list.id || 'list'} ${Math.round(list.getBoundingClientRect().height)}`)
+}
 /** Runs in the page. Lists the main numbers ("20 s", "A 36", "to A") that a line break parts in two. */
 function tornNumbers(selector) {
   const torn = []
@@ -112,6 +121,20 @@ try {
   const names = await page.locator('[id]').evaluateAll((parts) => parts.map((part) => part.id))
   assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), [], 'no name is used twice')
   assert.equal(new Set(await page.locator('.controls select').evaluateAll((menus) => menus.map((menu) => menu.offsetHeight))).size, 1, 'both menus have the same height')
+  const mac = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await mac.goto(url)
+  await mac.waitForSelector('#lead h1.finding')
+  const heights = await mac.evaluate(listHeights)
+  await mac.evaluate(likeSafariOnMac)
+  assert.deepEqual(await mac.evaluate(listHeights), heights, 'each list keeps its height in Safari on a Mac')
+  // Safari gives no focus to a button that a mouse presses. This does the same. The part that gets the focus next shows no frame then, and a key brings the frame back.
+  await mac.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault(), true))
+  const frame = () => mac.evaluate(() => `${document.activeElement.id} ${getComputedStyle(document.activeElement).outlineStyle}`)
+  await mac.click('#open-lead')
+  assert.equal(await frame(), 'open-lead none', 'a mouse press leaves no frame in Safari')
+  await mac.keyboard.press('Enter')
+  assert.equal(await frame(), 'open-lead solid', 'a key brings the frame back')
+  await mac.close()
 
   // Happy path 2: open the tell, read the evidence
   await page.click('#open-lead')
