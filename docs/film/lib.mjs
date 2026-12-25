@@ -30,6 +30,8 @@ const OVERLAY = `
   const css = document.createElement('style')
   css.textContent = \`
   html { scroll-behavior: auto !important }
+  html.film-wait body { opacity: 0 !important }
+  html.film-in body { transition: opacity .3s }
   #film-caption { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483000; max-width: 1180px; width: max-content;
     padding: 12px 26px 14px; border-radius: 12px; background: rgba(8, 14, 20, .86); color: #fff; font: 600 30px/1.25 system-ui, 'Segoe UI', sans-serif;
     text-align: center; letter-spacing: .1px; box-shadow: 0 6px 24px rgba(0,0,0,.35); pointer-events: none; visibility: visible !important; opacity: 0; transition: opacity .25s; }
@@ -42,7 +44,7 @@ const OVERLAY = `
   const cap = document.createElement('div'); cap.id = 'film-caption'; cap.setAttribute('aria-hidden', 'true')
   const cur = document.createElement('div'); cur.id = 'film-cursor'; cur.setAttribute('aria-hidden', 'true')
   cur.innerHTML = '<svg viewBox="0 0 30 30" width="30" height="30"><path d="M4 2 L4 24 L10 18.5 L14.5 28 L18.5 26 L14 17 L22 17 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>'
-  const mount = () => { document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur) }
+  const mount = () => { if (!location.pathname.endsWith('/scene.html')) document.documentElement.classList.add('film-wait'); document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur) }
   if (document.documentElement) mount(); else new MutationObserver((_, o) => { if (document.documentElement) { o.disconnect(); mount() } }).observe(document, { childList: true })
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
   let pos = { x: 960, y: 560 }
@@ -55,6 +57,14 @@ const OVERLAY = `
     ring(x, y) { const r = document.createElement('div'); r.className = 'film-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.documentElement.appendChild(r); setTimeout(() => r.remove(), 700) },
     scrollTo(y, ms) { return new Promise((done) => { const a = scrollY, t0 = performance.now()
       const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo(0, a + (y - a) * ease(k)); if (k < 1) requestAnimationFrame(step); else done() }
+      requestAnimationFrame(step) }) },
+    // The camera: an eased zoom of the page. The picture stays filled, the caption and the pointer keep their size.
+    view: { s: 1, x: 0, y: 0 },
+    zoom(s, x, y, ms) { return new Promise((done) => { const v = this.view, a = { ...v }, b = document.body, t0 = performance.now()
+      b.style.transformOrigin = '0 0'; b.style.willChange = 'transform'
+      const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = ease(k); v.s = a.s + (s - a.s) * e; v.x = a.x + (x - a.x) * e; v.y = a.y + (y - a.y) * e
+        b.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.s + ')'
+        if (k < 1) requestAnimationFrame(step); else { b.style.willChange = ''; if (s === 1) b.style.transform = ''; done() } }
       requestAnimationFrame(step) }) },
   }
 })()
@@ -88,6 +98,16 @@ export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }
 }
 
 const now = () => Date.now() / 1000
+
+/** Open a page of the app behind a plain cover and show it when it is ready, so no loading text and no half counted number is in the film. */
+export async function openApp(film, url, ready) {
+  await film.page.emulateMedia({ reducedMotion: 'reduce' })
+  await film.page.goto(url); await film.page.waitForSelector(ready); await sleep(0.25)
+  await film.page.evaluate(() => { const c = document.documentElement.classList; c.add('film-in'); c.remove('film-wait') })
+  await sleep(0.3)
+}
+/** Open one of the drawn scenes. They move, the app does not count up. */
+export async function openScene(film, url) { await film.page.emulateMedia({ reducedMotion: 'no-preference' }); await film.page.goto(url) }
 const words = (s) => s.replace(/<[^>]+>/g, '').trim().split(/\s+/).length
 
 /** Show a caption now. It stays until the next caption. Records the cue. */
@@ -120,6 +140,16 @@ export async function show(film, selector, ms = 1100, offset = 120) {
   const y = await film.page.locator(selector).first().evaluate((el, off) => el.getBoundingClientRect().top + scrollY - off, offset)
   await film.page.evaluate(([y, ms]) => window.__film.scrollTo(Math.max(0, y), ms), [y, ms])
 }
+/** Zoom the camera to one part of the page. It stands a little above the middle, so the caption does not cover it. A part that is wider than the picture keeps its left edge in view with side = 'left'. */
+export async function zoomTo(film, selector, scale = 1.5, ms = 900, middle = 0.43, side = 'middle') {
+  const [x, y] = await film.page.locator(selector).first().evaluate((el, [s, middle, side]) => {
+    const r = el.getBoundingClientRect(), b = document.body.getBoundingClientRect(), v = window.__film.view, W = innerWidth
+    const left = b.x - v.x, top = b.y - v.y, px = (r.x + (side === 'left' ? 0 : r.width / 2) - b.x) / v.s + (side === 'left' ? W / 2 / s - 20 : 0), py = (r.y + r.height / 2 - b.y) / v.s
+    return [Math.min(-left, Math.max(W - s * W - left, W / 2 - left - s * px)), innerHeight * middle - top - s * py]
+  }, [scale, middle, side])
+  await film.page.evaluate(([s, x, y, ms]) => window.__film.zoom(s, x, y, ms), [scale, x, y, ms])
+}
+export async function zoomOut(film, ms = 700) { await film.page.evaluate((ms) => window.__film.zoom(1, 0, 0, ms), ms) }
 export async function top(film, ms = 900) { await film.page.evaluate((ms) => window.__film.scrollTo(0, ms), ms) }
 
 function stamp(s) {
@@ -148,4 +178,39 @@ export async function finishFilm(film, outDir, name = 'take') {
   fs.writeFileSync(path.join(outDir, name + '.srt'), srt, 'utf-8')
   await film.browser.close()
   return { mp4, frames: fr.length, seconds: fr.at(-1).ts - t0, errors: film.errors }
+}
+
+/** A close picture of one part of a page for the gallery: 16 by 9 unless the part needs another shape, with some air around it. */
+export async function closeShot(page, file, parts, { pad = 26, least = 860, ratio = 16 / 9 } = {}) {
+  const clip = await page.evaluate(({ parts, pad, least, ratio }) => {
+    const boxes = parts.map((p) => document.querySelector(p).getBoundingClientRect()), root = document.documentElement
+    let x = Math.min(...boxes.map((b) => b.left)) - pad + scrollX, y = Math.min(...boxes.map((b) => b.top)) - pad + scrollY
+    const w = Math.max(...boxes.map((b) => b.right)) + pad + scrollX - x, h = Math.max(...boxes.map((b) => b.bottom)) + pad + scrollY - y
+    const wide = Math.min(root.scrollWidth, Math.max(w, least, h * ratio)), high = wide / ratio
+    x = Math.max(0, Math.min(root.scrollWidth - wide, x - (wide - w) / 2))
+    if (h < high) y = Math.max(0, Math.min(root.scrollHeight - high, y - (high - h) / 2))
+    return { x, y, width: wide, height: high }
+  }, { parts, pad, least, ratio })
+  await page.screenshot({ path: file, clip, fullPage: true, scale: 'device' })
+}
+
+/** Three phones side by side, each with the real page in it. Each act works on one phone before the picture. */
+export async function phoneShot(page, file, empty, url, acts) {
+  await page.goto(empty)
+  await page.evaluate(({ url, n }) => {
+    const row = document.createElement('div')
+    row.style.cssText = 'position:absolute;inset:0;display:flex;gap:64px;justify-content:center;align-items:center'
+    for (let i = 0; i < n; i++) {
+      const phone = document.createElement('iframe')
+      phone.src = url
+      phone.style.cssText = 'width:360px;height:740px;border:10px solid #05080c;border-radius:36px;box-shadow:0 0 0 2px #ffffff30,0 24px 60px #0009'
+      row.append(phone)
+    }
+    document.body.replaceChildren(row)
+  }, { url, n: acts.length })
+  const phones = []
+  for (const e of await page.$$('iframe')) phones.push(await e.contentFrame())
+  for (const [i, act] of acts.entries()) { await phones[i].waitForLoadState(); await act(phones[i]) }
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: file })
 }

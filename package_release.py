@@ -19,7 +19,6 @@ HEADERS = (
 FIXED_TIMESTAMP = (2026, 12, 18, 0, 0, 0)
 MAX_ARCHIVE_BYTES = 6 * 1024 * 1024
 FORBIDDEN_SUFFIXES = (".zst", ".jsonl", ".parquet", ".sqlite", ".duckdb")
-LEGACY_SCREEN = b"function obsoleteScreen() {"
 
 
 def _version():
@@ -36,20 +35,6 @@ def _version():
             f"Refusing version {version}: docs/VERSION-1.0-APPROVED.md is required."
         )
     return str(version)
-
-
-def _release_bytes(path):
-    content = path.read_bytes()
-    if path.name == "app.js":
-        start = content.find(LEGACY_SCREEN)
-        if start >= 0:
-            if (
-                content.count(LEGACY_SCREEN) != 1
-                or content.count(b"obsoleteScreen") != 1
-            ):
-                raise SystemExit("Cannot safely remove the unused generated screen.")
-            content = content[:start].rstrip() + b"\n"
-    return content
 
 
 def _members():
@@ -71,7 +56,7 @@ def _members():
             name = f"public-data/{path.name}"
         else:
             name = path.name
-        members[name] = _release_bytes(path)
+        members[name] = path.read_bytes()
     members["_headers"] = HEADERS.encode("utf-8")
 
     forbidden = [

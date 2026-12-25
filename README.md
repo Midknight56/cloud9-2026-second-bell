@@ -22,7 +22,7 @@ When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 1
 
 ## Try it
 
-The compiled JavaScript files are checked in, so Python alone can start this version. Run `npm run build` once if you need to rebuild them, then start the local server:
+The compiled JavaScript files are checked in, so Python alone can start this version. To rebuild them, run `npm ci` and then `npm run build`. Start the local server:
 
 ```powershell
 python serve.py

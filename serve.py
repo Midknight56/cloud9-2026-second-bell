@@ -15,7 +15,7 @@ WEB = PROJECT / "web"
 DATA = PROJECT / "public-data"
 CLOSE = datetime(2027, 2, 3, 23, tzinfo=timezone.utc)
 STATIC = re.compile(r"^/[A-Za-z0-9._-]+\.(?:js|css|svg|html|png|ico|json|woff2)$")
-PUBLIC = re.compile(r"^/public-data/[A-Za-z0-9._-]+\.json$")
+PUBLIC = re.compile(r"^/public-data/(?:[A-Za-z0-9._-]+\.json|DATA-NOTICE\.md)$")
 
 
 def scope_allowed(now=None):
@@ -130,7 +130,8 @@ def run():
                     return
                 data = file.read_bytes()
                 self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
+                kind = "text/plain" if file.suffix == ".md" else "application/json"
+                self.send_header("Content-Type", f"{kind}; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)

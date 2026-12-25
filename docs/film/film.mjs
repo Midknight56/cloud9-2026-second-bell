@@ -2,30 +2,23 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { serve, openFilm, say, click, moveTo, show, top, sleep, finishFilm } from './lib.mjs'
+import { serve, openFilm, openApp, openScene, say, click, moveTo, show, top, zoomTo, zoomOut, sleep, finishFilm } from './lib.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = process.env.FILM_OUT || path.join(REPO, '..', '..', 'cloud9-2026-films', 'second-bell')
 const BUILD = path.join(OUT, 'build')
 const PORT = 19821
 const words = (s) => s.replace(/<[^>]+>/g, '').trim().split(/\s+/).length
-const pace = (html) => words(html) / 2.2 + 1.1   // seconds for one caption: spoken at a calm pace with a pause after
-
-const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').split('\n').filter((l) => l.startsWith('| 2026'))
-const webstorm = [...fs.readFileSync(path.join(REPO, 'docs/film/inspections.txt'), 'utf8').matchAll(/Problems found: (\d+)/g)][1][1]
-const hunt = fs.readFileSync(path.join(REPO, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed')) + 1   // the fault and the failing test, not the wide table above them
-const tasks = log.filter((l) => l.includes('| Junie task (')).length
-const reviews = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
+const pace = (html) => words(html) / 2.25 + 1.05   // seconds for one caption: spoken at a calm pace with a pause after
 
 const server = await serve([BUILD, REPO], PORT)
 const base = `http://127.0.0.1:${PORT}`
-const viewer = (file, extra = '') => `${base}/docs/film/viewer.html?file=${encodeURIComponent(file)}${extra}`
+const scene = (query) => `${base}/docs/film/scene.html?s=${query}`   // pictures of the facts, in the app's own colours. The numbers come from the repo's files
 const film = await openFilm({ outDir: OUT })
 const { page } = film
+await openScene(film, scene('none'))
 await film.start()
-await page.goto(base + '/')
-await page.waitForSelector('#lead h1.finding')
-await sleep(0.6)
+await sleep(0.2)
 
 // One beat: show the caption, run the action, then wait until the spoken line has had its time.
 async function beat(html, action = async () => {}, min = pace(html)) {
@@ -36,49 +29,41 @@ async function beat(html, action = async () => {}, min = pace(html)) {
   if (left > 0) await sleep(left)
 }
 
-await beat('Second Bell is for <b>Cloud9 VALORANT coaches</b>. This tell comes from real pro matches.', async () => { await moveTo(film, '#lead h1.finding', 1400, -300, 20) })
-await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await show(film, '#tells', 1100, 60); await moveTo(film, '.tell-list li:nth-child(2) .tell', 1000) })
-await beat('A tell shows the defence <b>where the plant will go</b>, before the plant happens.', async () => { await top(film, 900); await moveTo(film, '#lead h1.finding', 1000, 250, 40) })
-await beat('When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, <b>15 times in 16</b>.', async () => { await sleep(3.2); await click(film, '#open-lead', { ms: 1100 }) })
-await beat('Usually Teevee picks A in 51 percent of rounds. With this signal it is <b>94 percent</b>.', async () => { await show(film, '#site-split', 1200); await moveTo(film, '.site-row.is-tell .signal-bar .bar', 1100) })
-await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await show(film, '#strips', 1200); await moveTo(film, '.strip-fig >> nth=0', 1000, 0, 40) })
+await beat('To scout the next opponent, this analyst <b>stayed up multiple nights</b>, going through footage by hand.', async () => { await openScene(film, scene('story')) })
+await beat('Second Bell is for <b>Cloud9 VALORANT coaches</b>. It reads 13,659 real rounds and finds each team\'s tells.', async () => {
+  await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.5); await moveTo(film, '#lead h1.finding', 1400, -300, 20)
+})
+await beat('A tell hints to the defence <b>where the plant will go</b>, before the plant happens.', async () => { await zoomTo(film, '#lead', 1.3, 1100, 0.36, 'left'); await moveTo(film, '#lead h1.finding', 1000, 250, 40) })
+await beat('When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, <b>15 times in 16</b>.', async () => { await sleep(2.6); await zoomOut(film); await click(film, '#open-lead', { ms: 1000 }) })
+await beat('Usually Teevee plants at A in 36 of 70 rounds. With this signal it is <b>15 of 16</b>.', async () => { await show(film, '#site-split', 1200, 200); await zoomTo(film, '#site-split', 1.6); await moveTo(film, '.site-row.is-tell .signal-bar .bar', 1000) })
+await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await zoomOut(film, 500); await show(film, '#strips', 1000, 200); await zoomTo(film, '#strips', 1.45); await moveTo(film, '.strip-fig >> nth=0', 900, 0, 40); await sleep(0.9); await moveTo(film, '.strip-fig >> nth=1', 900, 0, 40) })
 await beat('Each line on the strip is an ability use. The bright one is <b>Neon\'s Fast Lane</b>.', async () => { await moveTo(film, '.strip-legend li.signal >> nth=0', 1100) })
-await beat('The map shows every plant on Lotus, coloured by site. A is on the right.', async () => { await show(film, 'section#map-panel', 1200, 90); await moveTo(film, '.map-site-label >> nth=0', 1200) })
-await beat('Every dot is a real plant by any team on this map, from 277 series of pro play.', async () => { await moveTo(film, 'section#map-panel svg', 1200, 80, 40) })
-await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1200 }) })
-await beat('The coach prints one sheet: a row for each round, and a question for each tell.', async () => {
-  await show(film, '#queue', 1000, 100); await sleep(1.2)
-  await page.emulateMedia({ media: 'print' }); await page.evaluate(() => scrollTo(0, 0)); await sleep(3.6)
-  await page.emulateMedia({ media: 'screen' }); await top(film, 800)
+await beat('The map shows where all teams plant on Lotus, coloured by site. A is on the right.', async () => { await zoomOut(film, 500); await show(film, 'section#map-panel', 1200, 90); await moveTo(film, '.map-site-label:has-text("A")', 1200, 0, 34) })
+await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1100 }); await zoomTo(film, '#queue', 1.4, 900, 0.5) })
+await beat('The printed sheet names <b>the rounds to watch</b>: date, opponent, game and round.', async () => {
+  await moveTo(film, '#print-sheet', 900); await sleep(0.4)
+  await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.5; document.body.style.padding = '22px 30px' }); await sleep(5.8)
 }, 7.5)
+await beat('Pick the next opponent and a map. Here are <b>Sentinels on Split</b>.', async () => {
+  await page.emulateMedia({ media: 'screen' }); await page.evaluate(() => { document.body.style.zoom = ''; document.body.style.padding = ''; scrollTo(0, 0) })
+  await moveTo(film, '#team', 900); await sleep(0.3); await page.selectOption('#team', { label: 'Sentinels' }); await sleep(0.7)
+  await moveTo(film, '#map', 800); await sleep(0.2); await page.selectOption('#map', 'split')
+}, 7)
+await beat('Omen\'s Dark Cover from A Main goes with A, 13 times in 14. Breach\'s Fault Line from B Garage goes with B, <b>14 times in 15</b>.', async () => {
+  await show(film, '#tells', 900, 40); await moveTo(film, '.tell-list li:nth-child(1) .tell', 800, 0, 30); await sleep(3.6); await click(film, '.tell-list li:nth-child(2) .tell', { ms: 900 }); await page.evaluate(() => window.__film.scrollTo(scrollY + 290, 1000))
+})
 await beat('Now our own team. Press <b>Our tells: Cloud9</b> to see what an opponent could read.', async () => { await top(film, 600); await click(film, '#self-0', { ms: 1200 }); await show(film, '#tells', 1000, 40) })
 await beat('Cloud9 has tells too. A strong one: Omen\'s Dark Cover from C Lobby, <b>10 times in 12</b>.', async () => { await moveTo(film, '.tell-list li:first-child .tell', 1100, 0, 30) })
-await beat('Filter by <b>when</b> a signal happens, or where the cast starts.', async () => { await click(film, '#kind label:has(#kind-when)', { ms: 1000 }) })
-await beat('Is it real? We shuffle the plant sites 200 times. Time tells this strong: <b>4</b> in the data, about half of one by chance.', async () => {
-  await show(film, 'details.method', 900, 80); await click(film, 'details.method summary', { ms: 900 }); await sleep(0.6); await show(film, 'details.method table', 1000, 160)
+await beat('Is it luck? We shuffled the plant sites 200 times. Luck makes about half a tell this strong. The data has <b>4</b>.', async () => {
+  await show(film, 'details.method', 900, 80); await click(film, 'details.method summary', { ms: 900 }); await sleep(0.6); await show(film, 'details.method table', 1000, 220); await zoomTo(film, 'details.method table', 1.35, 900, 0.4, 'left'); await moveTo(film, 'details.method table tr:last-child td:nth-last-child(2)', 1000, 26, 8)
 })
-await beat('We checked <b>417 rounds</b> against public match pages. Every winner and side matched. Three round endings differ, and are listed.', async () => {
-  await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=24&what=' + encodeURIComponent('public match pages, written by others')))
-  await sleep(0.5)
+await beat('We checked <b>417 rounds</b> against public match pages. Every winner and side matched. Three round endings differ, and are listed.', async () => { await openScene(film, scene('outside')) })
+await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> found three faults our tests had missed.', async () => { await openScene(film, scene('tools')) })
+await beat('This printed sheet said 16 times in 17, but it listed <b>only 3 rounds</b>.', async () => { await openScene(film, scene('fault')) }, 7.8)
+await beat('A new test failed. After the fix, <b>all 17 rounds</b> are there, and the test passes.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.2)
+await beat('Each tell shows its count, its usual share and its grade. The coach decides what to trust.', async () => {
+  await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.6); await zoomTo(film, '#tells', 1.3, 1200, 0.62); await moveTo(film, '.tell-list li:nth-child(1) .tell', 1200, 60, 30)
 })
-await beat('<b>Junie</b>, JetBrains\' coding agent, wrote the pieces from task files. The log marks fixes done by hand.', async () => {
-  await page.goto(viewer('docs/tasks/03-tells.md', '&from=1&to=22&what=' + encodeURIComponent('one task file')))
-}, 7.4)
-await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} reviews.`, async () => {
-  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=26&what=' + encodeURIComponent('the tool log')))
-}, 4.8)
-await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
-  await page.goto(viewer('.junie/guidelines.md', '&from=1&to=22&what=' + encodeURIComponent('rules for the agent')))
-}, 4.6)
-await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
-  await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + '&what=' + encodeURIComponent('the fault hunt')))
-}, 6.6)
-await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes, most about template text.`, async () => {
-  await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
-}, 6.8)
-await beat('Second Bell shows the chance count beside every tell, so a coach knows what to trust.', async () => {
-  await page.goto(base + '/'); await page.waitForSelector('#lead h1.finding'); await sleep(0.4)
-}, 7)
 await sleep(1.2)
 const r = await finishFilm(film, OUT)
 console.log(JSON.stringify(r, null, 1))

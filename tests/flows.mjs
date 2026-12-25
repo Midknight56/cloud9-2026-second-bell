@@ -99,6 +99,10 @@ try {
   assert.equal(tells.status, 200)
   assert.match(tells.headers.get('cache-control'), /no-store/)
   const tellsFile = await tells.json()
+  // The page links to the data notice. The server gives it as plain text, so the browser shows it and saves no file.
+  const notice = await fetch(url + '/public-data/DATA-NOTICE.md')
+  assert.equal(notice.status, 200, 'the data notice opens')
+  assert.equal(notice.headers.get('content-type'), 'text/plain; charset=utf-8')
 
   browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu'] })
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
