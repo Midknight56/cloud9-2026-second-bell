@@ -317,5 +317,84 @@
         "count": 3
       }
     ]
+  },
+  {
+    "local_start": "2026-12-25T01:26:19-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "6e6e76dd6a09871131eee1ee29f89497356cd70882089118cd1720a87040b0c0",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          46,
+          62,
+          68,
+          185
+        ],
+        "count": 4
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          175
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          46,
+          62,
+          68,
+          185
+        ],
+        "count": 4
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          253
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          40,
+          126,
+          155,
+          156,
+          157,
+          160,
+          161,
+          162,
+          225,
+          231,
+          244
+        ],
+        "count": 12
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          152,
+          175,
+          178
+        ],
+        "count": 3
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-25T01:26:23-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "656089431a3c602de08835df95a12b92618c19b1e80113222d4dcb45dfa60f72",
+    "reports": []
   }
 ]
