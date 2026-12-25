@@ -4,7 +4,7 @@ Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
-| 0:00 to 0:08 | To scout the next opponent, this analyst stayed up multiple nights, going through footage by hand. | Story scene: the analyst's words, and one cell for each of the 13,659 rounds |
+| 0:00 to 0:08 | To scout the next opponent, this analyst stayed up multiple nights, going through footage by hand. | Story scene: the analyst's words, and one square for each of the 1,166 rounds of Sentinels |
 | 0:08 to 0:16 | Second Bell is for Cloud9 VALORANT coaches. It reads 13,659 real rounds and finds each team's tells. | The packaged build: strongest tell, list and map |
 | 0:16 to 0:24 | A tell hints to the defence where the plant will go, before the plant happens. | Close: the strongest tell |
 | 0:24 to 0:33 | When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, 15 times in 16. | Open the tell (click), map of Lotus |
@@ -21,6 +21,6 @@ Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920
 | 1:59 to 2:11 | Is it luck? We shuffled the plant sites 200 times. Luck makes about half a timing tell this strong. All teams together have 4. | How to read this: the table of chance counts |
 | 2:11 to 2:19 | We checked 417 rounds against public match pages. Every winner and side matched. Three endings differ. | Outside check scene: the totals and the nine series |
 | 2:19 to 2:29 | Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air found three faults our tests had missed. | Tools scene: Junie, PyCharm, WebStorm, JetBrains Air |
-| 2:29 to 2:37 | This printed sheet said 16 times in 17, but it listed only 3 rounds. A second tell had taken the other 14. | The real sheet before the fix: 3 rounds |
-| 2:37 to 2:45 | A new test failed. After the fix, all 17 rounds are there, and the test passes. | The sheet before and after the fix: 17 rounds |
+| 2:29 to 2:37 | This printed sheet said 16 times in 17, but it listed only 3 rounds. A second tell had taken the other 14. | The printed sheet with the fix switched off in a copy of this version: 3 rounds |
+| 2:37 to 2:45 | A new test failed. After the fix, all 17 rounds are there, and the test passes. | The sheet without and with the fix: 3 rounds, 17 rounds |
 | 2:45 to 2:55 | Each tell shows its count, its usual share and its grade. The coach decides what to trust. | Back to the list of tells |

@@ -39,7 +39,7 @@ await beat('Usually Teevee plants at A in 36 of 70 rounds. With this signal it i
 await beat('Here are two real rounds. In one, the tell held. In the other, it did not.', async () => { await zoomOut(film, 500); await show(film, '#strips', 1000, 200); await zoomTo(film, '#strips', 1.45); await moveTo(film, '.strip-fig >> nth=0', 900, 0, 40); await sleep(0.9); await moveTo(film, '.strip-fig >> nth=1', 900, 0, 40) })
 await beat('Each line on the strip is an ability use. The bright one is <b>Neon\'s Fast Lane</b>.', async () => { await moveTo(film, '.strip-legend li.signal >> nth=0', 1100) })
 await beat('This is where <b>all teams</b> plant on Lotus. A is on the right.', async () => { await zoomOut(film, 500); await show(film, 'section#map-panel', 1200, 90); await moveTo(film, '.map-site-label:has-text("A")', 1200, 0, 34) })
-await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 1200, 140); await click(film, '#queue-misses', { ms: 1100 }); await zoomTo(film, '#queue', 1.4, 900, 0.5) })
+await beat('One round did not follow the tell. Add it to the <b>review queue</b>.', async () => { await show(film, '#rounds', 700, 140); await click(film, '#queue-misses', { ms: 700 }); await zoomTo(film, '#queue', 1.4, 800, 0.5) })
 await beat('The printed sheet names <b>the rounds to watch</b>: date, opponent, game and round.', async () => {
   await moveTo(film, '#print-sheet', 900); await sleep(0.4)
   await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.5; document.body.style.padding = '22px 30px' }); await sleep(5.8)
@@ -47,7 +47,7 @@ await beat('The printed sheet names <b>the rounds to watch</b>: date, opponent, 
 await beat('Pick the next opponent and a map. Here are <b>Sentinels on Split</b>.', async () => {
   await page.emulateMedia({ media: 'screen' }); await page.evaluate(() => { document.body.style.zoom = ''; document.body.style.padding = ''; scrollTo(0, 0) })
   await moveTo(film, '#team', 900); await sleep(0.3); await page.selectOption('#team', { label: 'Sentinels' }); await sleep(0.7)
-  await moveTo(film, '#map', 800); await sleep(0.2); await page.selectOption('#map', 'split')
+  await moveTo(film, '#map', 800); await sleep(0.2); await page.selectOption('#map', 'split'); await sleep(1); await show(film, '#tells', 900, 40)
 }, 7)
 await beat('Omen\'s Dark Cover from A Main, <b>the box on the map</b>, goes with A, 13 times in 14. Breach\'s Fault Line from B Garage goes with B, <b>14 times in 15</b>.', async () => {
   await show(film, '#tells', 900, 40); await moveTo(film, '.tell-list li:nth-child(1) .tell', 700, 0, 30); await sleep(0.7); await moveTo(film, '#map-panel .cast-area', 900); await sleep(3.4); await click(film, '.tell-list li:nth-child(2) .tell', { ms: 900 }); await page.evaluate(() => window.__film.scrollTo(scrollY + 290, 1000))

@@ -77,15 +77,16 @@
   <div class="wall in" style="--at:.2s">
     <canvas id="cells" width="1280" height="1024"></canvas>
     <div class="count"><span>Sentinels, round <b id="n">1</b> of 1,166</span><span>Openings alone: 6.5 hours</span></div>
+    <p class="quiet in" style="--at:.6s;margin:10px 0 0">One square is one round. Gold: seen so far.</p>
   </div>
 </section>
 
 <section class="scene" id="outside">
   <p class="kick in" style="margin:0">Checked against match pages that others wrote</p>
   <div class="big">
-    <div class="in" style="--at:.2s"><strong data-to="417">0</strong><small>of 417 round winners match</small></div>
-    <div class="in" style="--at:.45s"><strong data-to="417">0</strong><small>of 417 winning sides match</small></div>
-    <div class="in gold" style="--at:.7s"><strong data-to="414">0</strong><small>of 417 round endings match</small></div>
+    <div class="in" style="--at:.2s"><strong data-of="round_winner_match"></strong><small>of 417 round winners match</small></div>
+    <div class="in" style="--at:.45s"><strong data-of="side_match"></strong><small>of 417 winning sides match</small></div>
+    <div class="in gold" style="--at:.7s"><strong data-of="type_match"></strong><small>of 417 round endings match</small></div>
   </div>
   <div class="series" id="series"></div>
   <p class="quiet in" style="--at:2.9s;margin:20px 0 0">Nine series on vlr.gg. Three endings differ: one record says defused, the other says eliminated.</p>
@@ -104,7 +105,7 @@
 <section class="scene" id="fault">
   <div class="sheet before in">
     <div class="tag"><span>Before</span><b class="in" style="--at:3.2s">3 rounds</b></div>
-    <div class="paper"><img src="/docs/film/sheet-before.png" alt=""><i class="mark" style="--at:1.4s;left:299px;top:31px;width:116px;height:19px"></i><i class="ring" style="--at:3.2s;left:10px;top:103px;width:592px;height:82px"></i></div>
+    <div class="paper"><img src="/docs/film/sheet-before.png" alt=""><i class="mark" style="--at:1.4s;left:377px;top:32px;width:73px;height:16px"></i><i class="ring" style="--at:3.2s;left:10px;top:87px;width:592px;height:70px"></i></div>
     <p class="test in" style="--at:4.4s"><i>&#10005;</i>The new test: each tell keeps all of its rounds on the sheet</p>
   </div>
   <div class="words" id="words">
@@ -115,7 +116,7 @@
   <div class="sheet after in" id="after" style="--at:1.1s">
     <div class="tag"><span>After</span><b class="in" style="--at:2.3s">17 rounds</b></div>
     <div class="paper"><img src="/docs/film/sheet-after.png" alt=""><i class="ring" style="--at:2.3s;left:10px;top:90px;width:592px;height:336px"></i></div>
-    <p class="test in" style="--at:3.8s"><i>&#10003;</i>The same test after the fix: it passes</p>
+    <p class="test in" style="--at:3.8s"><i>&#10003;</i>The same test passes. The other tell keeps its 16.</p>
   </div>
 </section>
 
@@ -140,11 +141,7 @@
   if (scene === 'outside') {
     const d = await fetch('/docs/outside-check.json').then((r) => r.json())
     document.getElementById('series').innerHTML = d.checked.map((s, i) => `<div class="in" style="--at:${(1.1 + i * .17).toFixed(2)}s"><i>&#10003;</i>${s.teams.replace(' (1)', '')}<span>${s.games.reduce((a, g) => a + g.rounds, 0)} rounds</span></div>`).join('')
-    for (const [k, e] of [...document.querySelectorAll('[data-to]')].entries()) {
-      const to = +e.dataset.to, t0 = performance.now() + 250 + k * 250
-      const go = (now) => { const p = Math.max(0, Math.min(1, (now - t0) / 900)); e.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(go) }
-      requestAnimationFrame(go)
-    }
+    for (const e of document.querySelectorAll('[data-of]')) e.textContent = d.totals[e.dataset.of]
   }
   if (scene === 'tools') {
     const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')

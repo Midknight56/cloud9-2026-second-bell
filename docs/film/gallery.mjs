@@ -1,4 +1,4 @@
-// Gallery pictures and thumbnail: real screens of the packaged build. Run: node docs/film/gallery.mjs <outDir>
+// Gallery pictures: real screens of the packaged build. Run: node docs/film/gallery.mjs <outDir>
 // Needs the packaged zip unzipped to <films>/second-bell/build (see film.mjs).
 import fs from 'node:fs'
 import path from 'node:path'
@@ -9,7 +9,7 @@ import { serve, closeShot, phoneShot } from './lib.mjs'
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const BUILD = process.env.FILM_BUILD || path.join(REPO, '..', '..', 'cloud9-2026-films', 'second-bell', 'build')
 const OUT = process.argv[2]
-fs.mkdirSync(path.join(OUT, 'gallery'), { recursive: true })
+fs.mkdirSync(path.join(OUT, 'gallery'), { recursive: true })   // the cover picture is made apart from this script
 const server = await serve([BUILD, REPO], 19841)
 const base = 'http://127.0.0.1:19841'
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu', '--hide-scrollbars'] })
@@ -44,9 +44,5 @@ await phoneShot(s, file('10.png'), base + '/docs/film/scene.html?s=none', base +
 for (const [name, query] of [['11.png', 'fault&fixed=1'], ['12.png', 'outside'], ['13.png', 'tools']]) {
   await s.goto(base + '/docs/film/scene.html?s=' + query + '&still=1'); await s.waitForTimeout(3200); await shot(s, name)
 }
-// thumbnail: 3:2, the product on the finding
-const t = await mk(1620, 1080, 1)
-await t.goto(base + '/'); await t.waitForSelector('#lead h1.finding'); await t.waitForTimeout(500)
-await t.screenshot({ path: path.join(OUT, 'thumbnail.png') })
 await browser.close(); server.close()
 console.log('ok')

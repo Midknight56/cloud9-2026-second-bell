@@ -129,7 +129,7 @@ test('gradeInfo returns the four specified grade descriptions', () => {
   assert.deepEqual(gradeInfo('strict'), {
     label: 'Very strong',
     order: 3,
-    text: 'At least 12 rounds, 85% to one site, 35 points above the usual share.',
+    text: 'At least 12 rounds, 85% to one site, 35 points above the usual share, and it holds when any one series is removed.',
   })
   assert.deepEqual(gradeInfo('proven'), {
     label: 'Strong',
