@@ -99,10 +99,10 @@ export function renderMethod(data: Data): string {
   return `<details class="method">
     <summary>How to read this</summary>
     <div class="method-content">
-      <section><h3>What a tell is</h3><p>A tell is a thing a team does in the first 20 seconds that predicts the bomb site. Signals can be used at all, used before 8 seconds or between 8 and 20 seconds, or cast from one of nine areas of the map.</p></section>
+      <section><h3>What a tell is</h3><p>A tell is a thing a team does in the first 20 seconds that predicts the bomb site. A signal is one ability. The filter "When" asks at what time it is used: at any time in these 20 seconds, before 8 seconds, or between 8 and 20 seconds. The filter "Where from" asks from which of nine areas of the map it is cast.</p></section>
       <section><h3>Grades</h3><ul>${bars}</ul></section>
       <section><h3>Is it real or chance?</h3>
-        <div class="method-table-wrap"><table><thead><tr><th scope="col" rowspan="2">Bar</th><th scope="colgroup" colspan="2">All signals</th><th scope="colgroup" colspan="2">Time signals only</th></tr>
+        <div class="method-table-wrap"><table><thead><tr><th scope="col" rowspan="2">Grade</th><th scope="colgroup" colspan="2">All signals</th><th scope="colgroup" colspan="2">Timing signals only</th></tr>
           <tr><th scope="col">Real</th><th scope="col">By chance (mean)</th><th scope="col">Real</th><th scope="col">By chance (mean)</th></tr></thead><tbody>${shuffleRows}</tbody></table></div>
         <p>We shuffle the plant sites inside each team and map ${esc(trials.toLocaleString('en-US'))} times and count how many tells that strong appear. If real counts sit far above the chance counts, the tells are not luck.</p>
       </section>

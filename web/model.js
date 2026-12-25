@@ -70,7 +70,7 @@ export function gradeInfo(grade) {
 const reportWords = [
     ['target series', 'Series in the data'],
     ['excluded series: excluded session or known map issue', 'Series left out, because the recording restarted or the map data has a known fault'],
-    ['excluded series: reversal needs review', 'Series left out, because the feed took an event back'],
+    ['excluded series: reversal needs review', 'Series left out, because the feed withdrew an event that it had sent'],
     ['processed series', 'Series used'],
     ['overtime', 'Overtime rounds left out'],
     ['roster or side', 'Rounds left out, because a player or a side was missing'],
@@ -84,12 +84,12 @@ export function reportLines(report) {
     const rest = Object.entries(report).filter(([name]) => !known.has(name)).sort(([a], [b]) => a.localeCompare(b));
     return [...reportWords.map(([name, words]) => [words, report[name] ?? 0]), ...rest].filter(([, count]) => count > 0);
 }
-export function chanceLine(shuffle, grade, words = 'Tells this strong in the data') {
+export function chanceLine(shuffle, grade, words = 'Tells this strong, all teams') {
     const result = shuffle[grade];
     const chance = String(Math.round(result.chance_mean * 10) / 10);
     return `${words}: ${result.real}. By chance: about ${chance}.`;
 }
-/** The numbers behind chanceLineFor. A tell is compared with signals of its own kind only: time tells against time signals, cast spots against all signals. The words name the kind, so a count of 4 is not read as the count of all tells. */
+/** The numbers behind chanceLineFor. A tell is compared with signals of its own kind only: timing tells against timing signals, cast spots against all signals. The words name the kind and say that the count is for all teams, so a 4 is not read as the count of this team. */
 export function chanceNumbers(file, tell) {
     const timeOnly = tell.kind === 'zone' ? undefined : file.shuffleWithoutZones;
     const result = (timeOnly ?? file.shuffle)[tell.grade];
@@ -97,7 +97,7 @@ export function chanceNumbers(file, tell) {
         real: result.real,
         chance: String(Math.round(result.chance_mean * 10) / 10),
         trials: result.trials,
-        words: timeOnly ? 'Time tells this strong in the data' : 'Tells this strong in the data',
+        words: timeOnly ? 'Timing tells this strong, all teams' : 'Tells this strong, all teams',
     };
 }
 export function chanceLineFor(file, tell) {

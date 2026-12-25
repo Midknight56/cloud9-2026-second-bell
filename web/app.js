@@ -129,14 +129,14 @@ function listMarkup(group) {
         .join(' · ');
     const items = list.map((tell, index) => {
         const when = tell.kind === 'any' ? 'first 20 s' : tell.kind === 'band' ? (tell.band === 'mid' ? '8 to 20 s' : 'before 8 s') : `from ${data.maps[group.map]?.zones?.[(tell.zone?.[1] ?? 0) * 3 + (tell.zone?.[0] ?? 0)] ?? 'a map area'}`;
-        const extra = tell.holds ? ' · holds without any one series' : '';
+        const extra = tell.holds ? ' · holds if any one series is removed' : '';
         const shortUsual = `${tell.series} series · usual ${Math.round(100 * tell.usual)}%, with signal ${Math.round(100 * tell.share)}%${extra}`;
         return `<li><button class="tell" id="tell-${index}" type="button" data-tell="${index}" aria-pressed="${state.selected === index}">
       <span class="rk" aria-hidden="true">${index + 1}</span>
       <span class="mono g-${esc(tell.grade)}" aria-hidden="true">${esc(monogram(tell.agent))}</span>
       <span class="tell-main">
         <span class="t1" aria-hidden="true">${esc(title(tell.agent))}'s ${esc(title(tell.ability))}</span>
-        <span class="t2" aria-hidden="true">${keepWhole(esc(when))} <span class="keep"><i>to</i> <b>${esc(tell.site)}</b></span></span>
+        <span class="t2" aria-hidden="true">${keepWhole(esc(when))} <span class="keep"><i>plants at</i> <b>${esc(tell.site)}</b></span></span>
         <span class="tell-sentence visually-hidden">${esc(tellSentence(group, tell, data.maps[group.map]))} Grade: ${esc(gradeInfo(tell.grade).label)}.</span>
         <span class="meter" aria-hidden="true"><i style="width:${Math.round(100 * tell.share)}%"></i></span>
         <small>${esc(shortUsual)}</small>
@@ -164,7 +164,7 @@ function ticker(group) {
     const items = list.map((entry, index) => {
         const tell = entry.tell;
         const circuit = entry.group.circuit !== 'VCT' ? ` ${entry.group.circuit}` : '';
-        return `<li><button type="button" class="ticker-item" id="elsewhere-${index}" data-elsewhere="${index}"><b>${esc(tell.hits)}/${esc(tell.rounds)}</b> <span>${esc(entry.group.team)}${esc(circuit)} ${esc(title(entry.group.map))}</span> <em>${esc(title(tell.agent))}'s ${esc(title(tell.ability))} to&nbsp;${esc(tell.site)}</em></button></li>`;
+        return `<li><button type="button" class="ticker-item" id="elsewhere-${index}" data-elsewhere="${index}"><b>${esc(tell.hits)}/${esc(tell.rounds)}</b> <span>${esc(entry.group.team)}${esc(circuit)} ${esc(title(entry.group.map))}</span> <em>${esc(title(tell.agent))}'s ${esc(title(tell.ability))}, plants at&nbsp;${esc(tell.site)}</em></button></li>`;
     }).join('');
     return `<nav id="ticker" class="ticker" aria-label="Strongest tells elsewhere"><span class="ticker-tag">Strongest elsewhere</span><ul>${items}</ul></nav>`;
 }
@@ -215,7 +215,7 @@ function render() {
   <section id="lead" class="lead" aria-labelledby="lead-finding">
     <div class="lead-count" aria-hidden="true"><b data-count="${esc(leadTell.hits)}">${esc(leadTell.hits)}</b><span>/${esc(leadTell.rounds)}</span></div>
     <div class="lead-text">
-      <p class="eyebrow">Strongest time tell in the data</p>
+      <p class="eyebrow">Strongest timing tell of all teams</p>
       <h1 id="lead-finding" class="finding">${keepWhole(esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map])))}</h1>
       <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
       <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>

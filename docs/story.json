@@ -6,7 +6,7 @@
     "kind": "public",
     "words": "Jovanni \"Jovi\" Vera was an analyst for OpTic Gaming when the team won VALORANT Masters Reykjavík in 2022. He spent almost all of his time on recordings of the next opponents. \"I stayed up multiple nights,\" he said, so that the head coach had what he needed for the match.",
     "source": "https://upcomer.com/brainiacs-unite-understanding-the-role-of-an-analyst-in-valorant/",
-    "impact": "The openings of the 13,659 rounds in this data alone are 76 hours of video, at 20 seconds a round",
+    "impact": "One opponent, Sentinels, has 1,166 rounds in this data. The openings alone are 6.5 hours of video, at 20 seconds a round",
     "impact_source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter"
   },
   "said": {
@@ -17,7 +17,7 @@
   "setting": "An analyst's desk before a match: the next opponent, the map, and the opponent's real rounds",
   "place": [
     {
-      "thing": "the words of a real analyst beside 13,659 rounds",
+      "thing": "the words of a real analyst beside the 1,166 rounds of one opponent",
       "at": "0:01"
     },
     {
@@ -26,27 +26,27 @@
     },
     {
       "thing": "the bars of the plant sites",
-      "at": "0:35"
+      "at": "0:34"
     },
     {
       "thing": "two real rounds on a time strip",
-      "at": "0:44"
+      "at": "0:43"
     },
     {
       "thing": "the plant map of Lotus",
-      "at": "1:00"
+      "at": "0:59"
     },
     {
       "thing": "the review queue",
-      "at": "1:13"
+      "at": "1:10"
     },
     {
       "thing": "the printed review sheet",
-      "at": "1:18"
+      "at": "1:15"
     },
     {
       "thing": "the table of chance counts",
-      "at": "2:03"
+      "at": "2:04"
     }
   ],
   "full_use": [
@@ -56,27 +56,27 @@
     },
     {
       "step": "open it and compare the shares",
-      "at": "0:35"
+      "at": "0:34"
     },
     {
       "step": "compare two real rounds",
-      "at": "0:44"
+      "at": "0:43"
     },
     {
       "step": "add the round that did not follow to the review queue",
-      "at": "1:13"
+      "at": "1:10"
     },
     {
       "step": "print the review sheet",
-      "at": "1:18"
+      "at": "1:15"
     },
     {
       "step": "scout the next opponent",
-      "at": "1:23"
+      "at": "1:20"
     },
     {
       "step": "see what an opponent reads about our own team",
-      "at": "1:43"
+      "at": "1:42"
     }
   ],
   "real_data": {

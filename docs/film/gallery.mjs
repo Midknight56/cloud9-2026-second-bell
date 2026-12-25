@@ -31,7 +31,7 @@ await closeShot(p, file('05.png'), ['#map-panel'], { ratio: 5 / 4 })            
 await p.click('#queue-misses'); await p.waitForSelector('#queue [data-unqueue]'); await p.waitForTimeout(300)
 await closeShot(p, file('06.png'), ['#rounds', '#queue'])                            // the round that broke the pattern, in the review queue
 await p.click('#queue-all'); await p.waitForTimeout(300); await p.emulateMedia({ media: 'print' }); await to(p, 0)
-await closeShot(p, file('07.png'), ['#sheet'], { least: 1000 }); await p.emulateMedia({ media: 'screen' })   // printed sheet
+await p.evaluate(() => { document.body.style.padding = '26px 34px' }); await closeShot(p, file('07.png'), ['#sheet'], { least: 1000 }); await p.evaluate(() => { document.body.style.padding = '' }); await p.emulateMedia({ media: 'screen' })   // printed sheet
 await to(p, 0); await p.click('#self-0'); await p.waitForTimeout(600); await at(p, '.controls', 10); await shot(p, '08.png')   // Cloud9 on its own tells
 await p.click('details.method summary'); await p.waitForTimeout(300); await closeShot(p, file('09.png'), ['details.method table'], { least: 1100 })   // chance table
 const s = await mk(1440, 810, 4 / 3)

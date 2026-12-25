@@ -2,7 +2,7 @@
 
 ## Changes from 0.4.1
 
-A new look for every screen, made for people who watch esports. The screen is laid out like a broadcast: a score bug on top (team, map, side, the data behind it), the strongest time tell as a banner with a count-up number, the tell feed on the left with a chip and a score per tell, the map in the middle, and the evidence on the right (where they plant, whether it is a fluke, two rounds side by side). A strip at the bottom shows the strongest tell of other teams and maps and opens it in one click.
+A new look for every screen, made for people who watch esports. The screen is laid out like a broadcast: a score bug on top (team, map, side, the data behind it), the strongest timing tell as a banner with a count-up number, the tell feed on the left with a chip and a score per tell, the map in the middle, and the evidence on the right (where they plant, whether it is a fluke, two rounds side by side). A strip at the bottom shows the strongest tell of other teams and maps and opens it in one click.
 
 The map is drawn as tiles from the plant positions, with every callout name placed clear of the plant dots. Two display fonts (Barlow and Barlow Condensed) are bundled in the app, so the look is the same on every machine and nothing is loaded from the web.
 

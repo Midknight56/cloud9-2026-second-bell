@@ -33,7 +33,7 @@ function likeSafariOnMac() {
 function listHeights() {
   return [...document.querySelectorAll('select')].filter((list) => list.checkVisibility()).map((list) => `${list.id || 'list'} ${Math.round(list.getBoundingClientRect().height)}`)
 }
-/** Runs in the page. Lists the main numbers ("20 s", "A 36", "to A") that a line break parts in two. */
+/** Runs in the page. Lists the main numbers ("20 s", "A 36", "at A") that a line break parts in two. */
 function tornNumbers(selector) {
   const torn = []
   for (const box of document.querySelectorAll(selector)) {
@@ -48,7 +48,7 @@ function tornNumbers(selector) {
       range.setEnd(text, i + 1)
       return range.getBoundingClientRect().top
     }
-    for (const found of line.matchAll(/\d+ s\b|[A-C] \d+|\bto\s+[A-C]$/gu)) {
+    for (const found of line.matchAll(/\d+ s\b|[A-C] \d+|\bat\s+[A-C]$/gu)) {
       if (Math.abs(top(letters[found.index]) - top(letters[found.index + found[0].length - 1])) > 9) torn.push(found[0].trim())
     }
   }
@@ -116,12 +116,15 @@ try {
   await page.waitForSelector('#lead h1.finding')
   const lead = await page.textContent('#lead')
   assert.match(await page.textContent('h1.finding'), /^When .+, .+ plants at .+ \d+ times in \d+\.$/)
-  assert.match(lead, /Time tells this strong in the data: \d+\. By chance: about [\d.]+\./)
-  // The banner holds the strongest time tell. A tell by place can be higher in the same list, so the label must say which kind it is.
+  assert.match(lead, /Timing tells this strong, all teams: \d+\. By chance: about [\d.]+\./)
+  // The banner holds the strongest timing tell. A tell by place can be higher in the same list, so the label must say which kind it is.
   const all = tellsFile.groups.flatMap((group) => group.tells)
   const higher = all.filter((tell) => tell.kind === 'zone' && tell.hits > 15).length
   assert.ok(higher > 0, 'the data holds a tell by place with more rounds than the banner')
-  assert.equal(await page.textContent('#lead .eyebrow'), 'Strongest time tell in the data')
+  assert.equal(await page.textContent('#lead .eyebrow'), 'Strongest timing tell of all teams')
+  // "to A" could mean that the ability flies to A. The line says what the team does.
+  assert.deepEqual(await page.locator('.tell .t2').evaluateAll((lines) => lines.map((line) => line.textContent.trim()).filter((words) => !/ plants at [A-C]$/.test(words))), [], 'each line of the list says where the team plants')
+  assert.match(await page.textContent('#map-panel figcaption'), /Brighter tiles hold more plants and ability casts\./, 'the map says what a bright tile is')
   // The map list counts the strong tells only, so it must not say "0 tells" above a list that shows two.
   assert.match(await page.locator('#map option:checked').textContent(), /^Lotus · \d+ strong$/)
   // Safari's engine draws a menu by the colour scheme of the page. Without this one it put our light text on a white box.

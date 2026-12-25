@@ -208,7 +208,7 @@ function mapSection(group: Group, tell: Tell, data: Data, head = ''): string {
     })()
     : ''
   const sites = centres.map((centre) => `<span><i style="background:${plantColour(centre.letter)}"></i>${esc(centre.letter)}</span>`).join('')
-  const caption = `Dots are every plant by any team on this map.${area ? ' The marked area is where the cast came from.' : ''}`
+  const caption = `Dots are every plant by any team on this map. Brighter tiles hold more plants and ability casts.${area ? ' The marked area is where the cast came from.' : ''}`
   return `<section id="map-panel" class="detail-section" aria-labelledby="map-heading">
     ${head}
     <h3 id="map-heading">Plant spots on ${esc(title(group.map))}</h3>

@@ -4,19 +4,19 @@ Jovanni "Jovi" Vera was an analyst for OpTic Gaming when the team won the VALORA
 
 Second Bell is for VALORANT coaches and analysts who prepare for the next opponent. It reads 13,659 real rounds and ranks "tells": things a team does in its first 20 seconds that predict the bomb site it will plant at. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
-![The strongest time tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
+![The strongest timing tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
 
-When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 16. Usual share of that site: 51%. Time tells this strong in the data: 4. By chance: about 0.5.
+When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 16. Usual share of that site: 51%. Timing tells this strong, all teams: 4. By chance: about 0.5.
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** [`analysis/tells.py`](analysis/tells.py) finds and grades tells. [`analysis/publish.py`](analysis/publish.py) builds the public files from 13,659 rounds across 277 series and 140 team and map groups. Junie wrote the code task by task, PyCharm and WebStorm inspected it, and [a fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found a fault that the tests had missed ([tool log](docs/JETBRAINS-LOG.md)).
+**Technological Implementation.** [`analysis/tells.py`](analysis/tells.py) finds and grades tells. [`analysis/publish.py`](analysis/publish.py) builds the public files from 13,659 rounds across 277 series and 140 team and map groups. Junie wrote the code task by task, PyCharm and WebStorm inspected it, and [a fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found three faults that the tests had missed ([tool log](docs/JETBRAINS-LOG.md)).
 
-**Design.** [`web/view-detail.js`](web/view-detail.js) shows the tell, its site share and the rounds behind it. [`public-data/tells.json`](public-data/tells.json) records 200 shuffles for each bar, including 4 strict time tells against a 0.54 mean by chance.
+**Design.** [`web/view-detail.js`](web/view-detail.js) shows the tell, its site share and the rounds behind it. [`public-data/tells.json`](public-data/tells.json) holds the chance test behind each grade: 4 timing tells at the top grade, against about 0.5 by luck.
 
 **Potential Impact.** [`web/view-queue.js`](web/view-queue.js) lets a coach collect rounds for a review sheet. [The real data check](docs/REAL-DATA-CHECK.md) reports 140 studied groups from real match data.
 
-**Quality of the Idea.** The shuffle results in [the public tells file](public-data/tells.json) compare all signals with time signals only. The strict bar has 30 all signal tells against a 0.78 chance mean, and 4 time tells against a 0.54 chance mean.
+**Quality of the Idea.** The shuffle results in [the public tells file](public-data/tells.json) come from 200 shuffles of the plant sites. At the top grade the data holds 30 tells of all kinds, and luck gives about 0.8. For timing tells only it is 4, and luck gives about 0.5.
 
 **Presentation.** [`web/index.html`](web/index.html) loads the working screen. [The outside check](docs/OUTSIDE-CHECK.md) compares 417 round winners against public match pages. The model, state, detail and queue checks run with `npm run test:model`, `npm run test:state`, `npm run test:detail` and `npm run test:queue`.
 
@@ -40,9 +40,9 @@ Run `python -m pip install -r requirements.txt` once. Set `STL_DATA_DIR` to the 
 
 ## Is it real or chance
 
-Each bar compares the real tell count with the mean across 200 shuffles of the plant sites. The time signals include only timing signals, without map zones.
+Each row compares the real tell count with the mean across 200 shuffles of the plant sites. The last two columns count timing signals only, without the areas of the map.
 
-| Bar | All signals real | All signals by chance mean | Time signals real | Time signals by chance mean |
+| Bar | All signals real | All signals by chance mean | Timing signals real | Timing signals by chance mean |
 | --- | ---: | ---: | ---: | ---: |
 | 8 or more rounds, 75% share, 25 points over usual | 388 | 103.405 | 117 | 61.625 |
 | 10 or more rounds, 80% share, 30 points over usual | 132 | 15.53 | 29 | 9.67 |

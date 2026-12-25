@@ -149,8 +149,8 @@ test('gradeInfo returns the four specified grade descriptions', () => {
 })
 
 test('chanceLine rounds to one decimal and drops a trailing zero', () => {
-  assert.equal(chanceLine(data.tells.shuffle, 'likely'), 'Tells this strong in the data: 2. By chance: about 4.3.')
-  assert.equal(chanceLine(data.tells.shuffle, 'watch'), 'Tells this strong in the data: 1. By chance: about 4.')
+  assert.equal(chanceLine(data.tells.shuffle, 'likely'), 'Tells this strong, all teams: 2. By chance: about 4.3.')
+  assert.equal(chanceLine(data.tells.shuffle, 'watch'), 'Tells this strong, all teams: 1. By chance: about 4.')
 })
 
 test('teamList puts Cloud9 teams first and adds the GC label', () => {
@@ -278,13 +278,13 @@ test('loadData reports failed responses and unexpected tells shapes', async () =
     )
   }
 })
-test('chanceLineFor compares a time tell with time signals only', () => {
+test('chanceLineFor compares a timing tell with timing signals only', () => {
   const shuffle = { strict: { real: 30, chance_mean: 0.8, chance_max: 5, trials: 200 } }
   const timeOnly = { strict: { real: 4, chance_mean: 0.5, chance_max: 2, trials: 200 } }
   const file = { shuffle, shuffleWithoutZones: timeOnly }
-  assert.equal(chanceLineFor(file, { kind: 'band', grade: 'strict' }), 'Time tells this strong in the data: 4. By chance: about 0.5.')
-  assert.equal(chanceLineFor(file, { kind: 'zone', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
-  assert.equal(chanceLineFor({ shuffle }, { kind: 'band', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
+  assert.equal(chanceLineFor(file, { kind: 'band', grade: 'strict' }), 'Timing tells this strong, all teams: 4. By chance: about 0.5.')
+  assert.equal(chanceLineFor(file, { kind: 'zone', grade: 'strict' }), 'Tells this strong, all teams: 30. By chance: about 0.8.')
+  assert.equal(chanceLineFor({ shuffle }, { kind: 'band', grade: 'strict' }), 'Tells this strong, all teams: 30. By chance: about 0.8.')
 })
 
 test('monogram gives two capital letters for an agent chip', () => {
@@ -318,8 +318,8 @@ test('chanceNumbers returns the real count and the chance count that chanceLineF
   const shuffle = { strict: { real: 30, chance_mean: 0.83, chance_max: 5, trials: 200 } }
   const timeOnly = { strict: { real: 4, chance_mean: 0.5, chance_max: 2, trials: 200 } }
   const file = { shuffle, shuffleWithoutZones: timeOnly }
-  assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200, words: 'Time tells this strong in the data' })
-  assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200, words: 'Tells this strong in the data' })
+  assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200, words: 'Timing tells this strong, all teams' })
+  assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200, words: 'Tells this strong, all teams' })
 })
 
 test('reportLines says in plain words what each count of the data report means', () => {
@@ -333,7 +333,7 @@ test('reportLines says in plain words what each count of the data report means',
     'unconfirmed game': 0,
   }), [
     ['Series in the data', 295],
-    ['Series left out, because the feed took an event back', 12],
+    ['Series left out, because the feed withdrew an event that it had sent', 12],
     ['Series used', 277],
     ['Overtime rounds left out', 227],
     ['Rounds used', 13659],

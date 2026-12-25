@@ -19,7 +19,7 @@ These match the lead's probe (140 groups, 13,659 rounds).
 
 Every group's plant sites are shuffled 200 times. A "tell" is counted with the same rule on the real labels and on each shuffle.
 
-| Bar | Real tells (all signals) | By chance (mean) | Real tells (time signals only) | By chance (mean) |
+| Bar | Real tells (all signals) | By chance (mean) | Real tells (timing signals only) | By chance (mean) |
 | --- | --- | --- | --- | --- |
 | 8+ rounds, 75%+ to one site, 25+ points over the usual share | 388 | 103.4 | 117 | 61.6 |
 | 10+ rounds, 80%+, 30+ points | 132 | 15.5 | 29 | 9.7 |
@@ -35,7 +35,7 @@ Each tell also needs 3 or more series.
 3. Here the zone signal is a true 3 by 3 split of the map picture. It adds more tells and also more chance tells, and the real count stays far above chance at every bar.
 4. Site clusters come from a deterministic k-means (farthest point start). The probe started from random points with a fixed seed. 
 
-So the product shows both lines: all signals, and time signals only (which is what the old probe measured).
+So the product shows both lines: all signals, and timing signals only (which is what the old probe measured).
 
 ## Site letters
 

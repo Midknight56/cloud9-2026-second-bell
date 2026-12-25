@@ -25,7 +25,7 @@ export function serve(roots0, port) {
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)))
 }
 
-const OVERLAY = `
+const overlay = (key) => `
 (() => {
   const css = document.createElement('style')
   css.textContent = \`
@@ -44,7 +44,7 @@ const OVERLAY = `
   const cap = document.createElement('div'); cap.id = 'film-caption'; cap.setAttribute('aria-hidden', 'true')
   const cur = document.createElement('div'); cur.id = 'film-cursor'; cur.setAttribute('aria-hidden', 'true')
   cur.innerHTML = '<svg viewBox="0 0 30 30" width="30" height="30"><path d="M4 2 L4 24 L10 18.5 L14.5 28 L18.5 26 L14 17 L22 17 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>'
-  const mount = () => { if (!location.pathname.endsWith('/scene.html')) document.documentElement.classList.add('film-wait'); document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur) }
+  const mount = () => { document.documentElement.style.setProperty('--film-key', '${key}'); if (!location.pathname.endsWith('/scene.html')) document.documentElement.classList.add('film-wait'); document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur) }
   if (document.documentElement) mount(); else new MutationObserver((_, o) => { if (document.documentElement) { o.disconnect(); mount() } }).observe(document, { childList: true })
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
   let pos = { x: 960, y: 560 }
@@ -70,12 +70,12 @@ const OVERLAY = `
 })()
 `
 
-export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }, scale = 4 / 3 }) {
+export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }, scale = 4 / 3, key = '#64e5e3' }) {   // key: the colour of the marked words in a caption
   fs.rmSync(path.join(outDir, 'frames'), { recursive: true, force: true })
   fs.mkdirSync(path.join(outDir, 'frames'), { recursive: true })
   const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=' + scale] })
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale })
-  await context.addInitScript(OVERLAY)
+  await context.addInitScript(overlay(key))
   let film
   const page = await context.newPage()
   const errors = []
@@ -181,16 +181,16 @@ export async function finishFilm(film, outDir, name = 'take') {
 }
 
 /** A close picture of one part of a page for the gallery: 16 by 9 unless the part needs another shape, with some air around it. */
-export async function closeShot(page, file, parts, { pad = 26, least = 860, ratio = 16 / 9 } = {}) {
-  const clip = await page.evaluate(({ parts, pad, least, ratio }) => {
+export async function closeShot(page, file, parts, { pad = 26, least = 860, ratio = 16 / 9, down = false } = {}) {   // down: the part stands at the top of the picture
+  const clip = await page.evaluate(({ parts, pad, least, ratio, down }) => {
     const boxes = parts.map((p) => document.querySelector(p).getBoundingClientRect()), root = document.documentElement
     let x = Math.min(...boxes.map((b) => b.left)) - pad + scrollX, y = Math.min(...boxes.map((b) => b.top)) - pad + scrollY
     const w = Math.max(...boxes.map((b) => b.right)) + pad + scrollX - x, h = Math.max(...boxes.map((b) => b.bottom)) + pad + scrollY - y
     const wide = Math.min(root.scrollWidth, Math.max(w, least, h * ratio)), high = wide / ratio
     x = Math.max(0, Math.min(root.scrollWidth - wide, x - (wide - w) / 2))
-    if (h < high) y = Math.max(0, Math.min(root.scrollHeight - high, y - (high - h) / 2))
+    if (h < high) y = Math.max(0, Math.min(root.scrollHeight - high, y - (down ? 0 : (high - h) / 2)))
     return { x, y, width: wide, height: high }
-  }, { parts, pad, least, ratio })
+  }, { parts, pad, least, ratio, down })
   await page.screenshot({ path: file, clip, fullPage: true, scale: 'device' })
 }
 
