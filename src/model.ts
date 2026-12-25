@@ -217,23 +217,27 @@ export function reportLines(report: Record<string, number>): [string, number][] 
   return [...reportWords.map(([name, words]): [string, number] => [words, report[name] ?? 0]), ...rest].filter(([, count]) => count > 0)
 }
 
-export function chanceLine(shuffle: Record<Grade, Shuffle>, grade: Grade): string {
+export function chanceLine(shuffle: Record<Grade, Shuffle>, grade: Grade, words = 'Tells this strong in the data'): string {
   const result = shuffle[grade]
   const chance = String(Math.round(result.chance_mean * 10) / 10)
-  return `Tells this strong in the data: ${result.real}. By chance: about ${chance}.`
+  return `${words}: ${result.real}. By chance: about ${chance}.`
 }
 
-/** Compare a tell with chance using only signals of its own kind: time tells against time signals, cast spots against all signals. */
+/** The numbers behind chanceLineFor. A tell is compared with signals of its own kind only: time tells against time signals, cast spots against all signals. The words name the kind, so a count of 4 is not read as the count of all tells. */
+export function chanceNumbers(file: TellsFile, tell: Tell): { real: number; chance: string; trials: number; words: string } {
+  const timeOnly = tell.kind === 'zone' ? undefined : file.shuffleWithoutZones
+  const result = (timeOnly ?? file.shuffle)[tell.grade]
+  return {
+    real: result.real,
+    chance: String(Math.round(result.chance_mean * 10) / 10),
+    trials: result.trials,
+    words: timeOnly ? 'Time tells this strong in the data' : 'Tells this strong in the data',
+  }
+}
+
 export function chanceLineFor(file: TellsFile, tell: Tell): string {
-  const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones
-  return chanceLine(source, tell.grade)
-}
-
-/** The two numbers behind chanceLineFor: real count, and the count chance gives. */
-export function chanceNumbers(file: TellsFile, tell: Tell): { real: number; chance: string; trials: number } {
-  const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones
-  const result = source[tell.grade]
-  return { real: result.real, chance: String(Math.round(result.chance_mean * 10) / 10), trials: result.trials }
+  const timeOnly = tell.kind === 'zone' ? undefined : file.shuffleWithoutZones
+  return chanceLine(timeOnly ?? file.shuffle, tell.grade, chanceNumbers(file, tell).words)
 }
 
 export function teamList(data: Data): { team: string; circuit: string; label: string; groups: number; tells: number }[] {

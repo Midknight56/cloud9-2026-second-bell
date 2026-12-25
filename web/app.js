@@ -102,7 +102,7 @@ function teamOptions() {
 function controls() {
     const cloud9 = teamList(data).filter((entry) => entry.team.toLowerCase().includes('cloud9') && entry.groups > 0);
     const maps = state.team ? mapsFor(data, state.team.team, state.team.circuit) : [];
-    const mapOptions = maps.map((entry) => option(entry.map, `${title(entry.map)} · ${entry.tells} ${entry.tells === 1 ? 'tell' : 'tells'}`, entry.map === state.map)).join('');
+    const mapOptions = maps.map((entry) => option(entry.map, `${title(entry.map)} · ${entry.tells} strong`, entry.map === state.map)).join('');
     return `<section class="controls" aria-label="Tell filters">
     <label class="picker"><span>Team</span><select id="team" aria-label="Team">${teamOptions()}</select></label>
     <div class="self-pickers" role="group" aria-label="Our tells">${cloud9.map((entry, index) => `<button id="self-${index}" type="button" data-team="${esc(teamKey(entry.team, entry.circuit))}" aria-label="Our tells: ${esc(entry.label)}" aria-pressed="${state.team?.team === entry.team && state.team.circuit === entry.circuit}">Our tells: ${esc(entry.label)}</button>`).join('')}</div>
@@ -150,10 +150,10 @@ function listMarkup(group) {
         ? ''
         : hiddenCount
             ? `<p class="empty-tells">No tell of this type for ${esc(group.team)} on ${esc(title(group.map))} at this bar. The type filter hides ${esc(hiddenCount)} other ${hiddenCount === 1 ? 'tell' : 'tells'}.</p><button id="all-types" type="button">Show all types</button>`
-            : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower tells</button>` : ''}`;
+            : `<p class="empty-tells">No tell found for ${esc(group.team)} on ${esc(title(group.map))} at this bar. Their opening does not give away the site.</p>${lowerCount ? `<button id="lower" type="button">Show ${esc(lowerCount)} lower ${lowerCount === 1 ? 'tell' : 'tells'}</button>` : ''}`;
     return `<section id="tells" aria-labelledby="tells-heading">
     <div class="section-heading"><h2 id="tells-heading">${esc(group.team)} on ${esc(title(group.map))}</h2>
-      <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · ${keepWhole(esc(siteSplit))}</p></div>
+      <p class="meta">${esc(group.rounds.toLocaleString('en-US'))} attack rounds · <span class="keep">${esc(siteSplit)}</span></p></div>
     ${empty}<ol class="tell-list">${items}</ol>
   </section>`;
 }
@@ -215,7 +215,7 @@ function render() {
   <section id="lead" class="lead" aria-labelledby="lead-finding">
     <div class="lead-count" aria-hidden="true"><b data-count="${esc(leadTell.hits)}">${esc(leadTell.hits)}</b><span>/${esc(leadTell.rounds)}</span></div>
     <div class="lead-text">
-      <p class="eyebrow">Strongest tell in the data</p>
+      <p class="eyebrow">Strongest time tell in the data</p>
       <h1 id="lead-finding" class="finding">${keepWhole(esc(tellSentence(lead.group, lead.tell, data.maps[lead.group.map])))}</h1>
       <p class="usual">${esc(usualWords(lead.group, lead.tell))}</p>
       <p class="chance">${esc(chanceLineFor(data.tells, lead.tell))}</p>

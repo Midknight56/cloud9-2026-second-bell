@@ -37,7 +37,7 @@ export function renderQueue(state: State, _data: Data): string {
   return `<section id="queue" aria-labelledby="queue-heading">
     <div class="section-heading"><h2 id="queue-heading" tabindex="-1">Review queue <span id="queue-count">(${count.toLocaleString('en-US')})</span></h2></div>
     ${contents}
-    <div class="queue-actions"><button id="print-sheet" type="button"${count ? '' : ' disabled'}>Print the review sheet</button><button id="clear-queue" type="button">Clear the queue</button></div>
+    <div class="queue-actions"><button id="print-sheet" type="button"${count ? '' : ' disabled'}>Print the review sheet</button><button id="clear-queue" type="button"${count ? '' : ' disabled'}>Clear the queue</button></div>
   </section>`
 }
 
@@ -107,7 +107,7 @@ export function renderMethod(data: Data): string {
         <p>We shuffle the plant sites inside each team and map ${esc(trials.toLocaleString('en-US'))} times and count how many tells that strong appear. If real counts sit far above the chance counts, the tells are not luck.</p>
       </section>
       <section><h3>What we left out</h3><p>Rounds with no plant, overtime rounds and rounds with a pause or a feed gap are not counted.</p><ul>${report}</ul></section>
-      <section><h3>Limits</h3><p>A tell shows a link, not a reason. Teams change habits between patches. Check the rounds on film before you act.</p></section>
+      <section><h3>Limits</h3><p>A tell shows a link, not a reason. Teams change habits between patches. Check the rounds on film before you act.</p><p>A team keeps the name that the feed gave it in that match. Wadada (2025) and Wadadaa (2026) are listed apart for that reason.</p></section>
       <p><a href="public-data/DATA-NOTICE.md">Data notice</a></p>
     </div>
   </details>`

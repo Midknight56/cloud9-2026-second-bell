@@ -112,7 +112,14 @@ try {
   await page.waitForSelector('#lead h1.finding')
   const lead = await page.textContent('#lead')
   assert.match(await page.textContent('h1.finding'), /^When .+, .+ plants at .+ \d+ times in \d+\.$/)
-  assert.match(lead, /Tells this strong in the data: \d+\. By chance: about [\d.]+\./)
+  assert.match(lead, /Time tells this strong in the data: \d+\. By chance: about [\d.]+\./)
+  // The banner holds the strongest time tell. A tell by place can be higher in the same list, so the label must say which kind it is.
+  const all = tellsFile.groups.flatMap((group) => group.tells)
+  const higher = all.filter((tell) => tell.kind === 'zone' && tell.hits > 15).length
+  assert.ok(higher > 0, 'the data holds a tell by place with more rounds than the banner')
+  assert.equal(await page.textContent('#lead .eyebrow'), 'Strongest time tell in the data')
+  // The map list counts the strong tells only, so it must not say "0 tells" above a list that shows two.
+  assert.match(await page.locator('#map option:checked').textContent(), /^Lotus · \d+ strong$/)
   // Safari's engine draws a menu by the colour scheme of the page. Without this one it put our light text on a white box.
   assert.deepEqual(await page.locator('select').evaluateAll((menus) => menus.filter((menu) => getComputedStyle(menu).colorScheme !== 'dark').map((menu) => menu.id)), [], 'every menu uses the dark colour scheme')
   assert.doesNotMatch(await page.textContent('body'), banned)
@@ -232,9 +239,12 @@ try {
   // Review queue: add the rounds that did not follow, then print sheet text
   await page.click('#open-lead')
   await page.waitForSelector('#queue-misses')
+  assert.equal(await page.locator('#clear-queue').isDisabled(), true, 'an empty queue has nothing to clear')
   await page.click('#queue-all')
+  assert.equal(await page.locator('#clear-queue').isDisabled(), false)
   await onePage(page, 'all rounds of one tell')
   await page.click('#clear-queue')
+  assert.equal(await page.locator('#clear-queue').isDisabled(), true)
   await page.click('#queue-misses')
   await page.waitForSelector('#queue [data-unqueue]')
   assert.ok(await page.locator('#queue [data-unqueue]').count() >= 1)
@@ -288,6 +298,31 @@ try {
   assert.deepEqual(await sheetRows(), { [first.sentence]: first.keys.length - 1 }, 'an older saved round can be removed by its tick box')
   await two.close()
 
+  // A tell that every round followed: no empty table, and no button that does nothing
+  const full = tellsFile.groups.flatMap((group) => group.tells.map((tell) => ({ group, tell }))).find(({ tell }) => tell.hits === tell.rounds)
+  assert.ok(full, 'the data holds a tell that every round followed')
+  const clean = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  clean.on('pageerror', (e) => errors.push(e.message))
+  await clean.goto(`${url}/#${new URLSearchParams({ team: full.group.team, circuit: full.group.circuit, map: full.group.map, tell: '0', grade: 'watch', kind: 'all' })}`)
+  await clean.waitForSelector('#rounds')
+  for (let i = 0; await clean.locator(`#tell-${i}`).count(); i += 1) {
+    await clean.click(`#tell-${i}`)
+    if (await clean.locator('.detail-head .hero-count').textContent() === `${full.tell.hits}/${full.tell.rounds}`) break
+  }
+  assert.equal(await clean.locator('#rounds .round-table').nth(1).locator('table').count(), 0, 'no table without rounds')
+  assert.equal(await clean.locator('#rounds .round-table').nth(1).locator('p').textContent(), `None. Every round with this signal went to ${full.tell.site}.`)
+  assert.equal(await clean.locator('#queue-misses').isDisabled(), true, 'no round to add')
+  assert.equal(await clean.locator('#queue-all').isDisabled(), false)
+  await clean.close()
+  // One tell below the bar is "1 lower tell"
+  const strong = new Set(['proven', 'strict'])
+  const one = tellsFile.groups.find((group) => group.tells.length === 1 && !strong.has(group.tells[0].grade))
+  assert.ok(one, 'the data holds a map with one tell below the bar')
+  const single = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  await single.goto(`${url}/#${new URLSearchParams({ team: one.team, circuit: one.circuit, map: one.map, grade: 'proven', kind: 'all' })}`)
+  assert.equal(await single.textContent('#lower'), 'Show 1 lower tell')
+  await single.close()
+
   // Bad path 1: a broken hash does not break the page
   await page.goto(url + '/#team=Nobody&circuit=XX&map=nowhere&tell=99&grade=zzz&kind=qqq')
   await page.waitForSelector('#lead h1.finding')
@@ -313,6 +348,15 @@ try {
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
+    // Each fact of a round is on the screen. On a phone the game, the round and the plant stood outside the right edge, and nothing said so.
+    const outside = await phone.evaluate(() => {
+      for (const fold of document.querySelectorAll('.round-table')) fold.open = true
+      return [...document.querySelectorAll('.detail-table-wrap')].flatMap((wrap) => {
+        const box = wrap.getBoundingClientRect()
+        return [...wrap.querySelectorAll('tbody tr:first-child td')].filter((cell) => { const c = cell.getBoundingClientRect(); return c.width < 1 || c.left < box.left - 1 || c.right > box.right + 1 }).map((cell) => cell.textContent.trim() || 'tick box')
+      })
+    })
+    assert.deepEqual(outside, [], `facts of a round outside the table at ${width}px`)
     const rows = await phone.evaluate(() => new Set([...document.querySelector('.controls').children].map((e) => Math.round(e.getBoundingClientRect().bottom))).size)
     if (width >= 1500) assert.equal(rows, 1, `the filters stand in ${rows} rows at ${width}px`)
     strip.push(...(await phone.evaluate(stripFaults)).map((fault) => `${width}: ${fault}`))

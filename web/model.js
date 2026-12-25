@@ -84,21 +84,25 @@ export function reportLines(report) {
     const rest = Object.entries(report).filter(([name]) => !known.has(name)).sort(([a], [b]) => a.localeCompare(b));
     return [...reportWords.map(([name, words]) => [words, report[name] ?? 0]), ...rest].filter(([, count]) => count > 0);
 }
-export function chanceLine(shuffle, grade) {
+export function chanceLine(shuffle, grade, words = 'Tells this strong in the data') {
     const result = shuffle[grade];
     const chance = String(Math.round(result.chance_mean * 10) / 10);
-    return `Tells this strong in the data: ${result.real}. By chance: about ${chance}.`;
+    return `${words}: ${result.real}. By chance: about ${chance}.`;
 }
-/** Compare a tell with chance using only signals of its own kind: time tells against time signals, cast spots against all signals. */
-export function chanceLineFor(file, tell) {
-    const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones;
-    return chanceLine(source, tell.grade);
-}
-/** The two numbers behind chanceLineFor: real count, and the count chance gives. */
+/** The numbers behind chanceLineFor. A tell is compared with signals of its own kind only: time tells against time signals, cast spots against all signals. The words name the kind, so a count of 4 is not read as the count of all tells. */
 export function chanceNumbers(file, tell) {
-    const source = tell.kind === 'zone' || !file.shuffleWithoutZones ? file.shuffle : file.shuffleWithoutZones;
-    const result = source[tell.grade];
-    return { real: result.real, chance: String(Math.round(result.chance_mean * 10) / 10), trials: result.trials };
+    const timeOnly = tell.kind === 'zone' ? undefined : file.shuffleWithoutZones;
+    const result = (timeOnly ?? file.shuffle)[tell.grade];
+    return {
+        real: result.real,
+        chance: String(Math.round(result.chance_mean * 10) / 10),
+        trials: result.trials,
+        words: timeOnly ? 'Time tells this strong in the data' : 'Tells this strong in the data',
+    };
+}
+export function chanceLineFor(file, tell) {
+    const timeOnly = tell.kind === 'zone' ? undefined : file.shuffleWithoutZones;
+    return chanceLine(timeOnly ?? file.shuffle, tell.grade, chanceNumbers(file, tell).words);
 }
 export function teamList(data) {
     const teams = new Map();

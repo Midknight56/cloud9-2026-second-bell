@@ -282,7 +282,7 @@ test('chanceLineFor compares a time tell with time signals only', () => {
   const shuffle = { strict: { real: 30, chance_mean: 0.8, chance_max: 5, trials: 200 } }
   const timeOnly = { strict: { real: 4, chance_mean: 0.5, chance_max: 2, trials: 200 } }
   const file = { shuffle, shuffleWithoutZones: timeOnly }
-  assert.equal(chanceLineFor(file, { kind: 'band', grade: 'strict' }), 'Tells this strong in the data: 4. By chance: about 0.5.')
+  assert.equal(chanceLineFor(file, { kind: 'band', grade: 'strict' }), 'Time tells this strong in the data: 4. By chance: about 0.5.')
   assert.equal(chanceLineFor(file, { kind: 'zone', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
   assert.equal(chanceLineFor({ shuffle }, { kind: 'band', grade: 'strict' }), 'Tells this strong in the data: 30. By chance: about 0.8.')
 })
@@ -318,8 +318,8 @@ test('chanceNumbers returns the real count and the chance count that chanceLineF
   const shuffle = { strict: { real: 30, chance_mean: 0.83, chance_max: 5, trials: 200 } }
   const timeOnly = { strict: { real: 4, chance_mean: 0.5, chance_max: 2, trials: 200 } }
   const file = { shuffle, shuffleWithoutZones: timeOnly }
-  assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200 })
-  assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200 })
+  assert.deepEqual(chanceNumbers(file, { kind: 'band', grade: 'strict' }), { real: 4, chance: '0.5', trials: 200, words: 'Time tells this strong in the data' })
+  assert.deepEqual(chanceNumbers(file, { kind: 'zone', grade: 'strict' }), { real: 30, chance: '0.8', trials: 200, words: 'Tells this strong in the data' })
 })
 
 test('reportLines says in plain words what each count of the data report means', () => {

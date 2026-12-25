@@ -833,6 +833,42 @@ footer {
   accent-color: var(--accent);
 }
 
+.no-rounds {
+  padding: 11px;
+}
+
+.no-rounds h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.no-rounds h4 span {
+  color: var(--quiet);
+}
+
+.no-rounds .note {
+  margin: 0;
+}
+
+/* A narrow table has no room for six columns side by side. Each round gets two lines: when and against whom, then the game, the round and the plant. The table measures its own box, because the panel is also narrow on a small laptop. */
+.detail-table-wrap { container-type: inline-size; }
+
+@container (max-width: 619px) {
+  #detail table { min-width: 0; }
+  #detail thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #detail tbody tr { display: grid; grid-template-columns: 48px 4em 4.9em minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--line); }
+  #detail td { padding: 0 10px 0 0; border: 0; }
+  #detail .queue-cell { grid-row: span 2; height: 56px; align-content: center; }
+  #detail td:nth-child(2) { grid-column: 2 / 4; align-self: end; }
+  #detail td:nth-child(3) { align-self: end; overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
+  #detail td:nth-child(n + 4) { align-self: start; color: var(--quiet); }
+  #detail td:nth-child(4)::before { content: "Game "; }
+  #detail td:nth-child(5)::before { content: "Round "; }
+  #detail td:nth-child(6)::before { content: "Planted at "; }
+}
+
 .queue-actions {
   display: flex;
   flex-wrap: wrap;

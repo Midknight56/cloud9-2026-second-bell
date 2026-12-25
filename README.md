@@ -4,9 +4,9 @@ Jovanni "Jovi" Vera was an analyst for OpTic Gaming when the team won the VALORA
 
 Second Bell is for VALORANT coaches and analysts who prepare for the next opponent. It reads 13,659 real rounds and ranks "tells": things a team does in its first 20 seconds that predict the bomb site it will plant at. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
-![The strongest tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
+![The strongest time tell, its plant map and the ranked tells](docs/evidence/0.5.0/main-screen-1920.png)
 
-When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 16. Usual share of that site: 51%. Tells this strong in the data: 4. By chance: about 0.5.
+When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 16. Usual share of that site: 51%. Time tells this strong in the data: 4. By chance: about 0.5.
 
 ## Judging criteria at a glance
 

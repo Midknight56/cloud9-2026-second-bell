@@ -188,7 +188,9 @@ function roundRow(row, queue, sentence) {
     return `<tr><td class="queue-cell"><label class="queue-hit-area"><input type="checkbox" data-queue="${esc(key)}"${queue[queuedKey(row, sentence)] ? ' checked' : ''} aria-label="Add round ${esc(row.round)} against ${esc(row.opp)} to the review queue"></label></td>
     <td>${esc(row.date)}</td><td>${esc(row.opp)}</td><td>${esc(row.number)}</td><td>${esc(row.round)}</td><td>${esc(row.site)}</td></tr>`;
 }
-function roundTable(titleText, rows, queue, sentence, open) {
+function roundTable(titleText, rows, queue, sentence, open, none) {
+    if (!rows.length)
+        return `<div class="round-table no-rounds"><h4>${esc(titleText)} <span>0</span></h4><p class="note">${esc(none)}</p></div>`;
     return `<details class="round-table"${open ? ' open' : ''}><summary>${esc(titleText)} <span>${rows.length.toLocaleString('en-US')}</span></summary>
     <div class="detail-table-wrap" tabindex="0" aria-label="${esc(titleText)} table">
       <table><thead><tr><th scope="col">Review</th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Game</th><th scope="col">Round</th><th scope="col">Planted at</th></tr></thead>
@@ -199,9 +201,9 @@ function roundsSection(tell, state, sentence) {
     const { hits, misses } = rowsByHit(tell);
     return `<section id="rounds" class="detail-section" aria-labelledby="rounds-heading">
     <h3 id="rounds-heading">Rounds with this signal</h3>
-    ${roundTable('Rounds that followed the tell', hits, state.queue, sentence, false)}
-    ${roundTable('Rounds that did not', misses, state.queue, sentence, true)}
-    <div class="queue-actions"><button id="queue-misses" type="button">Add the rounds that did not follow to the review queue</button><button id="queue-all" type="button">Add all rounds</button></div>
+    ${roundTable('Rounds that followed the tell', hits, state.queue, sentence, false, 'None.')}
+    ${roundTable('Rounds that did not', misses, state.queue, sentence, true, `None. Every round with this signal went to ${tell.site}.`)}
+    <div class="queue-actions"><button id="queue-misses" type="button"${misses.length ? '' : ' disabled'}>Add the rounds that did not follow to the review queue</button><button id="queue-all" type="button">Add all rounds</button></div>
   </section>`;
 }
 export function renderDetail(state, data) {
@@ -225,7 +227,7 @@ export function renderDetail(state, data) {
   <section id="shuffle" class="detail-section" aria-labelledby="shuffle-heading">
     <h3 id="shuffle-heading">Not a fluke?</h3>
     <div class="shuffle-tiles">
-      <div class="tile real"><b>${esc(numbers.real.toLocaleString('en-US'))}</b><small>Tells this strong in the data</small></div>
+      <div class="tile real"><b>${esc(numbers.real.toLocaleString('en-US'))}</b><small>${esc(numbers.words)}</small></div>
       <div class="tile chance-tile"><b>${esc(numbers.chance)}</b><small>Expected by chance</small></div>
     </div>
     <p class="chance">${esc(chanceLineFor(data.tells, tell))}</p><p class="holds">${holds} ${esc(tell.series)} series behind this tell.</p>
