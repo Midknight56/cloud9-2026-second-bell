@@ -85,6 +85,6 @@ See the [data notice](public-data/DATA-NOTICE.md) for sources and limits. Second
 
 ## Tools
 
-Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).
+Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of the tool runs is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).
 
 [MIT license](LICENSE) · [Source and rights](THIRD-PARTY-NOTICES.md)

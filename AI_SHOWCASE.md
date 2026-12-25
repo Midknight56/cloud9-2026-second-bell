@@ -6,7 +6,7 @@ Version 0.3.1 asked if two abilities in the first seconds follow each other more
 
 ## How the work was divided
 
-Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. The lead fixed small faults without Junie. Those rows are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
+Each coding job was a small task file in [docs/tasks](docs/tasks). It names the tests to write first. Only the release task does not. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff and ran the tests. Junie then reviewed the changes in 9 runs. The lead fixed small faults without Junie. Those rows are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
 
 | Piece | Tool |
 | --- | --- |
@@ -17,11 +17,11 @@ Each piece was a small task file in [docs/tasks](docs/tasks) with its failing te
 | Fault hunt on the finished code | JetBrains Air, 1 run of 4 minutes |
 | Code checks on the final code | PyCharm 2026.3.1 on `analysis` (0 problems), WebStorm 2026.3.1 on `src` |
 
-Junie ran 13 tasks for 91.3 minutes and 9 reviews for 22.7 minutes. One more review run read no code, and the log says so. The log has one row for every run.
+Junie ran 13 tasks for 91.3 minutes and 9 reviews for 22.7 minutes. One more review run read no code, and the log says so. The log has a row for each of these runs.
 
 ## One real problem, and the fix
 
-The detail panel passed its own tests but a screenshot showed no styles. Junie had left the old stylesheet inside a disabled `@media not all` block, and the new detail rules landed inside that block. Counting braces found it. The stylesheet now parses with every rule live. The browser flow test now checks three phone widths, the print sheet and accessibility, so a dead stylesheet fails a test.
+The detail panel passed its own tests but a screenshot showed no styles. Junie had left the old stylesheet inside a disabled `@media not all` block, and the new detail rules landed inside that block. Counting braces found it. That block is gone. The browser flow test now checks the page at 15 widths from 320 to 1920 pixels, the print sheet and accessibility, so a dead stylesheet fails a test.
 
 ## A fault hunt with JetBrains Air
 
@@ -33,7 +33,7 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 - Junie's review of the plant reader asked for a kept test of the feed path guard. The test is in `tests/test_plants.py`.
 - The first totals did not match the research probe. The probe had measured cast zones on values already scaled to 0 to 1. [The real data check](docs/REAL-DATA-CHECK.md) shows both sets of numbers.
 
-- The lead found overlapping strip labels and site letters on top of plant dots in 0.4.0. The flow test now measures every label box on every map with tells; the first run failed, then Junie reworked the strips and the label placement. The first version of the test only changed the link hash, so the page did not reload and it checked one map; it now reloads for each map.
+- The lead found overlapping strip labels and site letters on top of plant dots in 0.4.0. The flow test now measures the label boxes on each map with tells, for one team on each map; the first run failed, then Junie reworked the strips and the label placement. The first version of the test only changed the link hash, so the page did not reload and it checked one map; it now reloads for each map.
 
 ## What to check
 
