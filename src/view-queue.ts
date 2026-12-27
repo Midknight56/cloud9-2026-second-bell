@@ -104,7 +104,7 @@ export function renderMethod(data: Data): string {
       <section><h3>Is it real or chance?</h3>
         <div class="method-table-wrap"><table><thead><tr><th scope="col" rowspan="2">Grade</th><th scope="colgroup" colspan="2">All signals</th><th scope="colgroup" colspan="2">Timing signals only</th></tr>
           <tr><th scope="col">Real</th><th scope="col">By chance (mean)</th><th scope="col">Real</th><th scope="col">By chance (mean)</th></tr></thead><tbody>${shuffleRows}</tbody></table></div>
-        <p>We shuffle the plant sites inside each team and map ${esc(trials.toLocaleString('en-US'))} times and count how many tells that strong appear. If real counts sit far above the chance counts, the tells are not luck.</p>
+        <p>We shuffle the plant sites inside each team and map ${esc(trials.toLocaleString('en-US'))} times and count how many tells that strong appear. If real counts sit far above the chance counts, luck alone does not explain them. One single tell can still be luck.</p>
       </section>
       <section><h3>What we left out</h3><p>Rounds with no plant, overtime rounds and rounds with a pause or a feed gap are not counted.</p><ul>${report}</ul></section>
       <section><h3>Limits</h3><p>A tell shows a link, not a reason. Teams change habits between patches. Check the rounds on film before you act.</p><p>A team keeps the name that the feed gave it in that match. Wadada (2025) and Wadadaa (2026) are listed apart for that reason.</p></section>
