@@ -1,79 +1,79 @@
 1
-00:00:00,190 --> 00:00:08,209
+00:00:00,173 --> 00:00:08,194
 To scout the next opponent, this analyst stayed up multiple nights, going through footage by hand.
 
 2
-00:00:08,259 --> 00:00:16,714
+00:00:08,244 --> 00:00:16,704
 Second Bell is for Cloud9 VALORANT coaches. It reads 13,659 real rounds and finds each team's tells.
 
 3
-00:00:16,764 --> 00:00:24,334
+00:00:16,754 --> 00:00:24,324
 A tell hints to the defence where the plant will go, before the plant happens.
 
 4
-00:00:24,384 --> 00:00:33,743
+00:00:24,374 --> 00:00:33,727
 When Neon uses Fast Lane before eight seconds, the team Teevee plants at Lotus A, 15 times in 16.
 
 5
-00:00:33,793 --> 00:00:42,700
+00:00:33,777 --> 00:00:42,686
 Usually Teevee plants at A in 36 of 70 rounds. With this signal it is 15 of 16.
 
 6
-00:00:42,750 --> 00:00:50,769
+00:00:42,736 --> 00:00:50,753
 Here are two real rounds. In one, the tell held. In the other, it did not.
 
 7
-00:00:50,819 --> 00:00:58,835
+00:00:50,803 --> 00:00:58,816
 Each line on the strip is an ability use. The bright one is Neon's Fast Lane.
 
 8
-00:00:58,885 --> 00:01:05,576
-This is where all teams plant on Lotus. A is on the right.
+00:00:58,866 --> 00:01:08,212
+The big dots are the plants of these 16 rounds. Small dots show where all teams plant on Lotus.
 
 9
-00:01:05,626 --> 00:01:12,310
+00:01:08,262 --> 00:01:14,945
 One round did not follow the tell. Add it to the review queue.
 
 10
-00:01:12,360 --> 00:01:19,809
+00:01:14,995 --> 00:01:22,451
 The printed sheet names the rounds to watch: date, opponent, game and round.
 
 11
-00:01:19,859 --> 00:01:26,813
+00:01:22,501 --> 00:01:29,457
 Pick the next opponent and a map. Here are Sentinels on Split.
 
 12
-00:01:26,863 --> 00:01:41,553
+00:01:29,507 --> 00:01:44,187
 Omen's Dark Cover from A Main, the box on the map, goes with A, 13 times in 14. Breach's Fault Line from B Garage goes with B, 14 times in 15.
 
 13
-00:01:41,603 --> 00:01:49,176
+00:01:44,237 --> 00:01:51,805
 Now our own team. Press Our tells: Cloud9 to see what an opponent could read.
 
 14
-00:01:49,226 --> 00:01:59,461
+00:01:51,855 --> 00:02:02,099
 Cloud9 has tells too: Omen's Dark Cover from C Lobby goes with C, 10 times in 12. A habit to change.
 
 15
-00:01:59,511 --> 00:02:11,086
+00:02:02,149 --> 00:02:13,723
 Is it luck? We shuffled the plant sites 200 times. Luck makes about half a timing tell this strong. All teams together have 4.
 
 16
-00:02:11,136 --> 00:02:19,155
+00:02:13,773 --> 00:02:21,788
 We checked 417 rounds against public match pages. Every winner and side matched. Three endings differ.
 
 17
-00:02:19,205 --> 00:02:29,896
+00:02:21,838 --> 00:02:32,527
 Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air found three faults our tests had missed.
 
 18
-00:02:29,946 --> 00:02:37,715
+00:02:32,577 --> 00:02:40,331
 This printed sheet said 16 times in 17, but it listed only 3 rounds. A second tell had taken the other 14.
 
 19
-00:02:37,765 --> 00:02:45,920
+00:02:40,381 --> 00:02:48,538
 A new test failed. After the fix, all 17 rounds are there, and the test passes.
 
 20
-00:02:45,970 --> 00:02:55,635
+00:02:48,588 --> 00:02:57,400
 Each tell shows its count, its usual share and its grade. The coach decides what to trust.

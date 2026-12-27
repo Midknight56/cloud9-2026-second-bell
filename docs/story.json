@@ -38,15 +38,15 @@
     },
     {
       "thing": "the review queue",
-      "at": "1:10"
+      "at": "1:13"
     },
     {
       "thing": "the printed review sheet",
-      "at": "1:15"
+      "at": "1:17"
     },
     {
       "thing": "the table of chance counts",
-      "at": "2:04"
+      "at": "2:07"
     }
   ],
   "full_use": [
@@ -64,19 +64,19 @@
     },
     {
       "step": "add the round that did not follow to the review queue",
-      "at": "1:10"
+      "at": "1:13"
     },
     {
       "step": "print the review sheet",
-      "at": "1:15"
+      "at": "1:17"
     },
     {
       "step": "scout the next opponent",
-      "at": "1:20"
+      "at": "1:23"
     },
     {
       "step": "see what an opponent reads about our own team",
-      "at": "1:42"
+      "at": "1:45"
     }
   ],
   "real_data": {
