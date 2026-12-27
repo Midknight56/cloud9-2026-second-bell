@@ -475,5 +475,68 @@
     "completed": true,
     "log_sha256": "2262ee2a9e037ee1e18a777772b1c19b23701e6e15574282132c105cab62ded4",
     "reports": []
+  },
+  {
+    "local_start": "2026-12-27T14:37:39-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "ea8e9c483786d1c220fcaaac7fe0a4672b2b798a4dcc981a9020c5b5d52aa0bf",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          46,
+          62,
+          68,
+          185
+        ],
+        "count": 4
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          175
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          46,
+          62,
+          68,
+          185
+        ],
+        "count": 4
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          40,
+          126,
+          155,
+          156,
+          157,
+          160,
+          161,
+          162,
+          229,
+          235,
+          248
+        ],
+        "count": 12
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          152,
+          175,
+          178
+        ],
+        "count": 3
+      }
+    ]
   }
 ]
