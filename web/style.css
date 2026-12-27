@@ -2217,3 +2217,7 @@ footer {
 
 /* A line break never parts a count such as "8 of 13". */
 .keep { white-space: nowrap; }
+
+/* the plants behind the chosen tell stand out from all other plants */
+.plant-dot { opacity: .22; }
+.own-plant { stroke: #fff; stroke-width: 1.6; }

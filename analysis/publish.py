@@ -40,6 +40,16 @@ def _normalise(bounds, x, y):
     )
 
 
+def _place_rows(groups, bounds_by_map):
+    """Swap the game's own x and y of each plant for its place on the drawn map."""
+    for group in groups:
+        bounds = bounds_by_map[group["map"]]
+        for tell in group["tells"]:
+            for row in tell["rows"]:
+                point = _normalise(bounds, row.pop("x"), row.pop("y"))
+                row["at"] = [round(value, 3) for value in point]
+
+
 def _callout_name(callout):
     region = callout["region"]
     super_name = callout["super"]
@@ -183,12 +193,17 @@ def build_public(rounds, plants, callouts, trials=200, site_data=None):
         }
     )
 
-    maps = {}
-    for map_name in sorted(site_data):
-        bounds = _map_bounds(plants, round_by_key, map_name)
-        maps[map_name] = _map_data(
+    bounds_by_map = {
+        map_name: _map_bounds(plants, round_by_key, map_name)
+        for map_name in sorted(site_data)
+    }
+    _place_rows(groups, bounds_by_map)
+    maps = {
+        map_name: _map_data(
             map_name, rounds, plants, round_by_key, bounds, callouts
         )
+        for map_name, bounds in bounds_by_map.items()
+    }
     return {"tells.json": tell_data, "maps.json": maps}
 
 

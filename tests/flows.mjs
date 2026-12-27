@@ -430,7 +430,8 @@ try {
       await labelPage.waitForSelector('svg.plant-map')
       const mapFaults = await labelPage.evaluate(() => {
         const svg = document.querySelector('svg.plant-map')
-        const dots = [...svg.querySelectorAll('.plant-dot')].map((c) => ({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }))
+        const dots = [...svg.querySelectorAll('.plant-dot, .own-plant')].map((c) => ({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }))
+        const own = svg.querySelectorAll('.own-plant').length, rows = document.querySelectorAll('#rounds tbody tr').length
         const labels = [...svg.querySelectorAll('.map-site-label, .map-callout')].map((e) => ({ e, t: e.textContent.trim(), b: e.getBBox(), site: e.classList.contains('map-site-label') }))
         const out = []
         for (const l of labels) {
@@ -445,6 +446,7 @@ try {
           if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height) out.push('overlap: ' + labels[i].t + ' / ' + labels[j].t)
         }
         if (!labels.some((l) => l.site)) out.push('no site label')
+        if (!own || own !== rows) out.push(`${own} big dots for ${rows} rounds`)
         return out
       })
       assert.deepEqual(mapFaults, [], `map labels on ${map} at ${width}px: ${mapFaults.join(' | ')}`)

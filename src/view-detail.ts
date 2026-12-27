@@ -162,7 +162,7 @@ function spawnCallouts(map: MapEntry, dots: MapPoint[], sites: ReturnType<typeof
       const clearOfDots = dots.every((dot) => {
         const dx = Math.max(box.x - dot.x, 0, dot.x - (box.x + box.width))
         const dy = Math.max(box.y - dot.y, 0, dot.y - (box.y + box.height))
-        return dx ** 2 + dy ** 2 >= 3.4 ** 2
+        return dx ** 2 + dy ** 2 >= ((dot.r ?? 2.4) + 1) ** 2
       })
       if (clearOfDots && accepted.every((other) => !boxesIntersect(box, other))) {
         placed = { y, box }
@@ -182,7 +182,11 @@ function mapSection(group: Group, tell: Tell, data: Data, head = ''): string {
   const map = data.maps[group.map]
   if (!map) return `<section id="map-panel" class="detail-section"><h3>Plant spots on ${esc(title(group.map))}</h3><p class="note">Map layout unavailable.</p></section>`
   const centres = siteCentres(group, data, map)
-  const dots = map.plants.map(([nx, ny]) => ({ x: ny * 480, y: (1 - nx) * 480 }))
+  // The plants behind this tell are the big dots. One at the edge of the map moves in a little, so it stays whole.
+  const inside = (value: number) => Math.max(6, Math.min(474, value))
+  const own = tell.rows.map(({ at: [nx, ny], site }) => ({ x: inside(ny * 480), y: inside((1 - nx) * 480), r: 6, site }))
+  const ownPlants = own.map(({ x, y, site }) => `<circle class="own-plant" cx="${x}" cy="${y}" r="5" fill="${plantColour(site)}"/>`).join('')
+  const dots = [...map.plants.map(([nx, ny]) => ({ x: ny * 480, y: (1 - nx) * 480 })), ...own]
   const plants = map.plants.map(([nx, ny]) => {
     const site = nearestSite([nx, ny], centres)
     return `<circle class="plant-dot" cx="${ny * 480}" cy="${(1 - nx) * 480}" r="2.4" fill="${plantColour(site)}"/>`
@@ -208,13 +212,13 @@ function mapSection(group: Group, tell: Tell, data: Data, head = ''): string {
     })()
     : ''
   const sites = centres.map((centre) => `<span><i style="background:${plantColour(centre.letter)}"></i>${esc(centre.letter)}</span>`).join('')
-  const caption = `Dots are every plant by any team on this map. Brighter tiles hold more plants and ability casts.${area ? ' The marked area is where the cast came from.' : ''}`
+  const caption = `Big dots: the plants of the ${tell.rows.length} rounds behind this tell. Small dots: every plant by any team on this map. Brighter tiles hold more plants and ability casts.${area ? ' The marked area is where the cast came from.' : ''}`
   return `<section id="map-panel" class="detail-section" aria-labelledby="map-heading">
     ${head}
     <h3 id="map-heading">Plant spots on ${esc(title(group.map))}</h3>
     <figure class="map-figure"><svg class="plant-map" viewBox="0 0 480 480" role="img" aria-label="Plant locations on ${esc(title(group.map))}">
       <rect class="map-background" width="480" height="480"/>
-      ${densityRects(map)}${area}${plants}${leaders}${siteBadges}${callouts}
+      ${densityRects(map)}${area}${plants}${ownPlants}${leaders}${siteBadges}${callouts}
     </svg><figcaption>${esc(caption)}</figcaption></figure>
     <div class="map-legend" aria-label="Site colours">${sites}</div>
   </section>`

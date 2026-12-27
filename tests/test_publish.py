@@ -122,6 +122,13 @@ class PublishTests(unittest.TestCase):
         )
         self.assertEqual(map_data["plants"], [[0.2, 0.2]] * 20 + [[0.8, 0.8]] * 20)
         self.assertEqual(tells["range"], ["2026-01-01", "2026-01-28"])
+        # The map marks the plants behind a tell, so each row carries its own place, on the map's scale.
+        rows = [row for group in tells["groups"] for tell in group["tells"] for row in tell["rows"]]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(row["at"], [0.2, 0.2] if row["site"] == "A" else [0.8, 0.8])
+            self.assertNotIn("x", row)
+            self.assertNotIn("y", row)
         example_uses = [
             tell["examples"]["hit"]["uses"]
             for group in tells["groups"]

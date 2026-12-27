@@ -22,6 +22,8 @@ export type Row = {
   opp: string
   site: string
   hit: boolean
+  /** The place of the plant on the drawn map, 0 to 1. */
+  at: [number, number]
 }
 
 export type Use = {
@@ -30,7 +32,7 @@ export type Use = {
   ms: number
 }
 
-export type Example = Row & {
+export type Example = Omit<Row, 'at'> & {
   uses: Use[]
 }
 

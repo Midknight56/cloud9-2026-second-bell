@@ -82,6 +82,8 @@ def attack_groups(rounds, plants, sites):
                 "date": round_data["date"],
                 "opp": opponent["name"],
                 "site": site_of(sites[map_name], plant["x"], plant["y"]),
+                "x": plant["x"],
+                "y": plant["y"],
                 "won": plant.get("winner") == attacker["id"],
                 "uses": uses,
                 "signals": _signals_for(uses),
@@ -205,6 +207,7 @@ def _tell_rows(rows, indices, site):
             "opp": row["opp"],
             "site": row["site"],
             "hit": row["site"] == site,
+            **{axis: row[axis] for axis in ("x", "y") if axis in row},
         }
         for row in sorted((rows[index] for index in indices), key=_row_sort_key)
     ]

@@ -1,7 +1,8 @@
 import { stripPercent, title, type Example, type Group, type Tell } from './model.js'
 
 export type SiteCentre = { letter: string; nx: number; ny: number }
-export type MapPoint = { x: number; y: number }
+/** r: how far a label stays from the middle of this dot. A small dot needs no number. */
+export type MapPoint = { x: number; y: number; r?: number }
 export type MapSiteCentre = MapPoint & { letter: string }
 export type PlacedSiteLabel = MapSiteCentre & { labelX: number; labelY: number }
 
@@ -79,7 +80,7 @@ export function placeLabels(centres: MapSiteCentre[], dots: MapPoint[], size: nu
         const clearOfDots = dots.every((dot) => {
           const dx = Math.max(candidate.x - radius - dot.x, 0, dot.x - (candidate.x + radius))
           const dy = Math.max(candidate.y - radius - dot.y, 0, dot.y - (candidate.y + radius))
-          return Math.hypot(dot.x - candidate.x, dot.y - candidate.y) >= 16 && dx ** 2 + dy ** 2 >= 2.4 ** 2
+          return Math.hypot(dot.x - candidate.x, dot.y - candidate.y) >= radius + 0.6 + (dot.r ?? 2.4) && dx ** 2 + dy ** 2 >= (dot.r ?? 2.4) ** 2
         })
         const clearOfLabels = placed.every((label) =>
           Math.abs(label.labelX - candidate.x) >= radius * 2 || Math.abs(label.labelY - candidate.y) >= radius * 2)
