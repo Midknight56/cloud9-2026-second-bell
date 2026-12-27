@@ -139,7 +139,9 @@ export function mapsFor(data, team, circuit) {
         }
         maps.set(group.map, entry);
     }
-    return [...maps.values()].sort((a, b) => b.tells - a.tells || b.rounds - a.rounds || a.map.localeCompare(b.map));
+    // With no strong tell on any map, a map with a weaker tell comes before a map with none
+    const weaker = (entry) => entry.tells || entry.best === null ? 0 : gradeInfo(entry.best).order + 1;
+    return [...maps.values()].sort((a, b) => b.tells - a.tells || weaker(b) - weaker(a) || b.rounds - a.rounds || a.map.localeCompare(b.map));
 }
 export function groupFor(data, team, circuit, map) {
     return data.tells.groups.find((group) => group.team === team && group.circuit === circuit && group.map === map);

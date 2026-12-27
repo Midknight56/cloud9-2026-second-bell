@@ -215,8 +215,10 @@ export function renderDetail(state, data) {
         ? data.tells.groups.find((item) => item.team === state.team.team && item.circuit === state.team.circuit && item.map === state.map)
         : undefined;
     const tell = group && state.selected !== null ? visibleTells(group, state)[state.selected] : undefined;
-    if (!group || !tell)
-        return '<p class="empty">Pick a tell on the left to see the rounds behind it.</p>';
+    if (!group || !tell) {
+        const any = group && visibleTells(group, { ...state, minGrade: 'watch', kind: 'all' }).length;
+        return `<p class="empty">${any ? 'Show more signals in the list to open a tell.' : 'No tell to open here. Pick another map or another team.'}</p>`;
+    }
     const map = data.maps[group.map];
     const holds = tell.holds
         ? 'Holds when any one series is removed.'

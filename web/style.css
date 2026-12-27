@@ -1541,6 +1541,7 @@ select {
   font-weight: 900;
   line-height: 1;
 }
+.tell .rk.two { font-size: 1.35rem; white-space: nowrap; }
 
 .tell .mono {
   display: grid;

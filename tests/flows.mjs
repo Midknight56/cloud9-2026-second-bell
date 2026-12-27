@@ -345,6 +345,18 @@ try {
   // Phones: nothing leaves the screen. On every screen each word and date stays whole.
   // The strip at the end of the page shows each of its texts inside its own box. The filters stand in one row from 1500 px on.
   const cut = [], strip = []
+  // On a phone a press on a tell shows its rounds, the tenth rank stands on one line, and an empty list says what to do next.
+  const pocket = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  await pocket.goto(`${url}/`)
+  await pocket.locator('#grade-watch').check()
+  assert.ok(await pocket.locator('.tell').count() >= 10, 'the first map lists ten tells')
+  assert.deepEqual(await pocket.locator('.tell .rk').evaluateAll((ranks) => ranks.filter((rank) => { const text = document.createRange(); text.selectNodeContents(rank); const box = text.getBoundingClientRect(); return text.getClientRects().length > 1 || box.right > rank.nextElementSibling.getBoundingClientRect().left }).map((rank) => rank.textContent)), [], 'each rank stands on one line and clear of the sign beside it')
+  await pocket.locator('#tell-3').click()
+  const headTop = await pocket.locator('.detail-head').evaluate((head) => head.getBoundingClientRect().top)
+  assert.ok(headTop >= -1 && headTop < 422, `the rounds of the tell are in view after the press, measured ${headTop}`)
+  await pocket.locator('#team').selectOption({ label: 'Evolution (GC)' })
+  assert.match(await pocket.locator('#detail').innerText(), /No tell to open here\. Pick another map or another team\./)
+  await pocket.close()
   for (const width of [320, 360, 390, 412, 620, 768, 979, 1024, 1280, 1366, 1440, 1500, 1536, 1600, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
@@ -460,7 +472,7 @@ try {
   await fs.writeFile(`${folder}/accessibility.json`, JSON.stringify(axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 1))
   assert.deepEqual(axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), [])
   assert.deepEqual(errors, [])
-  console.log('Second Bell flows passed: default finding, open tell, team and map change, queue and sheet, broken hash, data failure, three phone widths, accessibility')
+  console.log('Second Bell flows passed: default finding, open tell, team and map change, queue and sheet, broken hash, data failure, four phone widths, accessibility')
 } finally {
   await browser?.close()
   run.kill()

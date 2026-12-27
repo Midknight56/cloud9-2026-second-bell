@@ -176,7 +176,7 @@ function listMarkup(group: Group | undefined): string {
     const extra = tell.holds ? ' · holds if any one series is removed' : ''
     const shortUsual = `${tell.series} series · usual ${Math.round(100 * tell.usual)}%, with signal ${Math.round(100 * tell.share)}%${extra}`
     return `<li><button class="tell" id="tell-${index}" type="button" data-tell="${index}" aria-pressed="${state.selected === index}">
-      <span class="rk" aria-hidden="true">${index + 1}</span>
+      <span class="rk${index > 8 ? ' two' : ''}" aria-hidden="true">${index + 1}</span>
       <span class="mono g-${esc(tell.grade)}" aria-hidden="true">${esc(monogram(tell.agent))}</span>
       <span class="tell-main">
         <span class="t1" aria-hidden="true">${esc(title(tell.agent))}'s ${esc(title(tell.ability))}</span>
@@ -501,7 +501,8 @@ root.addEventListener('click', (event) => {
     next.selected = firstIndex(currentGroupFor(data, next), next)
     commit(next, 'kind-all')
   } else if (button.dataset.tell !== undefined) {
-    commit({ ...state, selected: Number(button.dataset.tell) }, button.id)
+    // Where the list stands above the rounds, a press on a tell brings its rounds into view
+    commit({ ...state, selected: Number(button.dataset.tell) }, button.id, matchMedia('(max-width: 979px)').matches)
   }
 })
 

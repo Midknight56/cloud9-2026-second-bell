@@ -168,6 +168,14 @@ test('teamList puts Cloud9 teams first and adds the GC label', () => {
   ])
 })
 
+test('a team with no strong tell opens on a map that has a tell, not on the map with the most rounds', () => {
+  const none = makeGroup({ map: 'ascent', rounds: 100, tells: [] })
+  const lead = makeGroup({ map: 'haven', rounds: 30, tells: [makeTell({ grade: 'watch' })] })
+  const likely = makeGroup({ map: 'bind', rounds: 26, tells: [makeTell({ grade: 'likely' })] })
+  const weak = { ...data, tells: { ...data.tells, groups: [none, lead, likely] } }
+  assert.deepEqual(mapsFor(weak, 'Cloud9', 'GC').map((entry) => entry.map), ['bind', 'haven', 'ascent'])
+})
+
 test('mapsFor orders by strict and proven tell counts, then rounds and name', () => {
   const secondC9Group = makeGroup({
     map: 'ascent',
