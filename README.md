@@ -81,7 +81,7 @@ Run `npm run package` to rebuild the app and create `dist/second-bell-0.5.0.zip`
 
 ## Data and rights
 
-See the [data notice](public-data/DATA-NOTICE.md) for sources and limits. Second Bell isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+See the [data notice](public-data/DATA-NOTICE.md) for the source of the data and what is not in this repository. Second Bell isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 ## Tools
 
