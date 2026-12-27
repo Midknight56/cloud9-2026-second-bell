@@ -22,6 +22,8 @@ When Teevee uses Neon's Fast Lane before 8 s, it plants at Lotus A 15 times in 1
 
 ## Try it
 
+**Live page:** <https://second-bell.pages.dev/> (no login). **Film, 2:58:** <https://youtu.be/SUm7lTDHPns>. **Download:** <https://github.com/Midknight56/cloud9-2026-second-bell/releases/latest>
+
 The compiled JavaScript files are checked in, so Python alone can start this version. To rebuild them, run `npm ci` and then `npm run build`. Start the local server:
 
 ```powershell
